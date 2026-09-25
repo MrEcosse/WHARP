@@ -184,6 +184,15 @@ The remote itself never needs to know which activity is active - the
 helper, kept up to date by your own scripts, is what makes the Blueprint's
 routing table find the right entry for every key press.
 
+## Remotes Known to Work
+
+Some of these I don't have an exact model for but use the images to search for the product on your favourite shopping site.
+| Remote | Derscription |
+|---|---|
+| ![Remote 01](assets/air-remote-01.png)  | **Model Number Unknown**<br>This remote has Bluetooth and IR learning capapbilities, but we use it in 'out of the box' mode with its dongle |
+|![Remote 02](assets/air-remote-02.png) | **MRSVI MX3**<br>This remote has a full keyboard on the rear which can be used with media players to help search |
+|![Remote 03](assets/G20S-PRO.png) | **G20S PRO**<br>The non-Bluetooth version as we only use the communication via the dongle|
+
 ## Status
 
 Actively developed; hardware testing and wider distribution polish (the
