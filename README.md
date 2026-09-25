@@ -40,7 +40,7 @@ Talking of voice, please note that it is currently not possible to use the micro
 
 Finally, although these remotes are often called Air Mice, the gyro movements of the remote are ignored.
 
-There is further documentation for programming your Activity Scripts and using the Routing Blueprint.
+There is further documentation for programming your [Activity Scripts](/docs/writing-activity-scripts.md) and using the Routing Blueprint.
 
 ## What you will need:
 | Image | Description |
