@@ -1,0 +1,47 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# LOCAL TEST variant - for testing all three packages together without
+# needing GitHub credentials, while the repo is still private.
+#
+# Instead of packages: url: (which needs your ESPHome Device Builder add-on
+# to authenticate against a private GitHub repo), this points at a local
+# copy of the WHARP folder sitting right next to this file - validated to
+# merge identically to the git-hosted version.
+#
+# Setup - the relative !include paths below only work with this exact
+# layout, so it matters:
+#   1. Copy this whole WHARP folder into your ESPHome config folder (the
+#      same folder your device YAMLs already live in).
+#   2. Move THIS FILE itself OUT of WHARP/examples/ and up next to the
+#      WHARP folder, so you end up with:
+#        <esphome config folder>/WHARP/...
+#        <esphome config folder>/my-device-local-test.yaml   (this file, moved here)
+#   3. Add wharp_api_encryption_key to your existing secrets.yaml (wifi_ssid
+#      / wifi_password are almost certainly already there).
+#   4. Build/run this file from ESPHome Device Builder like any other device.
+#
+# Once you're happy it all works and are ready to switch to the real
+# GitHub-hosted version (public repo, or a private one you've sorted
+# authentication for), swap each `!include WHARP/packages/...` line below
+# for the `url:`-based block shown in my-device.yaml - nothing else in this
+# file needs to change.
+# =============================================================================
+
+substitutions:
+  name: wharp-local-test          # give it a real device name once you're happy
+
+packages:
+  wharp_core: !include WHARP/packages/wharp-core.yaml
+  wharp_ir_tx: !include WHARP/packages/wharp-ir-transmitter.yaml
+  wharp_ir_rx: !include WHARP/packages/wharp-ir-receiver.yaml
+
+esphome:
+  name: ${name}
+
+api:
+  encryption:
+    key: !secret wharp_api_encryption_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password

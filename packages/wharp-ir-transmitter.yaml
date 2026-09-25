@@ -1,0 +1,94 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: IR transmitter ("IR blaster").
+# =============================================================================
+#
+# Include this only if you've wired up an IR LED module - either the plain
+# GPIO-direct-drive kind (fine for a hub sitting right next to the gear
+# it's aimed at) or a transistor-driven high-power module (for room-wide
+# coverage). The code below is identical either way; only the physical
+# range differs. Wire the module's IN/signal pin to ir_tx_pin below,
+# +5V/3.3V per the module's own rating, and GND to any GND pin.
+#
+# Quick way to sanity-check wiring once the hardware exists: most phone
+# cameras can see IR light that's invisible to the eye. Point the LED at a
+# phone camera while it transmits and you should see a faint white/purple
+# flicker (some modern phones filter this out and won't show it).
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_ir_tx:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-ir-transmitter.yaml]
+#       refresh: 1d
+
+substitutions:
+  ir_tx_pin: GPIO4
+
+remote_transmitter:
+  - id: ir_tx
+    pin:
+      number: ${ir_tx_pin}
+      # Uncomment if nothing transmits (checked with a phone camera) and
+      # the wiring itself is confirmed correct - some driver boards expect
+      # the idle level inverted.
+      # inverted: true
+    carrier_duty_percent: 50%
+    # Explicit rather than relying on the (current) default: this project
+    # already runs a background USB task and a main loop polling on
+    # set_interval, so a *blocking* transmit - stalling everything else for
+    # however long the IR burst takes, which can be tens of ms for a
+    # multi-frame HVAC transmission - is worth avoiding deliberately.
+    non_blocking: true
+
+# Registers this transmitter on Home Assistant's native infrared platform
+# (HA 2026.4+), so integrations built on it - e.g. HAIR
+# (https://github.com/DAB-LABS/HAIR) - see it as a usable IR sender without
+# any extra config on their side. Still EXPERIMENTAL upstream in ESPHome,
+# so treat it as "try it, but don't be surprised if the config shape
+# changes in a future ESPHome release."
+infrared:
+  - platform: ir_rf_proxy
+    name: "Cinema IR Transmitter"
+    remote_transmitter_id: ir_tx
+
+# ---------------------------------------------------------------------------
+# Example 1: replay a captured raw code.
+#
+# This is a placeholder burst (NEC-shaped timings) so the config compiles
+# cleanly before you have any real captured codes - harmless to send, it
+# just won't mean anything to a real device. Once you've captured codes
+# with the ir_receiver package (see its on_raw / on_<protocol> examples),
+# replace `code:` with the real captured timings and duplicate this block
+# per button you want exposed to Home Assistant.
+button:
+  - platform: template
+    name: "IR Test Blip"
+    icon: "mdi:remote"
+    on_press:
+      - remote_transmitter.transmit_raw:
+          transmitter_id: ir_tx
+          code: [9000, -4500, 560, -560, 560, -1690, 560, -560]
+
+# ---------------------------------------------------------------------------
+# Example 2: native HVAC/AC control via climate_ir.
+#
+# Covers the AC's full state (temperature/mode/fan/swing) in one call,
+# rather than needing individually captured codes - the library builds the
+# correct bitstream on the fly. Commented out by default: uncomment and
+# replace `daikin` with your actual unit's brand from the supported list at
+# https://esphome.io/components/climate/climate_ir/ (delete this block
+# entirely if your AC isn't IR-controlled, or isn't on that list - in which
+# case raw capture-and-replay per desired state, as in Example 1, is the
+# fallback).
+#
+# climate:
+#   - platform: daikin
+#     name: "Cinema Air Con"
+#     transmitter_id: ir_tx
+#     # receiver_id: ir_rx  # optional - only if the ir_receiver package is
+#     #                       also included; lets the climate entity track
+#     #                       the AC's real state from the original
+#     #                       remote's own transmissions, not just what we
+#     #                       last commanded.

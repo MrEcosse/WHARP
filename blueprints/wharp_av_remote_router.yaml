@@ -1,0 +1,434 @@
+blueprint:
+  name: WHARP AV Remote Router
+  description: >-
+    Routes key presses from a remote's Home Assistant event entity (e.g. an
+    ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or
+    Z-Wave button does) to whichever AV source is currently active.
+
+
+    - **Power** starts one chosen activity when the system is Off, and runs a
+    "system off" script when it is On.
+
+    - **Volume up / down / mute** go to one dedicated volume control device by
+    default ("punch through"), whatever the active source. You can switch this
+    to route them through the per-source table instead, like any other key.
+
+    - **Every other key** is looked up in a routing table for the active source
+    and sent to that source's device.
+
+
+    While the system is Off, all keys except Power are ignored (this can be
+    turned off).
+
+
+    Selecting the remote's event entity (rather than a hard-coded event name)
+    is what lets you use several remotes: give each its own copy of this
+    automation, each pointing at its own entity.
+
+
+    Requires Home Assistant 2024.10 or newer.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    remote_section:
+      name: Remote
+      icon: mdi:remote
+      collapsed: true
+      input:
+        remote_event_entity:
+          name: Remote
+          description: >-
+            The remote's "Key Pressed" event entity. Pick it the same way you
+            would pick a Zigbee or Z-Wave button - selecting the entity also
+            identifies which physical remote this automation responds to, so
+            a second remote just needs its own copy of this automation
+            pointing at its own event entity.
+          selector:
+            entity:
+              filter:
+                - domain: event
+        key_power:
+          name: Power key name
+          default: power
+          selector:
+            text:
+        key_vol_up:
+          name: Volume up key name
+          default: volume_up
+          selector:
+            text:
+        key_vol_down:
+          name: Volume down key name
+          default: volume_down
+          selector:
+            text:
+        key_mute:
+          name: Mute key name
+          default: mute
+          selector:
+            text:
+
+    system_section:
+      name: System and source state
+      icon: mdi:television-play
+      collapsed: false
+      input:
+        source_entity:
+          name: Active source entity
+          description: >-
+            An entity whose state is the name of the active source, for
+            example an input_select. Its state must also say when the whole
+            system is off (see "Off state").
+          selector:
+            entity:
+              domain:
+                - input_select
+                - select
+                - sensor
+        off_state:
+          name: Off state
+          description: >-
+            The state of the source entity that means the system is off.
+            Compared without regard to upper/lower case.
+          default: "Off"
+          selector:
+            text:
+        ignore_when_off:
+          name: Ignore keys while off
+          description: >-
+            When the system is off, ignore every key except Power (including
+            volume and mute).
+          default: true
+          selector:
+            boolean:
+
+    power_section:
+      name: Power key
+      icon: mdi:power
+      collapsed: false
+      input:
+        power_on_script:
+          name: Activity to start when the system is off
+          description: >-
+            Script started when Power is pressed while the system is off.
+            It is started without waiting for it to finish.
+          selector:
+            entity:
+              domain: script
+        power_off_script:
+          name: System off script
+          description: >-
+            Script started when Power is pressed while the system is on.
+            It is started without waiting for it to finish.
+          selector:
+            entity:
+              domain: script
+
+    volume_section:
+      name: Volume and mute
+      icon: mdi:volume-high
+      collapsed: false
+      input:
+        volume_routing_mode:
+          name: Volume routing
+          description: >-
+            **Punch through**: volume up, down and mute always go to the
+            volume control device below, whatever the active source.
+
+            **Per source**: volume up, down and mute are looked up in the
+            source routing table instead, the same as any other key - so
+            each source can handle them itself (or not at all).
+          default: punch_through
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Punch through to the volume control device
+                  value: punch_through
+                - label: "Per source: use the routing table"
+                  value: per_source
+        volume_entity:
+          name: Volume control device
+          description: >-
+            Used for volume up, volume down and mute (mute is toggled) when
+            "Punch through" is selected above. This is usually the cinema
+            amp, but can be any media_player. Leave empty if you use the
+            scripts below instead.
+          default: ""
+          selector:
+            entity:
+              domain: media_player
+        volume_up_script:
+          name: Volume up script (optional)
+          description: Used instead of the volume control device when set.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        volume_down_script:
+          name: Volume down script (optional)
+          description: Used instead of the volume control device when set.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        mute_script:
+          name: Mute script (optional)
+          description: Used instead of the volume control device when set.
+          default: ""
+          selector:
+            entity:
+              domain: script
+
+    routing_section:
+      name: Source routing
+      icon: mdi:sitemap
+      collapsed: false
+      input:
+        source_routes:
+          name: Routing table
+          description: |-
+            One entry per source. The entry name must exactly match the state
+            of the active source entity. Each entry has:
+
+            - `action`: service to call, e.g. `remote.send_command`
+            - `entity_id`: the device to send to
+            - `command_field`: name of the service data field that carries the
+              command (default `command`)
+            - `data`: extra service data added to every call (optional)
+            - `commands`: key name -> command. A plain value is sent in
+              `command_field`. A mapping can override `action`, `entity_id` and
+              `data` for that key only.
+
+            Example, showing a `remote.send_command` device, a `media_player`
+            service call, and an LG webOS TV using `webostv.button` (its
+            button names are its own, e.g. `ENTER` not `OK` - see the LG
+            webOS TV integration docs for the full list):
+
+            ```yaml
+            Apple TV:
+              action: remote.send_command
+              entity_id: remote.apple_tv
+              commands:
+                up: up
+                down: down
+                left: left
+                right: right
+                ok: select
+                back: menu
+                home: home
+                play_pause: play_pause
+            Kodi:
+              entity_id: media_player.kodi
+              commands:
+                play_pause:
+                  action: media_player.media_play_pause
+                next:
+                  action: media_player.media_next_track
+            LG TV:
+              action: webostv.button
+              entity_id: media_player.lg_webos_tv
+              command_field: button
+              commands:
+                up: UP
+                down: DOWN
+                left: LEFT
+                right: RIGHT
+                ok: ENTER
+                back: BACK
+                home: HOME
+                menu: MENU
+                play: PLAY
+                pause: PAUSE
+                volume_up: VOLUMEUP
+                volume_down: VOLUMEDOWN
+                channel_up: CHANNELUP
+                channel_down: CHANNELDOWN
+                red: RED
+                green: GREEN
+                blue: BLUE
+                yellow: YELLOW
+            ```
+          default: {}
+          selector:
+            object: {}
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input remote_event_entity
+
+variables:
+  remote_event_entity: !input remote_event_entity
+  source_entity: !input source_entity
+  off_state: !input off_state
+  ignore_when_off: !input ignore_when_off
+  key_power: !input key_power
+  key_vol_up: !input key_vol_up
+  key_vol_down: !input key_vol_down
+  key_mute: !input key_mute
+  power_on_script: !input power_on_script
+  power_off_script: !input power_off_script
+  volume_routing_mode: !input volume_routing_mode
+  volume_entity: !input volume_entity
+  volume_up_script: !input volume_up_script
+  volume_down_script: !input volume_down_script
+  mute_script: !input mute_script
+  source_routes: !input source_routes
+
+actions:
+  - variables:
+      key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
+      active_source: "{{ states(source_entity) if source_entity else 'unknown' }}"
+      system_off: "{{ active_source | lower == off_state | lower }}"
+      system_on: "{{ not system_off and active_source not in ['unavailable', 'unknown'] }}"
+
+  - if:
+      - condition: template
+        value_template: "{{ key == '' }}"
+    then:
+      - stop: No event yet (fires once on HA restart before any key has been pressed)
+
+  - choose:
+      # ---------------------------------------------------------- Power
+      - alias: Power key
+        conditions:
+          - condition: template
+            value_template: "{{ key == key_power }}"
+        sequence:
+          - choose:
+              - alias: System is on - run the system off script
+                conditions:
+                  - condition: template
+                    value_template: "{{ system_on }}"
+                sequence:
+                  - action: script.turn_on
+                    target:
+                      entity_id: "{{ power_off_script }}"
+              - alias: System is off - start the selected activity
+                conditions:
+                  - condition: template
+                    value_template: "{{ system_off }}"
+                sequence:
+                  - action: script.turn_on
+                    target:
+                      entity_id: "{{ power_on_script }}"
+
+      # ------------------------------------------- Ignore keys while off
+      - alias: Ignore other keys while the system is off
+        conditions:
+          - condition: template
+            value_template: "{{ not system_on and ignore_when_off }}"
+        sequence:
+          - stop: System is off - key ignored
+
+      # ---------------- Volume and mute: punch-through mode only.
+      # When volume_routing_mode is "per_source" these conditions never match, so
+      # choose: falls through to the default: block below and volume/mute keys are
+      # looked up in the source routing table like any other key - never both.
+      - alias: Volume up
+        conditions:
+          - condition: template
+            value_template: "{{ key == key_vol_up and volume_routing_mode == 'punch_through' }}"
+        sequence:
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ volume_up_script != '' }}"
+                sequence:
+                  - action: script.turn_on
+                    target:
+                      entity_id: "{{ volume_up_script }}"
+              - conditions:
+                  - condition: template
+                    value_template: "{{ volume_entity != '' }}"
+                sequence:
+                  - action: media_player.volume_up
+                    target:
+                      entity_id: "{{ volume_entity }}"
+
+      - alias: Volume down
+        conditions:
+          - condition: template
+            value_template: "{{ key == key_vol_down and volume_routing_mode == 'punch_through' }}"
+        sequence:
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ volume_down_script != '' }}"
+                sequence:
+                  - action: script.turn_on
+                    target:
+                      entity_id: "{{ volume_down_script }}"
+              - conditions:
+                  - condition: template
+                    value_template: "{{ volume_entity != '' }}"
+                sequence:
+                  - action: media_player.volume_down
+                    target:
+                      entity_id: "{{ volume_entity }}"
+
+      - alias: Mute
+        conditions:
+          - condition: template
+            value_template: "{{ key == key_mute and volume_routing_mode == 'punch_through' }}"
+        sequence:
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ mute_script != '' }}"
+                sequence:
+                  - action: script.turn_on
+                    target:
+                      entity_id: "{{ mute_script }}"
+              - conditions:
+                  - condition: template
+                    value_template: "{{ volume_entity != '' }}"
+                sequence:
+                  - action: media_player.volume_mute
+                    target:
+                      entity_id: "{{ volume_entity }}"
+                    data:
+                      is_volume_muted: "{{ not is_state_attr(volume_entity, 'is_volume_muted', true) }}"
+
+    # ---------------------------- Everything else: route by active source
+    default:
+      - variables:
+          route: "{{ source_routes.get(active_source) }}"
+          entry: >-
+            {{ (route.commands | default({}, true)).get(key)
+               if route is mapping else none }}
+
+      - if:
+          - condition: template
+            value_template: "{{ entry is not none }}"
+        then:
+          - variables:
+              call_action: >-
+                {{ ((entry.action | default('', true)) if entry is mapping else '')
+                   or (route.action | default('', true)) }}
+              call_entity: >-
+                {{ ((entry.entity_id | default('', true)) if entry is mapping else '')
+                   or (route.entity_id | default('', true)) }}
+              call_extra: >-
+                {{ ((entry.data | default({}, true)) if entry is mapping else {})
+                   or (route.data | default({}, true)) }}
+              call_field: "{{ route.command_field | default('command', true) }}"
+          - variables:
+              call_data: >-
+                {{ dict(call_extra.items() | list
+                   + ([] if entry is mapping else [(call_field, entry)])
+                   + ([('entity_id', call_entity)] if call_entity else [])) }}
+          - action: "{{ call_action }}"
+            data: "{{ call_data }}"
+        else:
+          - action: system_log.write
+            data:
+              logger: wharp_av_remote_router
+              level: debug
+              message: >-
+                No route for key '{{ key }}' on source '{{ active_source }}'

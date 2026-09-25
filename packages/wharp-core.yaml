@@ -1,0 +1,151 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Core package: https://github.com/MrEcosse/WHARP
+#
+# Include this from your own device YAML with:
+#
+#   packages:
+#     wharp_core:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-core.yaml]
+#       refresh: 1d
+#
+# Provides the USB HID receiver itself (WharpRemoteComponent, pulled in
+# automatically from components/wharp_remote/wharp_remote.h in this same
+# repo), the sensors/event entity it publishes to, and the common
+# ESP32-S3 boilerplate: USB host framework component, logger UART, OTA,
+# captive portal, fallback AP.
+#
+# Left for YOUR OWN device YAML to supply - never put secrets in this repo:
+#   esphome: name           - your device's own name
+#   wifi: ssid / password   - your network credentials
+#   api: encryption: key    - your own encryption key
+# See examples/my-device.yaml for a minimal starting point.
+# =============================================================================
+
+text_sensor:
+  - platform: template
+    name: "Last Key Pressed"
+    id: last_key_pressed
+    icon: "mdi:keyboard"
+
+  - platform: template
+    name: "Last Key Hex"
+    id: last_key_hex
+    icon: "mdi:hexadecimal"
+
+binary_sensor:
+  - platform: template
+    name: "Remote Gyro Active"
+    id: remote_gyro_active
+    icon: "mdi:cursor-move"
+
+event:
+  - platform: template
+    name: "Key Pressed"
+    id: remote_key_event
+    device_class: button
+    event_types:
+      - up
+      - down
+      - left
+      - right
+      - ok
+      - back
+      - home
+      - menu
+      - escape
+      - play
+      - pause
+      - play_pause
+      - stop
+      - record
+      - eject
+      - fast_forward
+      - rewind
+      - next
+      - previous
+      - volume_up
+      - volume_down
+      - mute
+      - channel_up
+      - channel_down
+      - power
+      - voice
+      - captions
+      - guide
+      - search
+      - red
+      - green
+      - yellow
+      - blue
+      - browser
+      - mail
+      - calculator
+      - files
+      - player
+      - forward
+      - trk_plus
+      - trk_minus
+      - page_up
+      - page_down
+      - page_home
+      - page_end
+      - insert
+      - delete
+      - enter
+      - esc
+      - backspace
+      - tab
+      - space
+      - unknown
+
+esphome:
+  includes:
+    - ../components/wharp_remote/wharp_remote.h
+  on_boot:
+    priority: 800.0
+    then:
+      - lambda: |-
+          static auto *wharp_remote = new WharpRemoteComponent();
+          wharp_remote->last_key_sensor = id(last_key_pressed);
+          wharp_remote->last_key_hex_sensor = id(last_key_hex);
+          wharp_remote->gyro_sensor = id(remote_gyro_active);
+          wharp_remote->key_event = id(remote_key_event);
+          wharp_remote->setup();
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  framework:
+    type: esp-idf
+    components:
+      - "espressif/usb_host_hid>=1.0.0"
+
+logger:
+  hardware_uart: UART0  # Do NOT set to USB_CDC or USB_SERIAL_JTAG
+  baud_rate: 115200
+
+api:
+  homeassistant_services: true
+  # encryption: key is device-specific - set it in your own YAML, not here.
+
+ota:
+  - platform: esphome
+    encryption:
+
+# Fallback AP the device brings up if it can't join your wifi. Override
+# wharp_ap_password (and wharp_ap_ssid, if you want) in your own device
+# YAML's substitutions: block if you don't want every WHARP device using
+# this repo's default fallback password.
+substitutions:
+  wharp_ap_ssid: "WHARP Fallback Hotspot"
+  wharp_ap_password: "b33VybZr5kx1"
+
+wifi:
+  ap:
+    ssid: ${wharp_ap_ssid}
+    password: ${wharp_ap_password}
+
+captive_portal:

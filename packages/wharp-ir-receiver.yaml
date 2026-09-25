@@ -1,0 +1,62 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: IR receiver.
+# =============================================================================
+#
+# Used two ways: (1) to read codes off an existing remote so you can build
+# routing-table / transmit_raw entries for devices this project doesn't
+# control any other way, and (2) optionally paired with a climate_ir
+# platform (see ir_transmitter.yaml) so it can track an AC unit's real
+# state from the original remote's own transmissions.
+#
+# Wire the receiver module's OUT pin to ir_rx_pin below, VCC/GND per the
+# module's own rating.
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_ir_rx:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-ir-receiver.yaml]
+#       refresh: 1d
+
+substitutions:
+  ir_rx_pin: GPIO5
+
+remote_receiver:
+  - id: ir_rx
+    pin:
+      number: ${ir_rx_pin}
+      inverted: true  # demodulating IR receiver ICs (VS1838B and similar) idle high, pulse low
+    dump: all  # logs every decode attempt - handy while learning codes; narrow to your actual protocols (e.g. [nec, daikin]) once known, to cut log noise
+    # Long HVAC frames can run to 100+ pulses; generous headroom avoids a
+    # truncated capture. Increase further if a capture looks cut short.
+    buffer_size: 20000
+    # Some AC protocols send multi-frame transmissions with gaps longer
+    # than the 10ms default idle time, which would otherwise be read as
+    # several separate (incomplete) codes rather than one. 30ms comfortably
+    # covers most HVAC protocols while still recognising a normal
+    # remote-control button release quickly.
+    idle: 30ms
+    # Example: log every decoded NEC code so you can read address/command
+    # straight from the logs while pointing an existing remote at the
+    # receiver. Add similar on_<protocol> blocks for whichever protocol(s)
+    # `dump:` reports seeing (on_sony, on_panasonic, on_samsung, ...) - the
+    # ESPHome logs from `dump: all` will already show you the values live;
+    # this just also makes them available to fire HA-side logic from if
+    # you want that later.
+    on_nec:
+      - logger.log:
+          format: "IR NEC received: address=0x%04X command=0x%02X"
+          args: ["x.address", "x.command"]
+
+# Registers this receiver on Home Assistant's native infrared platform
+# (HA 2026.4+), so integrations built on it - e.g. HAIR
+# (https://github.com/DAB-LABS/HAIR) - can use it directly for the
+# "sniffer"/capture side without any extra config on their side. Still
+# EXPERIMENTAL upstream in ESPHome, so treat it as "try it, but don't be
+# surprised if the config shape changes in a future ESPHome release."
+infrared:
+  - platform: ir_rf_proxy
+    name: "Cinema IR Receiver"
+    remote_receiver_id: ir_rx

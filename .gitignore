@@ -1,0 +1,6 @@
+# ESPHome build artifacts and caches
+.esphome/
+build/
+
+# Never commit secrets
+secrets.yaml
