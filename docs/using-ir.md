@@ -22,7 +22,7 @@ Once compiled and uploaded you will see the Receiver and Transmitter in Home Ass
 
 ![IR in Home Assistant](../assets/IR-in-HA.png)
 
-The IR Test Blip sends a iR signal to the transmitter board that you should be able to see with your camera phone.
+The IR Test Blip sends a IR signal to the transmitter board that you should be able to see with your camera phone.
 
 IR suport in Home Assistant is a bit odd (in my opinion) requiring devices to be baked into Home Asssistant itself and is currently rather limited.
 
