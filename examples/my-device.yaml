@@ -10,7 +10,8 @@
 # =============================================================================
 
 substitutions:
-  name: wharp-cinema-remote        # becomes this device's hostname / entity prefix
+  name: wharp-remote               # becomes this device's hostname / entity prefix
+  # wharp_friendly_name: "WHARP Remote"   # override the display name shown in HA if you like
   # Uncomment to override the shared fallback-AP password from wharp-core.yaml:
   # wharp_ap_password: "something-only-you-know"
 

@@ -24,7 +24,7 @@ latest version - there's nothing to copy or keep in sync by hand.
 ## Setting up a new device
 
 1. Copy `examples/my-device.yaml` into your own ESPHome config folder and rename it.
-2. Give the device its own `name` in `substitutions:`.
+2. Give the device its own `name` in `substitutions:` (defaults to `wharp-remote`, with a display name of "WHARP Remote" in Home Assistant - override `wharp_friendly_name` if you want something else; `name` drives entity IDs/hostname, `wharp_friendly_name` is cosmetic only).
 3. Add your wifi credentials and a fresh API encryption key to your own `secrets.yaml` (see below) - **never commit secrets to this repo**.
 4. Uncomment the IR packages in the `packages:` block once you've wired up the transmitter/receiver hardware (see comments in `wharp-ir-transmitter.yaml`/`wharp-ir-receiver.yaml` for wiring).
 5. `esphome run my-device.yaml`.

@@ -28,7 +28,11 @@
 # =============================================================================
 
 substitutions:
-  name: wharp-local-test          # give it a real device name once you're happy
+  # Deliberately different from the "wharp-remote" default in my-device.yaml,
+  # so a test build doesn't collide with a real device of that name on your
+  # network/in HA. Switch to your real name once you're happy and moving off
+  # this local-test file.
+  name: wharp-local-test
 
 packages:
   wharp_core: !include WHARP/packages/wharp-core.yaml

@@ -102,6 +102,7 @@ event:
       - unknown
 
 esphome:
+  friendly_name: ${wharp_friendly_name}
   includes:
     - ../components/wharp_remote/wharp_remote.h
   on_boot:
@@ -135,11 +136,16 @@ ota:
   - platform: esphome
     encryption:
 
+# Default display name shown in Home Assistant / the ESPHome dashboard -
+# purely cosmetic, does not affect entity IDs. Override wharp_friendly_name
+# in your own substitutions: if you want something else.
+#
 # Fallback AP the device brings up if it can't join your wifi. Override
 # wharp_ap_password (and wharp_ap_ssid, if you want) in your own device
 # YAML's substitutions: block if you don't want every WHARP device using
 # this repo's default fallback password.
 substitutions:
+  wharp_friendly_name: "WHARP Remote"
   wharp_ap_ssid: "WHARP Fallback Hotspot"
   wharp_ap_password: "b33VybZr5kx1"
 
