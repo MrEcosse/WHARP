@@ -34,6 +34,15 @@ packages:
   #   files: [packages/wharp-ir-receiver.yaml]
   #   refresh: 1d
 
+  # Uncomment once you've confirmed which GPIO drives your board's onboard
+  # RGB LED (see README "Status LED" section) - defaults to GPIO48; override
+  # wharp_status_light_pin above if yours is GPIO38 instead:
+  # wharp_status_light:
+  #   url: https://github.com/MrEcosse/WHARP
+  #   ref: main
+  #   files: [packages/wharp-status-light.yaml]
+  #   refresh: 1d
+
 esphome:
   name: ${name}
 

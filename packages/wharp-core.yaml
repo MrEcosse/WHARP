@@ -190,12 +190,15 @@ esphome:
     priority: 800.0
     then:
       - lambda: |-
-          static auto *wharp_remote = new WharpRemoteComponent();
-          wharp_remote->last_key_sensor = id(last_key_pressed);
-          wharp_remote->last_key_hex_sensor = id(last_key_hex);
-          wharp_remote->gyro_sensor = id(remote_gyro_active);
-          wharp_remote->key_event = id(remote_key_event);
-          wharp_remote->setup();
+          // A plain global pointer (not a lambda-local static) so optional packages
+          // like wharp-status-light.yaml can reach this same running instance from
+          // their own on_boot lambda - see global_wharp_remote in wharp_remote.h.
+          global_wharp_remote = new WharpRemoteComponent();
+          global_wharp_remote->last_key_sensor = id(last_key_pressed);
+          global_wharp_remote->last_key_hex_sensor = id(last_key_hex);
+          global_wharp_remote->gyro_sensor = id(remote_gyro_active);
+          global_wharp_remote->key_event = id(remote_key_event);
+          global_wharp_remote->setup();
 
 esp32:
   board: esp32-s3-devkitc-1

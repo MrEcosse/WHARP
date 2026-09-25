@@ -70,6 +70,31 @@ You will also need a 5V power supply and some Dupont wires if you are connecting
 
 To be safe, I recommend installing ESPHome via a cable before bridging the pads. All updates after that will be made wirelessly, so there is no danger to your equipment.
 
+## Status LED
+
+The board also has an onboard addressable RGB LED, separate from its fixed
+red power LED. Some boards need a second solder-jumper bridge (labelled
+`RGB`, near the LED) before it will light at all - on others it's already
+bridged from the factory, so check yours before assuming it's dead.
+
+Its data pin varies by board revision - the original v1.0 boards use
+**GPIO48**, v1.1 moved it to **GPIO38**. If you're not sure which you have,
+flash a minimal test config with a `light: platform: esp32_rmt_led_strip`
+entry on GPIO48 first, and try GPIO38 if nothing lights up.
+
+Uncomment `wharp-status-light.yaml` in the `packages:` block once you've
+confirmed your pin (override `wharp_status_light_pin` in your own
+`substitutions:` if it isn't GPIO48) to get:
+
+| Colour | Meaning |
+|---|---|
+| Slow blue pulse | Booting / connecting |
+| Solid amber | Wifi is up, waiting to hear from Home Assistant |
+| Solid dim green | Healthy - wifi and the Home Assistant API are both connected |
+| Solid red | Wifi is down |
+| Fast cyan strobe | OTA update in progress |
+| Brief white flash | A key was just recognised - this one's instant, straight from the component itself, not routed through Home Assistant |
+
 ## This repository
 
 Everything reusable lives in this repository. Your own device config
@@ -84,6 +109,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `packages/wharp-core.yaml` | Required. Sensors/event entity, the `esphome:` block that wires up `wharp_remote.h`, and the common ESP32-S3/logger/OTA/wifi-AP/captive-portal boilerplate. |
 | `packages/wharp-ir-transmitter.yaml` | Optional. IR blaster support (raw replay + `climate_ir` for AC units) via ESPHome's `remote_transmitter`. |
 | `packages/wharp-ir-receiver.yaml` | Optional. IR capture/decode via ESPHome's `remote_receiver`, so you can read codes off an existing remote. |
+| `packages/wharp-status-light.yaml` | Optional. Drives the board's onboard addressable RGB LED to show boot/wifi/HA-connection status at a glance, plus an instant flash on every key press. See "Status LED" below. |
 | `blueprints/wharp_av_remote_router.yaml` | Home Assistant automation blueprint that routes the remote's key events to whichever AV source is currently active. |
 | `examples/my-device.yaml` | A minimal starting point for your own device config. |
 

@@ -9,6 +9,7 @@
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/event/event.h"
+#include "esphome/components/light/light_state.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -56,6 +57,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   esphome::text_sensor::TextSensor *last_key_hex_sensor{nullptr};  // raw report bytes, for diagnostics
   esphome::binary_sensor::BinarySensor *gyro_sensor{nullptr};
   esphome::event::Event *key_event{nullptr};             // fires one of KNOWN_EVENT_TYPES
+  // Optional - only set if the wharp-status-light.yaml package is included (it wires this
+  // up itself, via global_wharp_remote, in its own on_boot lambda - see below). Flashed
+  // directly from C++ so the feedback is instant rather than waiting on a round trip
+  // through the event entity and a Home Assistant automation.
+  esphome::light::LightState *status_light{nullptr};
 
   void setup() override {
     ESP_LOGI(TAG, "Installing USB Host Library...");
@@ -163,6 +169,16 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       }
       if (this->key_event != nullptr) {
         this->key_event->trigger(event_type);
+      }
+      if (this->status_light != nullptr) {
+        // set_flash_length() automatically restores whatever the light was
+        // doing beforehand (its health-status color/effect) once the flash
+        // ends - no need to save/restore state ourselves.
+        this->status_light->turn_on()
+            .set_rgb(1.0f, 1.0f, 1.0f)
+            .set_brightness(0.8f)
+            .set_flash_length(150)
+            .perform();
       }
     });
   }
@@ -525,3 +541,9 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     }
   }
 };
+
+// Set once, in wharp-core.yaml's on_boot lambda, to the single running instance. Optional
+// WHARP packages that need to reach it - wharp-status-light.yaml, to wire up
+// status_light above, for example - do so through this pointer in their own on_boot
+// lambda, so wharp-core.yaml never needs to know which optional packages are in use.
+inline WharpRemoteComponent *global_wharp_remote = nullptr;
