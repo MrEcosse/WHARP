@@ -11,6 +11,37 @@ There's a wide choice of remote designs available - hopefully one fits your need
 
 WHARP creates a wireless receiver for the remote - you just plug the dongle into an ESP32-S3 development board.  You can also add an Infrared Transmitter and Receiver to further extend control and create a complete AV control hub.
 
+##  How it works
+WHARP works by making a cheap dumb remote smart by harnessing the power of Home Assistant.
+
+The remote communicates with it's dongle and the ESP32 board captures the key presses and sends them to Home Assistant.  Once received these keypresses can be used to trigger whatever you like in your home.  
+
+It is best to think in terms of 'Activities' such as Watch TV, Watch Blu-ray and so on.  You will then create Home Assistant Scripts for each of these.  
+
+I provide a Home Assistant Blueprint which then routes the remote control key presses to the correct devices.
+
+The remote control does not need to keep in synch with the current activity - the Up key is always the Up key - the routing blueprint is where the magic happens.
+
+So it doesn't matter how you select the activity - from your phone, touchpanel or voice assistant.  The remote will always control the current activity.
+
+Which brings us onto the question how do you select or change actvity from the remote.  
+
+The Blueprint has the option to select a default Activity to start when the system is off and the Power button is pressed.
+
+You have a number of options, some remotes have 'spare' buttons with icons which can be used to trigger a change of activity.
+
+![Remote Close Up](assets/spare-buttons.png)
+
+Alternatively you could rely on a separate touchpanel or your phone to select or swap activity.
+
+Finally you can also use a voice assistant to select the activity.
+
+Talking of voice please note that it is currently not possible to use the microphone in the remotes to communicate with Home Assistant.  Maybe we can at some point - but possibly not. However you can use the mic button on the remote to wake up your voice assistant.
+
+Finally although these remotes are often called Air Mice - the Gyro movements of the remote are ignored.
+
+There is further documentation provided for programming your Activity Scripts and using the Routing Blueprint.
+
 What you will need:
 | Image | Description |
 |---|---| 
@@ -22,6 +53,20 @@ What you will need:
 ### Total cost under US  $25!
 
 You will also need to do one small amount of soldering - but it is really easy honest!
+
+## Preparing the S3 Board
+
+| Image | Description |
+|---|---| 
+| ![Board with Dongle](assets/board-with-dongle.jpg) |The ESP32-S3 board you need has two USB C ports.  The one on the left is where the dongle will live, it is marked USB on the underside. |
+| ![Board Underside](assets/board-underside.jpg) | The other one is labelled COM and is where you connect your computer for the initial upload of ESPHome. |
+|![Board Solder](assets/board-solder-jumper.jpg)|Also on the underside is the small solder jumper pads that you need to bridge.  This is labelled USB-OTG.  When you make that bridge the USB port becomes an OTG port which means that it can supply power to the remote's dongle. As you can see my soldering isn't the best - but it works.|
+
+
+ 
+**Once that join has been made the left USB port SUPPLIES 5v as opposed to RECEIVING it so DO NOT connect your computer to that port once the pads have been bridged - otherwise bad things will happen.**
+
+To be safe I recommend installing ESPHome via a cable before bridging the pads.  All updates after that will be made wirelessly, so there is no danger to your equipment.
 
 ## This repository
 
