@@ -30,3 +30,5 @@ But don't pull your hair out - use HAIR instead!  https://github.com/DAB-LABS/HA
 
 This is a great way of learning your existing remotes and then using them within Home Assistant and of course WHARP.  Go and check out the repository. Note I am not in any way associated with this project - but I do use it!
 
+Of course if you put your boards into a case you need to make sure the IR blasters and Receivers can see the outside world!
+

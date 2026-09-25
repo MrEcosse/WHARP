@@ -54,7 +54,7 @@ There is further documentation for programming your [Activity Scripts](/docs/wri
 
 ### Total cost under US $25!
 
-You will also need to do a small amount of soldering, but it is really easy - honest!
+You will also need a 5V power supply and some Dupont wires if you are connecting IR boards. There is also a small amount of soldering, but it is really easy - honest!
 
 ## Preparing the S3 Board
 
