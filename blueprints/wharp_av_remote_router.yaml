@@ -212,11 +212,24 @@ blueprint:
             - `commands`: key name -> command. A plain value is sent in
               `command_field`. A mapping can override `action`, `entity_id` and
               `data` for that key only.
+            - `passthrough_keys`: optional, default off. If a device accepts
+              direct keyboard-style input (typing a search box, say), turn
+              this on to send every single letter/digit key (`a`-`z`, `0`-`9`)
+              straight through as its own command, WITHOUT listing all 36 of
+              them individually in `commands`. `commands` entries still take
+              priority, so you can still override or exclude specific letters
+              (e.g. map `a` to something else, or list it with no effect
+              other than "handled elsewhere") - `passthrough_keys` only
+              covers whatever `commands` doesn't already handle.
+            - `passthrough_case`: optional, `upper` or `lower` (default: sent
+              as-is, i.e. lowercase, matching the remote's own key names).
+              Only affects passthrough keys, not explicit `commands` entries.
 
             Example, showing a `remote.send_command` device, a `media_player`
-            service call, and an LG webOS TV using `webostv.button` (its
-            button names are its own, e.g. `ENTER` not `OK` - see the LG
-            webOS TV integration docs for the full list):
+            service call, an LG webOS TV using `webostv.button` (its button
+            names are its own, e.g. `ENTER` not `OK` - see the LG webOS TV
+            integration docs for the full list), and a device that accepts
+            direct keyboard input via `passthrough_keys`:
 
             ```yaml
             Apple TV:
@@ -261,6 +274,15 @@ blueprint:
                 green: GREEN
                 blue: BLUE
                 yellow: YELLOW
+            Search a Device:
+              action: remote.send_command
+              entity_id: remote.search_device
+              passthrough_keys: true       # sends a/b/c/.../0/1/2/... straight through
+              passthrough_case: upper      # this device wants "A" not "a"
+              commands:
+                ok: select
+                back: menu
+                space: SPACE               # space isn't a passthrough key - list it explicitly
             ```
           default: {}
           selector:
@@ -415,9 +437,33 @@ actions:
     default:
       - variables:
           route: "{{ source_routes.get(active_source) }}"
+          # An explicit entry in `commands:` always wins. If there isn't
+          # one, and the route has `passthrough_keys: true` turned on, a
+          # single a-z/0-9 key falls through as its own value instead of
+          # needing to be listed - see `passthrough_keys`/`passthrough_case`
+          # in the routing table docs above. Computed as one single {{ }}
+          # expression (rather than a multi-line {% if %} block) so it
+          # still evaluates to its native type (a dict for a `commands:`
+          # entry written as a mapping, a plain string for passthrough or a
+          # simple command, or None) rather than being stringified.
           entry: >-
             {{ (route.commands | default({}, true)).get(key)
-               if route is mapping else none }}
+               if (route is mapping and (route.commands | default({}, true)).get(key) is not none)
+               else (
+                 (key | upper if (route.passthrough_case | default('', true)) == 'upper'
+                  else (key | lower if (route.passthrough_case | default('', true)) == 'lower'
+                        else key))
+                 if (route is mapping and (route.passthrough_keys | default(false, true))
+                     and (key is match('^[a-z0-9]$')))
+                 else none
+               ) }}
+          # Note: a passthrough digit key (e.g. "7") is technically handed
+          # to the target service as a Python int rather than a string,
+          # because Home Assistant re-parses any purely-numeric rendered
+          # template output as a number. This is harmless in practice -
+          # `remote.send_command`'s `command` field (and similar) coerce it
+          # straight back to a string - but it's worth knowing if you're
+          # debugging a passthrough route with logbook/trace output.
 
       - if:
           - condition: template

@@ -50,7 +50,7 @@ There is further documentation for programming your [Activity Scripts](/docs/wri
 | ![S3 Board](assets/ESP32-S3.avif) | **S3 Development Board**<br> The expansion board is not necessary, but it does make wiring a little easier<br>US $10 |
 | ![Remote 01](assets/air-remote-01.png) ![Remote 02](assets/air-remote-02.png) | **AirMouse Remote Control**<br>There are many models available, and the ones that have been tested will be listed below. You need one with a dongle, not just Bluetooth or infrared.<br>Approx US $9.50|
 | ![OTG](assets/otg-dongle.png) | **OTG Adapter**<br>To convert the USB output on the board to USB-A for the dongle<br>US $1 |
-| ![TX-RX](assets/ir-rx-tx.png) | **Optional IR Receiver and Transmitter**<br>US $2.25|
+| ![TX-RX](assets/ir-rx-tx.png) ![IR Blaster](assets/ir-blaster-board.png)| **Optional IR Receiver and Transmitter**<br>US $2.25|
 
 ### Total cost under US $25!
 
