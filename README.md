@@ -1,15 +1,17 @@
-![WHARP logo](assets/WHARP-logo-medium.png)
+
+<p align="center"><img src="assets/WHARP-logo-medium.png" alt="WHARP logo"> </p>
+
 # WHARP - Wireless Home Assistant Remote Project
 
-Sometimes, a simple remote control is all you need—whether you’re changing channels, adjusting the volume, pausing, or playing. Unlocking your phone or walking to a wall-mounted touch panel is rarely convenient.
+Sometimes, a simple remote control is all you need—whether you’re changing channels, adjusting the volume, pausing, or playing. In these situations, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
 
 Several Home Assistant-compatible remote controls are available, but each has drawbacks. Many are expensive, require separate programming in addition to Home Assistant, or do not operate entirely locally.
 
 WHARP changes that. It works with inexpensive ‘Air Mouse’ remotes, keeps all configuration within Home Assistant, and is both local and open source.
 
-A wide range of remote designs is available, so you should be able to find one that suits your needs.
+A wide range of airmouse remotes are available, so you should be able to find one that suits your needs.
 
-WHARP acts as a wireless receiver for the remote. Simply plug the remote’s dongle into an ESP32-S3 development board. You can also add an infrared transmitter and receiver to extend its capabilities and create a complete AV control hub.
+WHARP acts as a wireless receiver for the remote by plugging the remote’s dongle into an ESP32-S3 development board. You can also add an infrared transmitter and receiver to extend the capabilities and create a complete AV control hub.
 
 
 ##  How it works
@@ -17,19 +19,19 @@ WHARP uses Home Assistant to turn an inexpensive, basic remote into a smart cont
 
 The remote communicates with its dongle, while the ESP32 board captures each key press and sends it to Home Assistant. Home Assistant can then use those inputs to trigger any action in your home.
 
-It is easiest to organise the system around ‘Activities’, such as Watch TV or Watch Blu-ray. You create a Home Assistant script to start each of these.
+It is easiest to organise the system around ‘Activities’, such as Watch TV or Watch Blu-ray. You create a Home Assistant scripts to start these. Examples are provided.
 
-I provide a Home Assistant Routing Blueprint that routes each remote key press to the appropriate device.
+I also provide a Home Assistant Routing Blueprint that routes each remote key press to the appropriate device within the Activity.
 
 The remote does not need to track the current activity. The Up key always sends the same command; the routing Blueprint directs it to the correct device.
 
-However, you select an activity, the remote will always control the active one.
+Whichever way you select an activity, the remote will always control the correct devices.
 
 The next question is how to select or change an activity from the remote.
 
-The Blueprint lets you choose a default Activity that starts when the system is off and you press the Power button.
+For a start, the Blueprint lets you choose a default Activity that starts when the system is off and you press the Power button.
 
-Some remotes also have spare icon buttons that you can assign to different activities.
+Then on some remotes there are 'spare' icon buttons that you can assign to different activities.
 
 
 ![Remote Close Up](assets/spare-buttons.png)
@@ -38,11 +40,13 @@ Alternatively, you can use a separate touch panel or your phone to select or swi
 
 You can also select an activity using a voice assistant.
 
-On the subject of voice control, the remotes’ microphones cannot currently communicate with Home Assistant, and future support is uncertain. However, you can use the remote’s microphone button to wake your voice assistant.
+But the main aim of the remote and the project is primarily to allow control of the Activity.
+
+On the subject of voice control, the remotes’ microphone cannot currently communicate with Home Assistant, and future support is uncertain. However, you can use the remote’s microphone button to wake your voice assistant.
 
 Although these remotes are often called Air Mice, WHARP ignores their gyroscopic movement.
 
-There is further documentation for programming your [Activity Scripts](/docs/writing-activity-scripts.md) and using the Routing Blueprint.
+There is further documentation for programming your [Activity Scripts](/docs/writing-activity-scripts.md) and using the Routing Blueprint within the Blueprint itself.
 
 ## What you will need:
 | Image | Description |
@@ -152,9 +156,7 @@ one copy per physical remote, each pointing at that remote's own
 The Blueprint needs somewhere to keep track of which AV activity is
 currently active, so it knows where to route each key press and whether
 the system counts as "off". This is an ordinary Home Assistant **helper**
-you create once yourself - WHARP doesn't create it for you, and it isn't
-tied to any specific remote, so one helper covers every WHARP remote you
-add later.
+you create once yourself - WHARP doesn't create it for you.
 
 1. Go to **Settings → Devices & Services → Helpers → + Create Helper → Dropdown**.
 2. Give it a name, e.g. `AV Source` (this creates `input_select.av_source`).

@@ -214,6 +214,6 @@ sequence:
   from off (an optional blueprint input) - so a single multi-source
   script like the one above can still be your default activity, without
   needing a separate script just for the no-source case.
-- Your **power off** script (used by the Blueprint's Power key when the
-  system is on) is the mirror image: turn things off, and set the
+- You also need to create a separate **power off** script (used by the Blueprint's Power key when the
+  system is on) to turn things off, and set the
   Current Activity helper back to your Off state.
