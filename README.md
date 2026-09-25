@@ -1,10 +1,29 @@
+![WHARP logo](assets/WHARP-logo.jpg)
 # WHARP - Wireless Home Assistant Remote Project
 
-A USB HID wireless remote receiver for [ESPHome](https://esphome.io) on an
-ESP32-S3, built to sit behind a Home Assistant-driven home cinema hub - the
-receiving end of any USB-dongle wireless remote (air-mouse/gyro remotes,
-media remotes, etc.), plus optional IR transmit/receive for controlling
-gear that has no other smart integration.
+Sometimes you just need a simple remote control - changing channels, adjusting volume, pause and play. Unlocking your phone or heading to a wall mounted touch panel just isn't convenient.
+
+There are a number of Home Assistant compatible remote controls available but they have their own disadvantages.  Often they are expensive, require programming alongside Home Assistant or are not truly local.
+
+WHARP changes all of this.  It makes use of inexpensive 'Air Mouse' remotes, all programming takes place in Home Assistant and it remains local and open source.
+
+There's a wide choice of remote designs available - hopefully one fits your needs.
+
+WHARP creates a wireless receiver for the remote - you just plug the dongle into an ESP32-S3 development board.  You can also add an Infrared Transmitter and Receiver to further extend control and create a complete AV control hub.
+
+What you will need:
+| Image | Description |
+|---|---| 
+| ![S3 Board](assets/ESP32-S3.avif) | **S3 Development Board**<br> The expansion board is not necessary but does make wiring a little easier<br>US $10 |
+| ![Remote 01](assets/air-remote-01.png) ![Remote 02](assets/air-remote-02.png) | **Airmouse Remote Control**<br>There are many types available models that have been tested will be listed below. You need one with a dongle, not just Bluetooth or Infrared.<br>Approx US $9.50|
+| ![OTG](assets/otg-dongle.png) | **OTG Adapater**<br>To convert the USB output on the board to USB A for the dongle<br>US $1 |
+| ![TX-RX](assets/ir-rx-tx.png) | **Optional IR Receiver and Transmitter**<br>US $2.25|
+
+### Total cost under US  $25!
+
+You will also need to do one small amount of soldering - but it is really easy honest!
+
+## This repository
 
 Everything reusable lives in this repository. Your own device config
 references it via ESPHome's `packages:` mechanism and always pulls the
