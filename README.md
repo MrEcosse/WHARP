@@ -88,12 +88,15 @@ confirmed your pin (override `wharp_status_light_pin` in your own
 
 | Colour | Meaning |
 |---|---|
-| Slow blue pulse | Booting / connecting |
-| Solid amber | Wifi is up, waiting to hear from Home Assistant |
-| Solid dim green | Healthy - wifi and the Home Assistant API are both connected |
+| Off | Booting (deliberately not lit until wifi connects - see the comment in `wharp-status-light.yaml` if you're curious why) |
+| Solid magenta | The USB Host / HID Host drivers failed to install - the remote will never work at all, whatever wifi/HA report. Worst problem, always wins over the states below. |
 | Solid red | Wifi is down |
-| Fast cyan strobe | OTA update in progress |
-| Brief white flash | A key was just recognised - this one's instant, straight from the component itself, not routed through Home Assistant |
+| Solid amber | Wifi is up, waiting to hear from Home Assistant |
+| Solid dim green | Healthy - USB HID host ready, wifi and the Home Assistant API both connected |
+| Fast cyan strobe | OTA update in progress (independent of the health states above) |
+
+There's also a "USB HID Host Ready" sensor alongside the LED, if you'd
+rather check that from Home Assistant than by eye.
 
 ## This repository
 

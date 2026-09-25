@@ -10,6 +10,8 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/event/event.h"
 #include "esphome/components/light/light_state.h"
+#include "esphome/components/wifi/wifi_component.h"
+#include "esphome/components/api/api_server.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -56,12 +58,44 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   esphome::text_sensor::TextSensor *last_key_sensor{nullptr};      // friendly name, e.g. "volume_up"
   esphome::text_sensor::TextSensor *last_key_hex_sensor{nullptr};  // raw report bytes, for diagnostics
   esphome::binary_sensor::BinarySensor *gyro_sensor{nullptr};
+  esphome::binary_sensor::BinarySensor *usb_hid_host_ready_sensor{nullptr};
   esphome::event::Event *key_event{nullptr};             // fires one of KNOWN_EVENT_TYPES
   // Optional - only set if the wharp-status-light.yaml package is included (it wires this
   // up itself, via global_wharp_remote, in its own on_boot lambda - see below). Flashed
   // directly from C++ so the feedback is instant rather than waiting on a round trip
   // through the event entity and a Home Assistant automation.
   esphome::light::LightState *status_light{nullptr};
+  // True once the USB Host + HID Host drivers have both installed successfully. Doesn't
+  // mean a remote dongle is actually plugged in and enumerated - just that the receiver's
+  // own USB stack came up. Set once, early in setup(), and never cleared afterwards.
+  bool usb_hid_ready{false};
+
+  // Recomputes the status light from current health, in priority order: a failed USB HID
+  // Host is the worst problem (the remote will never work at all, whatever wifi/HA say),
+  // then wifi being down, then Home Assistant not being connected yet, then healthy.
+  // Called from wharp-status-light.yaml's wifi/api on_connect/on_disconnect triggers -
+  // never from on_boot, since touching this light too early crashed on real ESP32-S3
+  // hardware (see the comment in that file). One shared place for the color logic
+  // instead of duplicating it in each of those four YAML triggers.
+  void update_status_light() {
+    if (this->status_light == nullptr) return;
+    if (!this->usb_hid_ready) {
+      // Magenta - distinct from every wifi/HA color, so it doesn't get mistaken for one
+      // of those instead of the actual hardware problem it is.
+      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 1.0f).set_brightness(0.5f).perform();
+      return;
+    }
+    bool wifi_ok = esphome::wifi::global_wifi_component != nullptr &&
+                   esphome::wifi::global_wifi_component->is_connected();
+    bool api_ok = esphome::api::global_api_server != nullptr && esphome::api::global_api_server->is_connected();
+    if (!wifi_ok) {
+      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 0.0f).set_brightness(1.0f).perform();
+    } else if (!api_ok) {
+      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.6f, 0.0f).set_brightness(0.4f).perform();
+    } else {
+      this->status_light->turn_on().set_effect("").set_rgb(0.0f, 1.0f, 0.0f).set_brightness(0.25f).perform();
+    }
+  }
 
   void setup() override {
     ESP_LOGI(TAG, "Installing USB Host Library...");
@@ -73,6 +107,9 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     esp_err_t err = usb_host_install(&host_config);
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
       ESP_LOGE(TAG, "Failed to install USB Host driver: 0x%x", err);
+      if (this->usb_hid_host_ready_sensor != nullptr) {
+        this->usb_hid_host_ready_sensor->publish_state(false);
+      }
       return;
     }
 
@@ -87,12 +124,19 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     err = hid_host_install(&hid_host_config);
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
       ESP_LOGE(TAG, "Failed to install HID Host driver: 0x%x", err);
+      if (this->usb_hid_host_ready_sensor != nullptr) {
+        this->usb_hid_host_ready_sensor->publish_state(false);
+      }
       return;
     }
 
     vTaskDelay(pdMS_TO_TICKS(100));
     xTaskCreatePinnedToCore(WharpRemoteComponent::usb_lib_task, "usb_events", 4096, nullptr, 2, nullptr, 0);
     ESP_LOGI(TAG, "USB Host initialized safely...");
+    this->usb_hid_ready = true;
+    if (this->usb_hid_host_ready_sensor != nullptr) {
+      this->usb_hid_host_ready_sensor->publish_state(true);
+    }
 
     // Gyro state is derived from pointer motion: "on" while movement reports keep arriving,
     // "off" once none have been seen for GYRO_TIMEOUT_MS. Runs on the main loop, so it is

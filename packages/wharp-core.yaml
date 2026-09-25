@@ -41,6 +41,17 @@ binary_sensor:
     id: remote_gyro_active
     icon: "mdi:cursor-move"
 
+  - platform: template
+    name: "USB HID Host Ready"
+    id: usb_hid_host_ready
+    icon: "mdi:usb-port"
+    device_class: connectivity
+    # True once the USB Host + HID Host drivers have both installed
+    # successfully - not the same as a remote dongle actually being
+    # plugged in, just that the receiver's own USB stack came up. Set
+    # once, early in setup(). If this is ever off, nothing else in this
+    # device will work regardless of what wifi/HA report.
+
 event:
   - platform: template
     name: "Key Pressed"
@@ -197,6 +208,7 @@ esphome:
           global_wharp_remote->last_key_sensor = id(last_key_pressed);
           global_wharp_remote->last_key_hex_sensor = id(last_key_hex);
           global_wharp_remote->gyro_sensor = id(remote_gyro_active);
+          global_wharp_remote->usb_hid_host_ready_sensor = id(usb_hid_host_ready);
           global_wharp_remote->key_event = id(remote_key_event);
           global_wharp_remote->setup();
 
