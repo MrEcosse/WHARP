@@ -100,6 +100,87 @@ event:
       - tab
       - space
       - unknown
+      # Plain keyboard - only relevant if the remote has a keyboard on the
+      # back (or a real keyboard is plugged in). Keep this block in sync
+      # with KNOWN_EVENT_TYPES[] in wharp_remote.h - anything missing here
+      # gets silently dropped rather than firing an event.
+      - a
+      - b
+      - c
+      - d
+      - e
+      - f
+      - g
+      - h
+      - i
+      - j
+      - k
+      - l
+      - m
+      - n
+      - o
+      - p
+      - q
+      - r
+      - s
+      - t
+      - u
+      - v
+      - w
+      - x
+      - y
+      - z
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+      - "9"
+      - f1
+      - f2
+      - f3
+      - f4
+      - f5
+      - f6
+      - f7
+      - f8
+      - f9
+      - f10
+      - f11
+      - f12
+      - keypad_0
+      - keypad_1
+      - keypad_2
+      - keypad_3
+      - keypad_4
+      - keypad_5
+      - keypad_6
+      - keypad_7
+      - keypad_8
+      - keypad_9
+      - keypad_enter
+      - keypad_dot
+      - keypad_divide
+      - keypad_multiply
+      - keypad_subtract
+      - keypad_add
+      - minus
+      - equals
+      - left_bracket
+      - right_bracket
+      - backslash
+      - non_us_hash
+      - semicolon
+      - apostrophe
+      - grave
+      - comma
+      - period
+      - slash
+      - caps_lock
 
 esphome:
   friendly_name: ${wharp_friendly_name}

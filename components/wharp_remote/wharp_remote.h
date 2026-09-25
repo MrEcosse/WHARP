@@ -45,7 +45,9 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
     "keypad_0", "keypad_1", "keypad_2", "keypad_3", "keypad_4",
     "keypad_5", "keypad_6", "keypad_7", "keypad_8", "keypad_9",
-    "keypad_enter", "keypad_dot",
+    "keypad_enter", "keypad_dot", "keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add",
+    "minus", "equals", "left_bracket", "right_bracket", "backslash", "non_us_hash",
+    "semicolon", "apostrophe", "grave", "comma", "period", "slash", "caps_lock",
 };
 
 class WharpRemoteComponent : public esphome::Component, public esphome::api::CustomAPIDevice {
@@ -218,6 +220,21 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     if (u >= 0x3A && u <= 0x45) return "f" + std::to_string(u - 0x3A + 1);
     if (u >= 0x59 && u <= 0x61) return "keypad_" + std::string(1, (char) ('1' + (u - 0x59)));
     if (u == 0x62) return "keypad_0";
+    if (u >= 0x2D && u <= 0x39) {
+      // Punctuation/symbol block - contiguous in the HID spec, but the
+      // characters aren't sequential like a-z, so a lookup table rather
+      // than arithmetic.
+      static const char *const PUNCT[] = {
+          "minus", "equals", "left_bracket", "right_bracket", "backslash",
+          "non_us_hash", "semicolon", "apostrophe", "grave", "comma",
+          "period", "slash", "caps_lock",
+      };
+      return PUNCT[u - 0x2D];
+    }
+    if (u >= 0x54 && u <= 0x57) {
+      static const char *const KEYPAD_OP[] = {"keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add"};
+      return KEYPAD_OP[u - 0x54];
+    }
     switch (u) {
       case 0x28: return "enter";
       case 0x29: return "esc";
