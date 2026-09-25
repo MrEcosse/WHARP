@@ -1,12 +1,15 @@
 # Writing your own Activity Scripts
 
-Each Activity ("Watch TV", "Watch Blu-ray", "Watch Fire TV"...) is a Home
-Assistant script you write yourself. There's no WHARP blueprint for this
-part, deliberately: unlike the key-routing table, every home's equipment
-graph is genuinely different (a TV vs. a projector, a receiver vs. a
-soundbar, drapes, lighting, wake-on-LAN vs. smart plugs...), so a
-one-size-fits-all set of blueprint inputs would end up either too rigid
-to be useful or so open-ended it's just YAML again with extra steps.
+Your "Watch" Activities ("Watch TV", "Watch Blu-ray", "Watch Fire TV"...)
+are Home Assistant scripts you write yourself - and, per the
+recommendation below, normally just *one* script covering all of them,
+selected via a `source` field, rather than a separate script each. There's
+no WHARP blueprint for this part, deliberately: unlike the key-routing
+table, every home's equipment graph is genuinely different (a TV vs. a
+projector, a receiver vs. a soundbar, drapes, lighting, wake-on-LAN vs.
+smart plugs...), so a one-size-fits-all set of blueprint inputs would end
+up either too rigid to be useful or so open-ended it's just YAML again
+with extra steps.
 
 What *does* generalise is the shape of the script - a four-stage pattern
 that most whole-room "turn everything on and get it ready" scripts end up
@@ -26,6 +29,36 @@ following, whatever the actual gear is:
    key presses, plus anything else specific to the activity (navigating
    a wall panel to the right dashboard, etc).
 
+**Recommendation: write one script covering every activity**, selected
+via a `source` field, rather than a separate script per activity. Most
+activities in a given room share the bulk of their power-up sequence
+(same master switch, same displays, same drapes/lighting), so one script
+branching on `source` is far less to maintain than several near-identical
+copies - and it means the WHARP routing blueprint's Power key can start
+*any* activity by default (its optional **Default source** input, see
+below), not just whichever one has its own dedicated script.
+
+### A naming trap to watch for
+
+Your `source` field's options should be your **Activity Names** - the
+same free-text strings you use as keys in the WHARP routing table (e.g.
+`Watch Fire TV`, `Watch Blu-ray`). You choose those names; they mean
+whatever you want them to mean to you and the routing table.
+
+Your amp/receiver's **own input names are a separate vocabulary you don't
+control** - fixed by the manufacturer, or by however you've labelled its
+inputs on the device itself (`Media Player`, `Game`, `BD/DVD`...). There
+is no reason these two strings should match, and usually they won't -
+"Watch Fire TV" is not itself a valid amp input.
+
+So don't pass the Activity Name straight into `media_player.select_source`
+on the amp. Translate it first, with an explicit lookup table right at
+the top of the script - see the `activity_source_map` in the template
+below. Anything with a real mapping gets translated; anything without one
+falls back to using the Activity Name as-is (handy for a display whose
+own source names happen to already match, or where you've renamed the
+amp's own inputs to match your Activity Names for exactly this reason).
+
 ## Template
 
 This is a genericised version of that pattern - copy it, rename the
@@ -34,22 +67,40 @@ setup might not need stage 1 at all, or might only have one device to
 wait for in stage 3).
 
 ```yaml
-alias: Watch <Activity Name>
+alias: Cinema Activities
 description: >-
-  Powers up <describe the equipment involved> and selects <source>.
+  Powers up the room and selects one of several sources.
 mode: single
 fields:
   source:
     name: Source
-    description: Which input/device to select, if this activity covers more than one
-    required: false
+    description: >-
+      Which Activity to start - these are YOUR names, and must match the
+      keys in your WHARP routing table exactly (case-insensitive).
+    required: true
     selector:
       select:
         options:
-          - Option A
-          - Option B
+          - Watch Fire TV
+          - Watch Blu-ray
+          - Watch TV Audio
 
 sequence:
+  # ---------------------------------------------------------------------
+  # Stage 0: translate the Activity Name into whatever your amp's OWN
+  # input names actually are - these are two different vocabularies (see
+  # "A naming trap to watch for" above). Add one line per activity that
+  # needs translating; anything not listed here falls back to using the
+  # Activity Name unchanged, via the .get(source, source) default.
+  # ---------------------------------------------------------------------
+  - variables:
+      activity_source_map:
+        Watch Fire TV: "Media Player"
+        Watch Blu-ray: "BD/DVD"
+        # "Watch TV Audio" deliberately omitted - the amp's own input for
+        # this one is already called "TV Audio", so it needs no mapping.
+      amp_input: "{{ activity_source_map.get(source, source) }}"
+
   # ---------------------------------------------------------------------
   # Stage 1: master power gate (delete if you don't have one)
   # ---------------------------------------------------------------------
@@ -124,7 +175,7 @@ sequence:
             target:
               entity_id: media_player.main_amp
             data:
-              source: "{{ source }}"
+              source: "{{ amp_input }}"   # the amp's OWN input name, not the Activity Name
       - sequence:
           - wait_template: "{{ is_state('media_player.tv', 'on') }}"
             timeout:
@@ -145,17 +196,15 @@ sequence:
     target:
       entity_id: input_select.av_source
     data:
-      option: "Watch <Activity Name>"   # must match a key in your routing table
+      option: "{{ source }}"   # the Activity Name itself - already matches your routing table
 ```
 
 ## Notes from a real example
 
-- It's fine - good, even - for a single script to cover more than one
-  related source (a "Cinema TV" script handling TV Audio, Fire TV and
-  Blu-ray, chosen via a `source` field, is a real example this pattern is
-  drawn from) rather than a separate script per source, if they share
-  most of their power-up sequence. Branch on `source` in stage 3/4 rather
-  than duplicating the whole script.
+- A "Cinema TV" script handling TV Audio, Fire TV and Blu-ray via a
+  `source` field, with an `activity_source_map` translating each Activity
+  Name to the amp's real input name, is a real example this whole pattern
+  (and the recommendation above) is drawn from.
 - `continue_on_timeout: false` on a `wait_template` is usually what you
   want for anything later stages depend on - better to stop with a clear
   timeout than silently continue against a device that isn't actually
