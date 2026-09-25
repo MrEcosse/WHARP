@@ -1,4 +1,4 @@
-![WHARP logo](assets/WHARP-logo.jpg)
+![WHARP logo](assets/WHARP-logo-medium.png)
 # WHARP - Wireless Home Assistant Remote Project
 
 Sometimes you just need a simple remote control: changing channels, adjusting the volume, pausing, or playing. Unlocking your phone or walking to a wall-mounted touch panel is simply not convenient.
