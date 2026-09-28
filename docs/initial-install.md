@@ -43,6 +43,8 @@ That's why we recommend preparing the intial installation over a USB cable befor
 
 Ensure the power is disconnected from the board.  Now plug in the Remote's dongle via the OTG adaptor.  We recommend that you do not unplug or plug the dongle whilst the board is powered.
 
+With the dongle connected power up the ESP32 again.
+
 ## Finalising the ESPHome YAML Code
 
 Now add the following code you your WHARP remote YAML by clicking on the Edit button from within ESPHome Builder.
@@ -75,7 +77,7 @@ packages:
 
 ```
 
-Install this updated version and it will pull in the latest WHARP package and create your hub.
+Install this updated version over WiFo and it will pull in the latest WHARP package and create your hub.
 
 ## Status LED
 
@@ -117,6 +119,8 @@ Once you are happy add the following lines underneath the others in the packages
 
 There's also a "USB HID Host Ready" sensor alongside the LED, if you'd
 rather check that from Home Assistant than by eye.
+
+If you have added these lines install onto your device again.
 
 ## Home Assistant Page
 
