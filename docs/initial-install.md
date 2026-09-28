@@ -2,15 +2,15 @@
 
 The simplest way to create your WHARP hub on your ESP32 device is via ESPHome Builder.
 
-Open ESPHome Builder and click on the + Create Device button at the bottom right hand side of the screen.
+Open ESPHome Builder and click on the **+Create Device** button at the bottom right hand side of the screen.
 
-Select the 'Create a New Project' option. 
+Select the `Create a New Project` option. 
 
-Then type ESP32-DevKit into the search box and select the DevKitC-1 option.
+Then type `ESP32-DevKit` into the search box and select the `DevKitC-1` option.
 
 ![Selecting the board](../assets/DevKit-select.png)
 
-You now need to give your device a friendly and meaningful name such as 'WHARP Lounge Remote'. Then click on Finish Setup.
+You now need to give your device a friendly and meaningful name such as `WHARP Lounge Remote`. Then click on Finish Setup.
 
 ![Naming the board](../assets/board-setup.png)
 
@@ -18,16 +18,16 @@ This will produce the initial configuration for the board as shown below.
 
 ![Initial Configuration](../assets/initial-config.png)
 
-Now upload this to your board via a USB cable by clicking on Install Now. Usually the easiest way is to connect the device by plugging it into your computer.  Use the USB port marked COM on the board. Follow the instructions given and this will provide the initial installation.
+Now upload this to your board via a USB cable by clicking on `Install Now`. The easiest way is to connect the device by plugging it into your computer.  Use the USB port marked `COM` on the board. Follow the instructions given and upload the intial configuration.
 
-Once this has been completed and you have sucessfully connected to your new WHARP hub over WiFi you are ready to make it work.
+Once this has been completed and you have sucessfully connected to your new WHARP hub over WiFi you are ready to configure it fully.
 
-Next in Home Assistant you need to adopt the board.  This will be discovered automatically but you need to add it into Home Assistant from within Settings - Integrations.
+Next in Home Assistant you need to adopt the board.  This will be discovered automatically but you need to add it into Home Assistant from within **Settings → Integrations**.
 
 
 ## Preparing the S3 Board
 
-Now disconnect the power from the board.
+Now **disconnect the power** from the board.
 
 | Image | Description |
 |---|---| 
@@ -43,11 +43,11 @@ That's why we recommend preparing the intial installation over a USB cable befor
 
 Ensure the power is disconnected from the board.  Now plug in the Remote's dongle via the OTG adaptor.  We recommend that you do not unplug or plug the dongle whilst the board is powered.
 
-With the dongle connected power up the ESP32 again.
+With the dongle connected **power up** the ESP32 again.
 
 ## Finalising the ESPHome YAML Code
 
-Now add the following code you your WHARP remote YAML by clicking on the Edit button from within ESPHome Builder.
+Now add the following code you your WHARP remote YAML by clicking on the `Edit` button from within ESPHome Builder.
 
 The wharp-core package is necessary, the others are optional depending on your setup.
 
@@ -77,7 +77,7 @@ packages:
 
 ```
 
-Install this updated version over WiFi and it will pull in the latest WHARP package and create your hub.
+Install this updated version over WiFi and it will pull in the latest WHARP package and finalise your WHARP hub.
 
 ## Status LED
 
