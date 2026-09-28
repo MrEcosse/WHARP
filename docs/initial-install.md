@@ -51,7 +51,7 @@ Now add the following code you your WHARP remote YAML by clicking on the Edit bu
 
 The wharp-core package is necessary, the others are optional depending on your setup.
 
-
+If you are intending to send or receive IR take a look at the section on [using IR](/docs/using-ir.md)
 
 ```yaml
 
@@ -77,7 +77,7 @@ packages:
 
 ```
 
-Install this updated version over WiFo and it will pull in the latest WHARP package and create your hub.
+Install this updated version over WiFi and it will pull in the latest WHARP package and create your hub.
 
 ## Status LED
 
