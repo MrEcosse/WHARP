@@ -60,47 +60,6 @@ There is further documentation for programming your [Activity Scripts](/docs/wri
 
 You will also need a 5V power supply and some Dupont wires if you are connecting IR boards. There is also a small amount of soldering, but it is really easy - honest!
 
-## Preparing the S3 Board
-
-| Image | Description |
-|---|---| 
-| ![Board with Dongle](assets/board-with-dongle.jpg) |The ESP32-S3 board you need has two USB-C ports. The one on the left is where the dongle lives; it is marked USB on the underside. |
-| ![Board Underside](assets/board-underside.jpg) | The other one is labelled COM and is where you connect your computer for the initial upload of ESPHome. |
-|![Board Solder](assets/board-solder-jumper.jpg)|Also on the underside are the small solder jumper pads that you need to bridge. This is labelled USB-OTG. When you make that bridge, the USB port becomes an OTG port, which means it can supply power to the remote's dongle. As you can see, my soldering isn't the best, but it works.|
-
-
- 
-**Once that join has been made, the left USB port SUPPLIES 5V instead of receiving it, so DO NOT connect your computer to that port after the pads have been bridged; otherwise, bad things will happen.**
-
-To be safe, I recommend installing ESPHome via a cable before bridging the pads. All updates after that will be made wirelessly, so there is no danger to your equipment.
-
-## Status LED
-
-The board also has an onboard addressable RGB LED, separate from its fixed
-red power LED. Some boards need a second solder-jumper bridge (labelled
-`RGB`, near the LED) before it will light at all - on others it's already
-bridged from the factory, so check yours before assuming it's dead.
-
-Its data pin varies by board revision - the original v1.0 boards use
-**GPIO48**, v1.1 moved it to **GPIO38**. If you're not sure which you have,
-flash a minimal test config with a `light: platform: esp32_rmt_led_strip`
-entry on GPIO48 first, and try GPIO38 if nothing lights up.
-
-Uncomment `wharp-status-light.yaml` in the `packages:` block once you've
-confirmed your pin (override `wharp_status_light_pin` in your own
-`substitutions:` if it isn't GPIO48) to get:
-
-| Colour | Meaning |
-|---|---|
-| Off | Booting (deliberately not lit until wifi connects - see the comment in `wharp-status-light.yaml` if you're curious why) |
-| Solid magenta | The USB Host / HID Host drivers failed to install - the remote will never work at all, whatever wifi/HA report. Worst problem, always wins over the states below. |
-| Solid red | Wifi is down |
-| Solid amber | Wifi is up, waiting to hear from Home Assistant |
-| Solid dim green | Healthy - USB HID host ready, wifi and the Home Assistant API both connected |
-| Fast cyan strobe | OTA update in progress (independent of the health states above) |
-
-There's also a "USB HID Host Ready" sensor alongside the LED, if you'd
-rather check that from Home Assistant than by eye.
 
 ## This repository
 
@@ -120,21 +79,6 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `blueprints/wharp_av_remote_router.yaml` | Home Assistant automation blueprint that routes the remote's key events to whichever AV source is currently active. |
 | `examples/my-device.yaml` | A minimal starting point for your own device config. |
 
-## Setting up a new device
-
-1. Copy `examples/my-device.yaml` into your own ESPHome config folder and rename it.
-2. Give the device its own `name` in `substitutions:` (defaults to `wharp-remote`, with a display name of "WHARP Remote" in Home Assistant - override `wharp_friendly_name` if you want something else; `name` drives entity IDs/hostname, `wharp_friendly_name` is cosmetic only).
-3. Add your wifi credentials and a fresh API encryption key to your own `secrets.yaml` (see below).
-4. Uncomment the IR packages in the `packages:` block once you've wired up the transmitter/receiver hardware if you are using it. The [IR Installation Documentation](/docs/using-ir.md) includes details on how to wire and use the IR transmit and receive capabilities . 
-5. `esphome run my-device.yaml`.
-
-Your `secrets.yaml` (kept alongside your device YAML, outside this repo) needs:
-
-```yaml
-wharp_api_encryption_key: "<32-byte base64 key - esphome can generate one>"
-wifi_ssid: "your-wifi-name"
-wifi_password: "your-wifi-password"
-```
 
 ### Keeping up to date
 
@@ -143,7 +87,13 @@ ESPHome re-fetches this repo at that interval, so pushing a change here
 reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
 
-## Home Assistant setup
+## Setting up a new device
+
+Follow the Initial Install [Initial Install](/docs/initial-install.md) instructions
+
+
+
+## Home Assistant Blueprint
 
 Copy `blueprints/wharp_av_remote_router.yaml` into
 `config/blueprints/automation/` in your Home Assistant config (or a
@@ -170,6 +120,8 @@ Then, when you create your automation from the Blueprint:
 - Point **Active source entity** at this helper (`input_select.av_source`).
 - Set **Off state** to whatever you called the off option (`Off` by default).
 
+## Create your Activity Scripts
+
 Your activity scripts are what actually keep the helper in sync - the
 Blueprint only ever reads it:
 - Each activity-start script (the one launched by `power_on_script`, or
@@ -192,6 +144,10 @@ Some of these I don't have an exact model for but use the images to search for t
 | ![Remote 01](assets/air-remote-01.png)  | **Model Number Unknown**<br>This remote has Bluetooth and IR learning capapbilities, but we use it in 'out of the box' mode with its dongle |
 |![Remote 02](assets/air-remote-02.png) | **MRSVI MX3**<br>This remote has a full keyboard on the rear which can be used with media players to help search |
 |![Remote 03](assets/G20S-PRO.png) | **G20S PRO**<br>The non-Bluetooth version as we only use the communication via the dongle|
+
+If you are are evaluating another remote for use with WHARP try there are a number of things to bear in mind.  Any key on the remote you want to use MUST send a command to the remote's dongle.  There are some remotes where the 'special' keys will only send an IR command or are used to switch the remote into a different mode.  These are not suitable as it will not be possible to use those keys withing WHARP.
+
+If you have a remote with a key that is not recognised by WHARP create an Issue giving as much details as possible about the remote and the key that is not recognised.
 
 ## Status
 
