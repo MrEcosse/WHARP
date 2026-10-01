@@ -1,0 +1,261 @@
+blueprint:
+  name: WHARP Device Driver - Fire TV / Android TV (ADB)
+  description: >-
+    Turns a WHARP key name into a Fire TV / Android TV remote command via
+    the `androidtv` integration (ADB). Create one of these per Fire TV or
+    Android TV device, then point a slot in the WHARP AV Remote Router
+    blueprint at the script it creates - the router passes it the WHARP
+    key name, and this script works out what to actually send.
+
+
+    **Fast D-pad (optional):** Up, Down, Left, Right and OK can each use a
+    "learned" `sendevent` command instead of the normal ADB keyevent, which
+    responds noticeably faster. To learn one: call the
+    `androidtv.learn_sendevent` action targeted at this device, then
+    **within 8 seconds, press the matching button on your device's
+    ORIGINAL manufacturer remote - never the WHARP remote.** The point is
+    to capture that original remote's own raw signal; pressing the WHARP
+    remote instead captures nothing useful, since a WHARP key press reaches
+    the device through Home Assistant and ADB, not as a raw signal from the
+    original remote. Copy the command it returns (shown in a notification,
+    and stored in the `adb_response` attribute of the media player entity)
+    into the matching field below. Leave any of them blank to use the
+    normal command for that key instead - everything still works either
+    way, just a little slower.
+
+
+    **Anything not listed below** - Info, Guide, colour keys, an app
+    shortcut, whatever your device needs - can be added with the Key
+    overrides field below, without needing a new blueprint. An override can
+    also point a key at a completely different action and entity - see its
+    own description for an example.
+
+
+    Requires Home Assistant 2024.10 or newer and the `androidtv`
+    integration already set up for this device. The entity you pick below
+    must be the **media_player** entity from that integration - the
+    `androidtv.adb_command` and `androidtv.learn_sendevent` actions only
+    work against a media_player entity, not a remote entity, even if your
+    androidtv integration also created one of those for the same device.
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:fire
+      collapsed: false
+      input:
+        media_player_entity:
+          name: Fire TV / Android TV device
+          description: >-
+            The media_player entity from the androidtv (ADB) integration
+            for this device - not a remote entity, even if one exists
+            alongside it for the same physical device.
+          selector:
+            entity:
+              filter:
+                - integration: androidtv
+                  domain: media_player
+
+    sendevent_section:
+      name: Fast D-pad (optional)
+      icon: mdi:speedometer
+      collapsed: true
+      input:
+        sendevent_up:
+          name: Up - learned sendevent command
+          description: >-
+            From `androidtv.learn_sendevent`, captured by pressing Up on
+            your ORIGINAL remote (not the WHARP remote) during the 8-second
+            window. Leave blank to use the normal Up command instead.
+          default: ""
+          selector:
+            text:
+        sendevent_down:
+          name: Down - learned sendevent command
+          description: >-
+            From `androidtv.learn_sendevent`, captured by pressing Down on
+            your ORIGINAL remote (not the WHARP remote) during the 8-second
+            window. Leave blank to use the normal Down command instead.
+          default: ""
+          selector:
+            text:
+        sendevent_left:
+          name: Left - learned sendevent command
+          description: >-
+            From `androidtv.learn_sendevent`, captured by pressing Left on
+            your ORIGINAL remote (not the WHARP remote) during the 8-second
+            window. Leave blank to use the normal Left command instead.
+          default: ""
+          selector:
+            text:
+        sendevent_right:
+          name: Right - learned sendevent command
+          description: >-
+            From `androidtv.learn_sendevent`, captured by pressing Right on
+            your ORIGINAL remote (not the WHARP remote) during the 8-second
+            window. Leave blank to use the normal Right command instead.
+          default: ""
+          selector:
+            text:
+        sendevent_ok:
+          name: OK / Select (D-pad centre) - learned sendevent command
+          description: >-
+            From `androidtv.learn_sendevent`, captured by pressing OK/Select
+            on your ORIGINAL remote (not the WHARP remote) during the
+            8-second window. Leave blank to use the normal OK command
+            instead.
+          default: ""
+          selector:
+            text:
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain command string, using anything
+            `androidtv.adb_command`'s `command` field accepts (a shorthand
+            like `HOME`, or a raw ADB shell command such as
+            `input keyevent KEYCODE_INFO`) - sent via `androidtv.adb_command`
+            to the device above, same as this driver's own built-in keys; or
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `androidtv.adb_command` for that key -
+            useful for a key that needs a native media_player feature, or a
+            different entity entirely (e.g. if your androidtv integration
+            exposes media transport on a separate entity from the one used
+            for ADB commands).
+
+            Anything listed here is used instead of this driver's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example:
+            ```yaml
+            info: input keyevent KEYCODE_INFO
+            page_up:
+              action: media_player.media_next_track
+              entity_id: media_player.cinema_fire_tv_2
+            ```
+          default: {}
+          selector:
+            object: {}
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+
+  # Learned sendevent command for this key, if this key is one of the five
+  # D-pad keys and a command was learned for it. Checked ahead of the
+  # built-in mapping below so a filled-in field always wins, but after
+  # key_overrides, so an explicit override always wins over everything.
+  sendevent_map:
+    up: !input sendevent_up
+    down: !input sendevent_down
+    left: !input sendevent_left
+    right: !input sendevent_right
+    ok: !input sendevent_ok
+
+  # This driver's own defaults. A plain string is an androidtv.adb_command
+  # `command` value sent to media_player_entity - see KEYS in
+  # https://github.com/JeffLIrion/python-androidtv for the full shorthand
+  # list (UP/DOWN/LEFT/RIGHT/ENTER/BACK/HOME/MENU/VOLUME_UP/VOLUME_DOWN/
+  # MUTE/FAST_FORWARD/REWIND all exist there; digits don't, hence the raw
+  # keyevent form below). A mapping overrides action/entity_id/data for
+  # that key - used here for play/pause/skip, which (per real-world
+  # testing on a Fire TV) work far more reliably as native media_player
+  # feature calls than as raw ADB keyevents. WHARP's digit keys are bare
+  # "0".."9" (not "num_0") - see components/wharp_remote/wharp_remote.h.
+  builtin_commands:
+    up: UP
+    down: DOWN
+    left: LEFT
+    right: RIGHT
+    ok: ENTER
+    back: BACK
+    home: HOME
+    menu: MENU
+    volume_up: VOLUME_UP
+    volume_down: VOLUME_DOWN
+    mute: MUTE
+    fast_forward: FAST_FORWARD
+    rewind: REWIND
+    "0": input keyevent KEYCODE_0
+    "1": input keyevent KEYCODE_1
+    "2": input keyevent KEYCODE_2
+    "3": input keyevent KEYCODE_3
+    "4": input keyevent KEYCODE_4
+    "5": input keyevent KEYCODE_5
+    "6": input keyevent KEYCODE_6
+    "7": input keyevent KEYCODE_7
+    "8": input keyevent KEYCODE_8
+    "9": input keyevent KEYCODE_9
+    play: {action: media_player.media_play}
+    pause: {action: media_player.media_pause}
+    play_pause: {action: media_player.media_play_pause}
+    stop: {action: media_player.media_stop}
+    next: {action: media_player.media_next_track}
+    previous: {action: media_player.media_previous_track}
+
+  # key_overrides always wins. Otherwise, a non-blank learned sendevent
+  # command for this key wins. Otherwise, the built-in default. Otherwise
+  # none, meaning "not recognised" - each of these can be a plain string
+  # or a mapping; only the sendevent branch is always a plain string.
+  command_entry: >-
+    {{ key_overrides.get(key)
+       if key_overrides.get(key) is not none
+       else ( (sendevent_map.get(key, '') | trim)
+              if (sendevent_map.get(key, '') | trim) != ''
+              else builtin_commands.get(key) ) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'androidtv.adb_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])) }}
+      - action: "{{ call_action }}"
+        target:
+          entity_id: "{{ call_entity }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_firetv
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}
