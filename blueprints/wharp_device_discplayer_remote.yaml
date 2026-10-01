@@ -1,0 +1,365 @@
+blueprint:
+  name: WHARP Device Driver - Disc Player (Remote entity)
+  description: >-
+    Turns a WHARP key name into a named command via `remote.send_command` -
+    works with any `remote.*` entity that accepts commands by name, whatever
+    brand of Blu-ray, DVD or CD player it's pointed at and whatever's behind
+    that entity (an IR blaster such as Broadlink or an ESPHome transmitter
+    is the most likely case, but anything exposing a `remote` entity with
+    its own named commands works the same way). Create one of these per
+    player, then point a slot in the WHARP AV Remote Router blueprint at
+    the script it creates.
+
+
+    There's no fixed vocabulary of command names here, unlike a driver
+    built for one specific brand or app - whatever your remote entity
+    already calls each command (typically whatever you named it while
+    teaching an IR blaster the player's own remote) is what you type into
+    the matching field below, exactly as it's named there. Leave any field
+    blank if you haven't set that command up, or your player doesn't have
+    one - that key is then simply ignored rather than sent as nothing.
+
+
+    Navigation, playback, colour buttons, and Options/Subtitle/Audio/
+    Display/Settings are all listed by name below. The last five need a
+    WHARP remote that actually sends that key - not every remote does yet,
+    so leave them blank if yours doesn't. Anything else - digits for
+    chapter entry, Guide, or a key that should do something other than
+    call `remote.send_command` - can be added with the Key overrides field,
+    without needing a new blueprint.
+
+
+    Requires Home Assistant 2024.10 or newer and a `remote` entity that
+    already has the commands you want to use set up on it.
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:disc-player
+      collapsed: false
+      input:
+        remote_entity:
+          name: Remote entity
+          description: >-
+            The remote entity your commands are set up on - typically an IR
+            blaster (Broadlink, ESPHome) pointed at this device, but any
+            `remote` entity that accepts named commands works.
+          selector:
+            entity:
+              domain: remote
+
+    navigation_section:
+      name: Navigation
+      icon: mdi:arrow-all
+      collapsed: false
+      input:
+        cmd_up:
+          name: Up
+          description: Learned command name for Up. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_down:
+          name: Down
+          description: Learned command name for Down. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_left:
+          name: Left
+          description: Learned command name for Left. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_right:
+          name: Right
+          description: Learned command name for Right. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_ok:
+          name: OK / Select
+          description: Learned command name for OK/Select. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_back:
+          name: Back
+          description: Learned command name for Back. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_home:
+          name: Home / Top Menu
+          description: >-
+            Learned command name for Home - often labelled "Top Menu" on a
+            disc player's own remote. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_menu:
+          name: Menu / Popup Menu
+          description: >-
+            Learned command name for Menu - often labelled "Popup Menu" or
+            "Disc Menu" on a disc player's own remote. Leave blank if not
+            learned.
+          default: ""
+          selector:
+            text:
+
+    playback_section:
+      name: Playback
+      icon: mdi:play-box
+      collapsed: false
+      input:
+        cmd_play:
+          name: Play
+          description: Leave blank if not learned, or if your device only has a combined Play/Pause button.
+          default: ""
+          selector:
+            text:
+        cmd_pause:
+          name: Pause
+          description: Leave blank if not learned, or if your device only has a combined Play/Pause button.
+          default: ""
+          selector:
+            text:
+        cmd_play_pause:
+          name: Play/Pause (combined)
+          description: >-
+            Use this instead of Play and Pause above if your device (and
+            your WHARP remote) only has one combined button. Leave blank if
+            you're using the separate Play and Pause fields instead.
+          default: ""
+          selector:
+            text:
+        cmd_stop:
+          name: Stop
+          default: ""
+          selector:
+            text:
+        cmd_fast_forward:
+          name: Fast Forward
+          default: ""
+          selector:
+            text:
+        cmd_rewind:
+          name: Rewind
+          default: ""
+          selector:
+            text:
+        cmd_next:
+          name: Next / Skip Forward
+          description: >-
+            Next chapter/track, or skip forward - whichever your device's
+            own remote calls it.
+          default: ""
+          selector:
+            text:
+        cmd_previous:
+          name: Previous / Skip Back
+          description: >-
+            Previous chapter/track, or skip back - whichever your device's
+            own remote calls it.
+          default: ""
+          selector:
+            text:
+        cmd_eject:
+          name: Eject
+          default: ""
+          selector:
+            text:
+
+    extras_section:
+      name: Colour buttons and extras
+      icon: mdi:palette
+      collapsed: false
+      input:
+        cmd_red:
+          name: Red
+          default: ""
+          selector:
+            text:
+        cmd_green:
+          name: Green
+          default: ""
+          selector:
+            text:
+        cmd_blue:
+          name: Blue
+          default: ""
+          selector:
+            text:
+        cmd_yellow:
+          name: Yellow
+          default: ""
+          selector:
+            text:
+        cmd_options:
+          name: Options
+          description: >-
+            Requires a WHARP remote that sends an "options" key - not every
+            remote does yet. Leave blank otherwise; see the project's
+            documentation on adding a new key.
+          default: ""
+          selector:
+            text:
+        cmd_subtitle:
+          name: Subtitle
+          description: >-
+            Requires a WHARP remote that sends a "subtitle" key - not every
+            remote does yet. Leave blank otherwise; see the project's
+            documentation on adding a new key.
+          default: ""
+          selector:
+            text:
+        cmd_audio:
+          name: Audio
+          description: >-
+            Requires a WHARP remote that sends an "audio" key - not every
+            remote does yet. Leave blank otherwise; see the project's
+            documentation on adding a new key.
+          default: ""
+          selector:
+            text:
+        cmd_display:
+          name: Display
+          description: >-
+            Requires a WHARP remote that sends a "display" key - not every
+            remote does yet. Leave blank otherwise; see the project's
+            documentation on adding a new key.
+          default: ""
+          selector:
+            text:
+        cmd_settings:
+          name: Settings
+          description: >-
+            Requires a WHARP remote that sends a "settings" key - not every
+            remote does yet. Leave blank otherwise; see the project's
+            documentation on adding a new key.
+          default: ""
+          selector:
+            text:
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain learned command name, sent via `remote.send_command`
+            to the device above, same as the named fields above - use this
+            for anything not already given its own field (digits for
+            chapter entry, Guide, and so on); or
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key, or
+            send it to a different entity entirely.
+
+            Anything listed here is used instead of the named fields above
+            for that key; anything not listed, and not given its own field
+            above, is logged and ignored.
+
+            Example:
+            ```yaml
+            "7": seven
+            red: red_button
+            ```
+          default: {}
+          selector:
+            object: {}
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+
+  # The named fields above, collected into one lookup. Blank means "not
+  # learned, skip this key" - filtered out below so an empty string never
+  # gets sent as a command.
+  named_commands:
+    up: !input cmd_up
+    down: !input cmd_down
+    left: !input cmd_left
+    right: !input cmd_right
+    ok: !input cmd_ok
+    back: !input cmd_back
+    home: !input cmd_home
+    menu: !input cmd_menu
+    play: !input cmd_play
+    pause: !input cmd_pause
+    play_pause: !input cmd_play_pause
+    stop: !input cmd_stop
+    fast_forward: !input cmd_fast_forward
+    rewind: !input cmd_rewind
+    next: !input cmd_next
+    previous: !input cmd_previous
+    eject: !input cmd_eject
+    red: !input cmd_red
+    green: !input cmd_green
+    blue: !input cmd_blue
+    yellow: !input cmd_yellow
+    options: !input cmd_options
+    subtitle: !input cmd_subtitle
+    audio: !input cmd_audio
+    display: !input cmd_display
+    settings: !input cmd_settings
+
+  # key_overrides always wins. Otherwise a non-blank named field for this
+  # key. Otherwise none, meaning "not recognised" - either can be a plain
+  # string or a mapping.
+  command_entry: >-
+    {{ key_overrides.get(key)
+       if key_overrides.get(key) is not none
+       else ( (named_commands.get(key, '') | trim)
+              if (named_commands.get(key, '') | trim) != ''
+              else none ) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])) }}
+      - action: "{{ call_action }}"
+        target:
+          entity_id: "{{ call_entity }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_discplayer_remote
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}

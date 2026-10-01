@@ -1,0 +1,177 @@
+blueprint:
+  name: WHARP Device Driver - LG webOS TV
+  description: >-
+    Turns a WHARP key name into an LG webOS TV remote button press via the
+    `webostv` integration (LAN, no IR or ADB involved). Create one of these
+    per LG TV, then point a slot in the WHARP AV Remote Router blueprint at
+    the script it creates - the router passes it the WHARP key name, and
+    this script works out which webOS button to send.
+
+
+    There's no "fast path" input here like the Fire TV driver has - webOS
+    control already goes straight to the TV over your LAN as a single
+    command, so there's no slower default to speed up.
+
+
+    **Anything not listed below** - Netflix/Amazon app-launch buttons, a
+    button your TV supports that isn't in webOS's documented list, or a key
+    that should do something other than press a button - can be added with
+    the Key overrides field below, without needing a new blueprint.
+
+
+    Requires Home Assistant 2024.10 or newer and the `webostv` integration
+    already set up for this TV.
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television
+      collapsed: false
+      input:
+        media_player_entity:
+          name: LG webOS TV
+          description: The media_player entity from the webostv integration for this TV.
+          selector:
+            entity:
+              filter:
+                - integration: webostv
+                  domain: media_player
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain button name, using anything `webostv.button`'s
+            `button` field accepts (the documented set is LEFT, RIGHT, DOWN,
+            UP, HOME, MENU, BACK, ENTER, DASH, INFO, ASTERISK, CC, EXIT,
+            MUTE, RED, GREEN, BLUE, YELLOW, VOLUMEUP, VOLUMEDOWN, CHANNELUP,
+            CHANNELDOWN, PLAY, PAUSE, NETFLIX, GUIDE, AMAZON, and 0-9, though
+            other buttons your TV supports may also work) - sent via
+            `webostv.button` to the device above, same as this driver's own
+            built-in keys; or
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `webostv.button` for that key.
+
+            Anything listed here is used instead of this driver's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example:
+            ```yaml
+            netflix: NETFLIX
+            info: INFO
+            ```
+          default: {}
+          selector:
+            object: {}
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+
+  # This driver's own defaults, using webOS's own documented button names
+  # (see the Key overrides field's description for the full list). A plain
+  # string is the `button` value sent via webostv.button to media_player_
+  # entity; a mapping overrides action/entity_id/data for that key - not
+  # used by any built-in here, but available via key_overrides.
+  #
+  # play_pause defaults to ENTER rather than toggling PLAY/PAUSE - carried
+  # over unchanged from a working setup, where ENTER is what actually
+  # worked for this. PLAY and PAUSE are both real, separate webOS buttons
+  # if you want distinct play/pause behaviour instead - override them via
+  # Key overrides if so.
+  builtin_commands:
+    up: UP
+    down: DOWN
+    left: LEFT
+    right: RIGHT
+    ok: ENTER
+    back: BACK
+    home: HOME
+    menu: MENU
+    play: PLAY
+    pause: PAUSE
+    play_pause: ENTER
+    volume_up: VOLUMEUP
+    volume_down: VOLUMEDOWN
+    mute: MUTE
+    channel_up: CHANNELUP
+    channel_down: CHANNELDOWN
+    guide: GUIDE
+    captions: CC
+    red: RED
+    green: GREEN
+    blue: BLUE
+    yellow: YELLOW
+    "0": "0"
+    "1": "1"
+    "2": "2"
+    "3": "3"
+    "4": "4"
+    "5": "5"
+    "6": "6"
+    "7": "7"
+    "8": "8"
+    "9": "9"
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain string or a
+  # mapping.
+  command_entry: >-
+    {{ key_overrides.get(key)
+       if key_overrides.get(key) is not none
+       else builtin_commands.get(key) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'webostv.button' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('button', command_entry)])) }}
+      - action: "{{ call_action }}"
+        target:
+          entity_id: "{{ call_entity }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_lg_webos
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}

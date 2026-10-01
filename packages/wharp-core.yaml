@@ -97,6 +97,14 @@ event:
       - files
       - player
       - forward
+      # Reserved for common disc-player/TV remote buttons that no WHARP
+      # remote has been found to send yet - see the matching comment in
+      # wharp_remote.h. Keep in sync with KNOWN_EVENT_TYPES[] there.
+      - options
+      - subtitle
+      - audio
+      - display
+      - settings
       - trk_plus
       - trk_minus
       - page_up
