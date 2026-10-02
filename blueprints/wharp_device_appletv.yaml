@@ -173,6 +173,13 @@ blueprint:
           selector:
             object: {}
 
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance. There's no
+# dedicated "Apple TV" icon in Home Assistant's icon set, so this reuses
+# the Apple logo.
+icon: mdi:apple
+
 mode: queued
 max: 10
 max_exceeded: silent

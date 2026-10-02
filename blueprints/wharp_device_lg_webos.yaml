@@ -84,6 +84,11 @@ blueprint:
           selector:
             object: {}
 
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television
+
 mode: queued
 max: 10
 max_exceeded: silent
