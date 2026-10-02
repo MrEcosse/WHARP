@@ -7,6 +7,7 @@
 # =============================================================================
 blueprint:
   name: WHARP Device Driver - Disc Player (Remote entity)
+  author: MrEcosse
   description: >-
     Turns a WHARP key name into a named command via `remote.send_command` -
     works with any `remote.*` entity that accepts commands by name, whatever

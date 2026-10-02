@@ -7,6 +7,7 @@
 # =============================================================================
 blueprint:
   name: WHARP AV Remote Router
+  author: MrEcosse
   description: >-
     Routes key presses from a remote's Home Assistant event entity (e.g. an
     ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or

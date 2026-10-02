@@ -7,6 +7,7 @@
 # =============================================================================
 blueprint:
   name: WHARP Device Driver - LG webOS TV
+  author: MrEcosse
   description: >-
     Turns a WHARP key name into an LG webOS TV remote button press via the
     `webostv` integration (LAN, no IR or ADB involved). Create one of these

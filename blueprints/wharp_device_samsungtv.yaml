@@ -7,6 +7,7 @@
 # =============================================================================
 blueprint:
   name: WHARP Device Driver - Samsung Smart TV
+  author: MrEcosse
   description: >-
     Turns a WHARP key name into a Samsung Smart TV remote button press via
     the `samsungtv` integration's IP control (LAN, no IR involved). Create
