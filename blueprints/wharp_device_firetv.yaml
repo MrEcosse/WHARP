@@ -254,12 +254,16 @@ sequence:
           call_extra: >-
             {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
       - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
           call_data: >-
             {{ dict(call_extra.items() | list
-               + ([] if command_entry is mapping else [('command', command_entry)])) }}
+               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
       - action: "{{ call_action }}"
-        target:
-          entity_id: "{{ call_entity }}"
         data: "{{ call_data }}"
     else:
       - action: system_log.write
