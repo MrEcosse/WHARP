@@ -36,14 +36,6 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "power", "voice", "captions", "guide", "search",
     "red", "green", "blue", "yellow",
     "browser", "mail", "calculator", "files", "player", "forward",
-    // Reserved for common disc-player/TV remote buttons that no WHARP
-    // remote has been found to send yet - no HID code is mapped to any of
-    // these below, so they can never actually fire today. Here so a
-    // Device Driver blueprint can offer a named field for them now; wiring
-    // one up later, once a remote is found that sends it, is then just
-    // adding its HID usage code to consumer_name() (or keyboard_name()),
-    // not a WHARP release with a new key name in it.
-    "options", "subtitle", "audio", "display", "settings",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
     // Paging (keyboard page)
@@ -495,7 +487,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       handle_keyboard(data[1], &data[3], len - 3, hex_buf);
     } else if (data[0] == 0x02 && len >= 4) {
       handle_mouse(data, len, hex_buf);
-    } else if (data[0] == 0x03 && len == 3) {
+    } else if (data[0] == 0x03 && len >= 3) {
+      // Some dongles (confirmed: at least one newer remote) pad this report to 4+ bytes
+      // instead of the strict 3-byte [id, usage_lo, usage_hi] this was first written
+      // against - handle_consumer() only ever reads data[1]/data[2], so any extra
+      // trailing padding bytes are simply ignored.
       handle_consumer(data, hex_buf);
     } else {
       // Anything we don't recognise still shows up instead of being dropped,
