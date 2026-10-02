@@ -36,6 +36,7 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "power", "voice", "captions", "guide", "search",
     "red", "green", "blue", "yellow",
     "browser", "mail", "calculator", "files", "player", "forward",
+    "zoom_in", "zoom_out",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
     // Paging (keyboard page)
@@ -237,6 +238,7 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   uint8_t prev_mods_{0};
   uint16_t prev_consumer_{0};
   uint8_t prev_buttons_{0};
+  uint8_t prev_sysctrl_{0};
 
   // Gyro / pointer-motion tracking
   static constexpr uint32_t GYRO_TIMEOUT_MS = 5000;
@@ -342,12 +344,18 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       case 0x00B2: return "record";
       case 0x00B8: return "eject";
       case 0x0183: return "player";  // AL Consumer Control Configuration
+      case 0x008A: return "browser";  // confirmed: the key marked with the old Internet
+                                       // Explorer logo on the third remote - not the
+                                       // standard "AL Internet Browser" code (0x0196,
+                                       // below), but clearly the same intent
       case 0x018A: return "mail";
       case 0x0192: return "calculator";
       case 0x0194: return "files";
       case 0x0196: return "browser";
       case 0x0221: return "search";
       case 0x0225: return "forward";
+      case 0x022D: return "zoom_in";   // AC Zoom In - inferred from spec, confirm if seen on the wire
+      case 0x022E: return "zoom_out";  // AC Zoom Out - confirmed: "Magnify minus" on the third remote
       case 0x00B3: return "fast_forward";
       case 0x00B4: return "rewind";
       case 0x00B5: return "next";
@@ -457,6 +465,26 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     // dx / dy (data[2], data[3]) are pointer movement and are not forwarded.
   }
 
+  // Report ID 4: [id, bitmask] - HID System Control page, confirmed on the third remote for
+  // its Power button (bit 0x01). Only one bit is confirmed so far; anything else shows up as
+  // "unknown" with its raw value rather than being silently dropped, same pattern as every
+  // other page here.
+  void handle_system_control(const uint8_t *data, const char *hex) {
+    uint8_t state = data[1];
+    if (state != prev_sysctrl_) {
+      if (state == 0) {
+        // Released - no event, matching every other key on this device.
+      } else if (state == 0x01) {
+        handle_keypress("power", hex);
+      } else {
+        char disp[24];
+        snprintf(disp, sizeof(disp), "sysctrl_0x%02X", state);
+        handle_keypress("unknown", disp, hex);
+      }
+    }
+    prev_sysctrl_ = state;
+  }
+
   void parse_report(hid_host_device_handle_t handle, const uint8_t *data, size_t len) {
     // Fast path: pure pointer movement (gyro mode) - no buttons, no wheel. These arrive
     // 60-100 times a second, so they are not formatted or logged; that would saturate the
@@ -465,6 +493,19 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       prev_buttons_ = 0;  // buttons all released
       if (data[2] != 0 || data[3] != 0) note_motion();
       ESP_LOGV(TAG, "pointer dx=%d dy=%d", (int8_t) data[2], (int8_t) data[3]);
+      return;
+    }
+
+    // Same idea, but for dongles (confirmed: a third remote) that send gyro/pointer motion
+    // on report ID 3 instead of 2, with a simpler layout - no buttons/wheel bytes at all,
+    // just [id, dx, dy, 0, 0]. Distinct from that remote's own volume/media reports, which
+    // also use ID 3 but are only 3-4 bytes long (see the consumer-page branch below) - this
+    // is always 5, so length alone tells them apart. No button press has been seen yet on
+    // this remote's motion channel, so (for now) this only drives the gyro-active timer,
+    // same as idle ID-2 motion always has.
+    if (len == 5 && data[0] == 0x03 && data[3] == 0 && data[4] == 0) {
+      if (data[1] != 0 || data[2] != 0) note_motion();
+      ESP_LOGV(TAG, "pointer(id3) dx=%d dy=%d", (int8_t) data[1], (int8_t) data[2]);
       return;
     }
 
@@ -485,14 +526,44 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     } else if (data[0] == 0x01 && len >= 9) {
       // Keyboard with report ID: [id, mods, reserved, key1..key6]
       handle_keyboard(data[1], &data[3], len - 3, hex_buf);
-    } else if (data[0] == 0x02 && len >= 4) {
-      handle_mouse(data, len, hex_buf);
-    } else if (data[0] == 0x03 && len >= 3) {
-      // Some dongles (confirmed: at least one newer remote) pad this report to 4+ bytes
-      // instead of the strict 3-byte [id, usage_lo, usage_hi] this was first written
-      // against - handle_consumer() only ever reads data[1]/data[2], so any extra
-      // trailing padding bytes are simply ignored.
+    } else if (data[0] == 0x01 && len >= 3 && len < 9) {
+      // Some dongles (confirmed: a third remote) reuse report ID 1 - normally the keyboard
+      // report above - for consumer-page usages (volume/media keys) instead of giving them
+      // their own ID, using the same [id, usage_lo, usage_hi, padding...] layout as the
+      // report-ID-3 case below. Safe to tell apart purely by length: a real ID-tagged
+      // keyboard report is always >= 9 bytes (mods + reserved + 6 key slots), this never is.
       handle_consumer(data, hex_buf);
+    } else if (data[0] == 0x02 && (len == 4 || len == 5)) {
+      handle_mouse(data, len, hex_buf);
+    } else if (data[0] == 0x02 && len >= 9) {
+      // The same third remote's D-pad/Page Up/Page Down send keyboard-page codes on
+      // report ID 2 - normally this device's mouse report above - instead of ID 1, using
+      // the same [id, mods, reserved, key1..key6] layout as that branch. Safe to tell apart
+      // purely by length: this device's own mouse/gyro report is always 4 or 5 bytes, never
+      // anywhere near 9.
+      handle_keyboard(data[1], &data[3], len - 3, hex_buf);
+    } else if (data[0] == 0x03 && (len == 3 || len == 4)) {
+      // Some dongles (confirmed: at least one newer remote) pad this report to 4 bytes
+      // instead of the strict 3-byte [id, usage_lo, usage_hi] this was first written
+      // against - handle_consumer() only ever reads data[1]/data[2], so the extra
+      // trailing padding byte is simply ignored. Deliberately NOT len >= 3 - a third
+      // remote's ID-3 gyro/motion report (see the fast path above) is 5 bytes with a
+      // completely different meaning, and must never reach this branch.
+      handle_consumer(data, hex_buf);
+    } else if (data[0] == 0x03 && len == 5) {
+      // The same third remote's OK button (and presumably right/middle-click, if it has
+      // them) rides this same ID-3 motion channel rather than a separate report - the fast
+      // path above only handles the "nothing pressed" case. Its buttons byte is at data[3],
+      // not data[1] like the ID-2 mouse shape handle_mouse() expects, so re-map into that
+      // field order: [id, buttons, dx, dy, wheel] = [data0, data3, data1, data2, data4].
+      uint8_t remapped[5] = {data[0], data[3], data[1], data[2], data[4]};
+      handle_mouse(remapped, 5, hex_buf);
+    } else if ((data[0] == 0x04 || data[0] == 0x05) && len == 2) {
+      // Report ID 4: confirmed on the third remote. Report ID 5: confirmed on the second -
+      // same [id, bitmask] System Control page shape, just a different ID. Sharing one
+      // handler (and its prev_sysctrl_ state) is safe since only one dongle is ever
+      // connected at a time.
+      handle_system_control(data, hex_buf);
     } else {
       // Anything we don't recognise still shows up instead of being dropped,
       // except all-zero payloads, which are just releases.
