@@ -1,3 +1,10 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# =============================================================================
 blueprint:
   name: WHARP Device Driver - Fire TV / Android TV (ADB)
   description: >-
@@ -37,6 +44,7 @@ blueprint:
     `androidtv.adb_command` and `androidtv.learn_sendevent` actions only
     work against a media_player entity, not a remote entity, even if your
     androidtv integration also created one of those for the same device.
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_firetv.yaml
   domain: script
   homeassistant:
     min_version: 2024.10.0

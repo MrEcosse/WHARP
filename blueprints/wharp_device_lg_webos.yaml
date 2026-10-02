@@ -1,3 +1,10 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# =============================================================================
 blueprint:
   name: WHARP Device Driver - LG webOS TV
   description: >-
@@ -21,6 +28,7 @@ blueprint:
 
     Requires Home Assistant 2024.10 or newer and the `webostv` integration
     already set up for this TV.
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_lg_webos.yaml
   domain: script
   homeassistant:
     min_version: 2024.10.0
