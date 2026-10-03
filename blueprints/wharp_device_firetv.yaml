@@ -238,12 +238,20 @@ variables:
   # command for this key wins. Otherwise, the built-in default. Otherwise
   # none, meaning "not recognised" - each of these can be a plain string
   # or a mapping; only the sendevent branch is always a plain string.
+  #
+  # key | string, every lookup below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key) - this is what a "No command for key '2'" log message means.
   command_entry: >-
-    {{ key_overrides.get(key)
-       if key_overrides.get(key) is not none
-       else ( (sendevent_map.get(key, '') | trim)
-              if (sendevent_map.get(key, '') | trim) != ''
-              else builtin_commands.get(key) ) }}
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else ( (sendevent_map.get(key | string, '') | trim)
+              if (sendevent_map.get(key | string, '') | trim) != ''
+              else builtin_commands.get(key | string) ) }}
 
 sequence:
   - if:

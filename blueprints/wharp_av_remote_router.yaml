@@ -760,23 +760,35 @@ actions:
               # entry written as a mapping, a plain string for passthrough or a
               # simple command, or None) rather than being stringified.
               entry: >-
-                {{ (route.commands | default({}, true)).get(key)
-                   if (route is mapping and (route.commands | default({}, true)).get(key) is not none)
+                {{ (route.commands | default({}, true)).get(key | string)
+                   if (route is mapping and (route.commands | default({}, true)).get(key | string) is not none)
                    else (
-                     (key | upper if (route.passthrough_case | default('', true)) == 'upper'
-                      else (key | lower if (route.passthrough_case | default('', true)) == 'lower'
-                            else key))
+                     ((key | string) | upper if (route.passthrough_case | default('', true)) == 'upper'
+                      else ((key | string) | lower if (route.passthrough_case | default('', true)) == 'lower'
+                            else (key | string)))
                      if (route is mapping and (route.passthrough_keys | default(false, true))
-                         and (key is match('^[a-z0-9]$')))
+                         and ((key | string) is match('^[a-z0-9]$')))
                      else none
                    ) }}
-              # Note: a passthrough digit key (e.g. "7") is technically handed
-              # to the target service as a Python int rather than a string,
-              # because Home Assistant re-parses any purely-numeric rendered
-              # template output as a number. This is harmless in practice -
-              # `remote.send_command`'s `command` field (and similar) coerce it
-              # straight back to a string - but it's worth knowing if you're
-              # debugging a passthrough route with logbook/trace output.
+              # key | string, here and in commands.get() above: a single-digit
+              # key (e.g. "7") arrives as a Python int, not a string, because
+              # the `key` variable a few steps up is itself the result of a
+              # template (`state_attr(...) | default('')`), and Home Assistant
+              # re-parses any purely-numeric rendered template output as a
+              # number - it does this regardless of what produced the text,
+              # so re-templating `key` into a "guaranteed string" variable
+              # wouldn't help; it would just get coerced back to an int the
+              # same way. `| string` here, at the point each lookup/match
+              # actually needs text, is what actually fixes it - without it,
+              # `commands.get(key)` silently misses every digit-named entry
+              # (a string-keyed dict looked up with an int key), and
+              # `key is match(...)` can error outright on a non-string input.
+              #
+              # The passthrough value itself (the fallback branch above) can
+              # still come out as a Python int by the time it reaches the
+              # target service, same as before - that part really is
+              # harmless, since `remote.send_command`'s `command` field (and
+              # similar) coerce it straight back to a string on the way in.
 
           - if:
               - condition: template

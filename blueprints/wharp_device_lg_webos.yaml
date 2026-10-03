@@ -136,6 +136,12 @@ variables:
     mute: MUTE
     channel_up: CHANNELUP
     channel_down: CHANNELDOWN
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: CHANNELUP
+    page_down: CHANNELDOWN
     guide: GUIDE
     captions: CC
     red: RED
@@ -156,10 +162,18 @@ variables:
   # key_overrides always wins. Otherwise the built-in default. Otherwise
   # none, meaning "not recognised" - either can be a plain string or a
   # mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key) - this is what a "No command for key '2'" log message means.
   command_entry: >-
-    {{ key_overrides.get(key)
-       if key_overrides.get(key) is not none
-       else builtin_commands.get(key) }}
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
 
 sequence:
   - if:

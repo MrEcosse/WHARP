@@ -342,11 +342,20 @@ variables:
   # key_overrides always wins. Otherwise a non-blank named field for this
   # key. Otherwise none, meaning "not recognised" - either can be a plain
   # string or a mapping.
+  #
+  # key | string, both places below: this driver has no built-in digit
+  # mapping, but if you add one via Key overrides (for chapter entry,
+  # say), it still needs this - a single-digit key (e.g. "2") can arrive
+  # here as a Python int rather than a string, because the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, a `key_overrides` entry for "2" would silently
+  # never match.
   command_entry: >-
-    {{ key_overrides.get(key)
-       if key_overrides.get(key) is not none
-       else ( (named_commands.get(key, '') | trim)
-              if (named_commands.get(key, '') | trim) != ''
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else ( (named_commands.get(key | string, '') | trim)
+              if (named_commands.get(key | string, '') | trim) != ''
               else none ) }}
 
 sequence:

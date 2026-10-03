@@ -222,6 +222,12 @@ variables:
     mute: volume_mute
     channel_up: channel_up
     channel_down: channel_down
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: channel_up
+    page_down: channel_down
 
   # key_overrides always wins. Otherwise the built-in default. Otherwise,
   # if Keyboard passthrough is on and this is a single a-z/0-9 key with
@@ -229,16 +235,25 @@ variables:
   # passthrough section above. Otherwise none, meaning "not recognised".
   # (key_overrides/builtin_commands can be a plain string or a mapping;
   # the passthrough case is always a plain string.)
+  #
+  # key | string, throughout: a single-digit key (e.g. "2") can arrive
+  # here as a Python int rather than a string - the WHARP AV Remote
+  # Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` would silently
+  # miss digit overrides, and `key is match(...)` can error outright on
+  # a non-string input - this is what a "No command for key '2'" log
+  # message means.
   command_entry: >-
-    {{ key_overrides.get(key)
-       if key_overrides.get(key) is not none
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
        else (
-         builtin_commands.get(key)
-         if builtin_commands.get(key) is not none
+         builtin_commands.get(key | string)
+         if builtin_commands.get(key | string) is not none
          else (
-           'Lit_' ~ (key | upper if passthrough_case == 'upper'
-                     else (key | lower if passthrough_case == 'lower' else key))
-           if (enable_letter_passthrough and (key is match('^[a-z0-9]$')))
+           'Lit_' ~ ((key | string) | upper if passthrough_case == 'upper'
+                     else ((key | string) | lower if passthrough_case == 'lower' else (key | string)))
+           if (enable_letter_passthrough and ((key | string) is match('^[a-z0-9]$')))
            else none
          )
        ) }}
