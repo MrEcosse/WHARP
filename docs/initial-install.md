@@ -79,14 +79,10 @@ packages:
 
 Install this updated version over WiFi and it will pull in the latest WHARP package and finalise your WHARP hub.
 
-## Status LED
+### Status LED
 
 The board also has an onboard addressable RGB LED, separate from its fixed
-red power LED. 
-
-This can be used to show the status of your hub.  If you want to use it then proceed as follows:
-
-Some boards need a second solder-jumper bridge (labelled
+red power LED. Some boards need a second solder-jumper bridge (labelled
 `RGB`, near the LED) before it will light at all - on others it's already
 bridged from the factory, so check yours before assuming it's dead.
 
@@ -95,32 +91,32 @@ Its data pin varies by board revision - the original v1.0 boards use
 flash a minimal test config with a `light: platform: esp32_rmt_led_strip`
 entry on GPIO48 first, and try GPIO38 if nothing lights up.
 
-Once you are happy add the following lines underneath the others in the packages block.
+Uncomment `wharp-status-light.yaml` in the `packages:` block once you've
+confirmed your pin (override `wharp_status_light_pin` in your own
+`substitutions:` if it isn't GPIO48). It isn't exposed to Home Assistant as
+a light - it's status-only - but it does add three controls:
 
-```yaml
-  # overide wharp_status_light_pin above if yours is GPIO38 instead:
-   wharp_status_light:
-     url: https://github.com/MrEcosse/WHARP
-     ref: main
-     files: [packages/wharp-status-light.yaml]
-     refresh: 1d
+| Control | Type | What it does |
+|---|---|---|
+| Status LED Enabled | switch | Turns the LED off entirely (colors and key-press flash both) |
+| Status LED Brightness | slider, % | Brightness of whichever status color is currently showing |
+| Status LED Flash Brightness | slider, % | Brightness of the white flash on every key press |
 
-```
+The color itself depends on just two things - whether a dongle is currently
+plugged in, and whether Home Assistant is connected:
 
-
-| Colour | Meaning |
-|---|---|
-| Off | Booting (deliberately not lit until wifi connects - see the comment in `wharp-status-light.yaml` if you're curious why) |
-| Solid magenta | The USB Host / HID Host drivers failed to install - the remote will never work at all, whatever wifi/HA report. Worst problem, always wins over the states below. |
-| Solid red | Wifi is down |
-| Solid amber | Wifi is up, waiting to hear from Home Assistant |
-| Solid dim green | Healthy - USB HID host ready, wifi and the Home Assistant API both connected |
-| Fast cyan strobe | OTA update in progress (independent of the health states above) |
+| Colour | Dongle | Home Assistant |
+|---|---|---|
+| Off | - | - | Booting, or the Status LED Enabled switch is off |
+| Solid green | Attached | Connected | Healthy |
+| Solid magenta | Not attached | Connected | |
+| Solid orange | Attached | Not connected | |
+| Solid red | Not attached | Not connected | |
 
 There's also a "USB HID Host Ready" sensor alongside the LED, if you'd
-rather check that from Home Assistant than by eye.
-
-If you have added these lines install onto your device again.
+rather check that from Home Assistant than by eye - it reflects whether the
+receiver's own USB stack came up, which is a different (and rarer) failure
+than simply having no dongle plugged in.
 
 ## Home Assistant Page
 

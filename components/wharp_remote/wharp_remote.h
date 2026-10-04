@@ -10,7 +10,6 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/event/event.h"
 #include "esphome/components/light/light_state.h"
-#include "esphome/components/wifi/wifi_component.h"
 #include "esphome/components/api/api_server.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -71,31 +70,56 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // own USB stack came up. Set once, early in setup(), and never cleared afterwards.
   bool usb_hid_ready{false};
 
-  // Recomputes the status light from current health, in priority order: a failed USB HID
-  // Host is the worst problem (the remote will never work at all, whatever wifi/HA say),
-  // then wifi being down, then Home Assistant not being connected yet, then healthy.
-  // Called from wharp-status-light.yaml's wifi/api on_connect/on_disconnect triggers -
-  // never from on_boot, since touching this light too early crashed on real ESP32-S3
-  // hardware (see the comment in that file). One shared place for the color logic
-  // instead of duplicating it in each of those four YAML triggers.
+  // User-facing LED controls, wired up from wharp-status-light.yaml's switch/number
+  // entities. Plain members rather than something fancier since they're only ever read by
+  // update_status_light()/handle_keypress() and written from main-loop automations.
+  bool led_enabled_{true};
+  float status_brightness_{0.25f};  // 0..1, applied to whichever status color is showing
+  float flash_brightness_{0.8f};    // 0..1, applied to the white key-press flash
+  // True once a HID device has actually enumerated over USB - cleared again on detach. This
+  // is "is a dongle physically plugged in", distinct from usb_hid_ready ("did our own USB
+  // Host stack come up at all") - see hid_host_device_event_cb / hid_host_interface_callback.
+  bool dongle_attached_{false};
+
+  void set_led_enabled(bool enabled) {
+    this->led_enabled_ = enabled;
+    this->update_status_light();
+  }
+  void set_status_brightness(float brightness) {
+    this->status_brightness_ = brightness;
+    this->update_status_light();
+  }
+  void set_flash_brightness(float brightness) { this->flash_brightness_ = brightness; }
+
+  // Recomputes the status light from current health. Just two signals now, so four colors:
+  //   green   - dongle attached, Home Assistant connected (healthy)
+  //   magenta - no dongle, Home Assistant connected
+  //   orange  - dongle attached, Home Assistant NOT connected
+  //   red     - no dongle, Home Assistant NOT connected
+  // "Home Assistant connected" means the API connection specifically - wifi being down
+  // always takes the API down with it, so there's no need to check wifi separately.
+  // Called from wharp-status-light.yaml's wifi/api on_connect/on_disconnect triggers, and
+  // from the USB callbacks below (via defer(), since those run on the HID background task,
+  // not the main loop) - never from on_boot, since touching this light too early crashed on
+  // real ESP32-S3 hardware (see the comment in that file).
   void update_status_light() {
     if (this->status_light == nullptr) return;
-    if (!this->usb_hid_ready) {
-      // Magenta - distinct from every wifi/HA color, so it doesn't get mistaken for one
-      // of those instead of the actual hardware problem it is.
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 1.0f).set_brightness(0.5f).perform();
+    if (!this->led_enabled_) {
+      this->status_light->turn_off().perform();
       return;
     }
-    bool wifi_ok = esphome::wifi::global_wifi_component != nullptr &&
-                   esphome::wifi::global_wifi_component->is_connected();
-    bool api_ok = esphome::api::global_api_server != nullptr && esphome::api::global_api_server->is_connected();
-    if (!wifi_ok) {
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 0.0f).set_brightness(1.0f).perform();
-    } else if (!api_ok) {
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.6f, 0.0f).set_brightness(0.4f).perform();
+    bool ha_ok = esphome::api::global_api_server != nullptr && esphome::api::global_api_server->is_connected();
+    float r, g, b;
+    if (this->dongle_attached_ && ha_ok) {
+      r = 0.0f; g = 1.0f; b = 0.0f;  // green
+    } else if (!this->dongle_attached_ && ha_ok) {
+      r = 1.0f; g = 0.0f; b = 1.0f;  // magenta
+    } else if (this->dongle_attached_ && !ha_ok) {
+      r = 1.0f; g = 0.6f; b = 0.0f;  // orange
     } else {
-      this->status_light->turn_on().set_effect("").set_rgb(0.0f, 1.0f, 0.0f).set_brightness(0.25f).perform();
+      r = 1.0f; g = 0.0f; b = 0.0f;  // red
     }
+    this->status_light->turn_on().set_rgb(r, g, b).set_brightness(this->status_brightness_).perform();
   }
 
   void setup() override {
@@ -215,13 +239,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       if (this->key_event != nullptr) {
         this->key_event->trigger(event_type);
       }
-      if (this->status_light != nullptr) {
+      if (this->status_light != nullptr && this->led_enabled_) {
         // set_flash_length() automatically restores whatever the light was
         // doing beforehand (its health-status color/effect) once the flash
         // ends - no need to save/restore state ourselves.
         this->status_light->turn_on()
             .set_rgb(1.0f, 1.0f, 1.0f)
-            .set_brightness(0.8f)
+            .set_brightness(this->flash_brightness_)
             .set_flash_length(150)
             .perform();
       }
@@ -239,6 +263,9 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   uint16_t prev_consumer_{0};
   uint8_t prev_buttons_{0};
   uint8_t prev_sysctrl_{0};
+  // False immediately after every (re)attach - see handle_system_control(). Reset on each
+  // attach/detach in the USB callbacks below.
+  bool sysctrl_synced_{false};
 
   // Gyro / pointer-motion tracking
   static constexpr uint32_t GYRO_TIMEOUT_MS = 5000;
@@ -471,6 +498,16 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // other page here.
   void handle_system_control(const uint8_t *data, const char *hex) {
     uint8_t state = data[1];
+    if (!this->sysctrl_synced_) {
+      // Some dongles replay their last latched System Control state as soon as the host
+      // re-opens the interface - which happens on every reboot/reflash, not just a real
+      // physical press. Without this, that replay was firing a bogus "power" event even
+      // though nothing was touched. Treat the first report after each attach as a sync:
+      // record it, but never fire an event from it.
+      this->sysctrl_synced_ = true;
+      prev_sysctrl_ = state;
+      return;
+    }
     if (state != prev_sysctrl_) {
       if (state == 0) {
         // Released - no event, matching every other key on this device.
@@ -610,6 +647,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       case HID_HOST_INTERFACE_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "HID Interface detached Handle: %p", hid_device_handle);
         hid_host_device_close(hid_device_handle);
+        instance->sysctrl_synced_ = false;  // re-sync (don't fire) on the next attach
+        // Runs on the HID background task, not the main loop - defer() the light update,
+        // same reasoning as everywhere else this code touches status_light.
+        instance->defer([instance]() {
+          instance->dongle_attached_ = false;
+          instance->update_status_light();
+        });
         break;
       case HID_HOST_INTERFACE_EVENT_TRANSFER_ERROR:
         ESP_LOGW(TAG, "HID transfer error on Handle: %p", hid_device_handle);
@@ -655,6 +699,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       esp_err_t proto_err = hid_class_request_set_protocol(hid_device_handle, HID_REPORT_PROTOCOL_REPORT);
       esp_err_t idle_err = hid_class_request_set_idle(hid_device_handle, 0, 0);
       ESP_LOGI(TAG, "Handle %p: Set_Protocol(Report)=0x%x Set_Idle(0)=0x%x", hid_device_handle, proto_err, idle_err);
+
+      // Runs on the HID background task, not the main loop - defer() the light update,
+      // same reasoning as everywhere else this code touches status_light.
+      instance->defer([instance]() {
+        instance->dongle_attached_ = true;
+        instance->update_status_light();
+      });
     } else {
       ESP_LOGW(TAG, "Failed to open Handle: %p (0x%x)", hid_device_handle, err);
     }
