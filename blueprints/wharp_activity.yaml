@@ -1,5 +1,5 @@
 # WHARP - Start Activity
-# Build: 2026-10-05 13:12
+# Build: 2026-10-05 16:57
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
@@ -35,7 +35,7 @@ blueprint:
     trigger and what differs.
 
 
-    *Build: 2026-10-05 13:12*
+    *Build: 2026-10-05 16:57*
   domain: automation
   input:
 
@@ -448,15 +448,15 @@ actions:
       # ---------------------------------------------------------- Display
       - sequence:
           - variables:
-              is_ready: >-
+              display_is_ready: >-
                 {% set e = display_ready_entity %}
                 {{ e != '' and (states(e) not in ['unavailable', 'unknown']
                    if display_ready_state == 'available'
                    else is_state(e, display_ready_state)) }}
-              wants_input: "{{ display_source != '' or display_input_action | count > 0 }}"
+              display_wants_input: "{{ display_source != '' or display_input_action | count > 0 }}"
           - if:
               - condition: template
-                value_template: "{{ not is_ready }}"
+                value_template: "{{ not display_is_ready }}"
             then:
               - if:
                   - condition: template
@@ -471,7 +471,7 @@ actions:
                         target:
                           entity_id: "{{ display_entity }}"
           - condition: template
-            value_template: "{{ wants_input }}"
+            value_template: "{{ display_wants_input }}"
           - if:
               - condition: template
                 value_template: "{{ display_ready_entity != '' }}"
@@ -505,15 +505,15 @@ actions:
       # ---------------------------------------------------------- Source
       - sequence:
           - variables:
-              is_ready: >-
+              source_is_ready: >-
                 {% set e = source_ready_entity %}
                 {{ e != '' and (states(e) not in ['unavailable', 'unknown']
                    if source_ready_state == 'available'
                    else is_state(e, source_ready_state)) }}
-              wants_input: "{{ source_source != '' or source_input_action | count > 0 }}"
+              source_wants_input: "{{ source_source != '' or source_input_action | count > 0 }}"
           - if:
               - condition: template
-                value_template: "{{ not is_ready }}"
+                value_template: "{{ not source_is_ready }}"
             then:
               - if:
                   - condition: template
@@ -528,7 +528,7 @@ actions:
                         target:
                           entity_id: "{{ source_entity }}"
           - condition: template
-            value_template: "{{ wants_input }}"
+            value_template: "{{ source_wants_input }}"
           - if:
               - condition: template
                 value_template: "{{ source_ready_entity != '' }}"
@@ -562,15 +562,15 @@ actions:
       # ---------------------------------------------------------- Intermediate 1
       - sequence:
           - variables:
-              is_ready: >-
+              inter1_is_ready: >-
                 {% set e = inter1_ready_entity %}
                 {{ e != '' and (states(e) not in ['unavailable', 'unknown']
                    if inter1_ready_state == 'available'
                    else is_state(e, inter1_ready_state)) }}
-              wants_input: "{{ inter1_source != '' or inter1_input_action | count > 0 }}"
+              inter1_wants_input: "{{ inter1_source != '' or inter1_input_action | count > 0 }}"
           - if:
               - condition: template
-                value_template: "{{ not is_ready }}"
+                value_template: "{{ not inter1_is_ready }}"
             then:
               - if:
                   - condition: template
@@ -585,7 +585,7 @@ actions:
                         target:
                           entity_id: "{{ inter1_entity }}"
           - condition: template
-            value_template: "{{ wants_input }}"
+            value_template: "{{ inter1_wants_input }}"
           - if:
               - condition: template
                 value_template: "{{ inter1_ready_entity != '' }}"
@@ -619,15 +619,15 @@ actions:
       # ---------------------------------------------------------- Intermediate 2
       - sequence:
           - variables:
-              is_ready: >-
+              inter2_is_ready: >-
                 {% set e = inter2_ready_entity %}
                 {{ e != '' and (states(e) not in ['unavailable', 'unknown']
                    if inter2_ready_state == 'available'
                    else is_state(e, inter2_ready_state)) }}
-              wants_input: "{{ inter2_source != '' or inter2_input_action | count > 0 }}"
+              inter2_wants_input: "{{ inter2_source != '' or inter2_input_action | count > 0 }}"
           - if:
               - condition: template
-                value_template: "{{ not is_ready }}"
+                value_template: "{{ not inter2_is_ready }}"
             then:
               - if:
                   - condition: template
@@ -642,7 +642,7 @@ actions:
                         target:
                           entity_id: "{{ inter2_entity }}"
           - condition: template
-            value_template: "{{ wants_input }}"
+            value_template: "{{ inter2_wants_input }}"
           - if:
               - condition: template
                 value_template: "{{ inter2_ready_entity != '' }}"
