@@ -29,7 +29,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-05-09-38
+    Build: 2026-10-05-16-05
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -197,131 +197,156 @@ blueprint:
               domain: script
 
     activity_section:
-      name: Activity scripts (optional)
+      name: WHARP Drivers
       icon: mdi:script-text
-      collapsed: true
+      collapsed: false
+      description: >-
+        The easiest way to set up routing: give each of your activities/
+        sources a name (matching exactly what your active-source entity
+        reports) and point it at a WHARP Driver script for that source - a
+        script that receives every key you press as a `key` variable and
+        decides what to do with it (switching inputs, sending commands to
+        the real device, etc. - see docs/writing-activity-scripts.md for an
+        example). A source not listed here falls back to the manual Source
+        Routing table below, which is optional and intended for sources that
+        don't have (or don't need) a full driver script.
       input:
         activity_device_1_name:
-          name: Source name 1
+          name: Source 1
           default: ""
           selector:
             text:
         activity_device_1_script:
-          name: Activity script 1
+          name: WHARP Driver 1
           default: ""
           selector:
             entity:
               domain: script
         activity_device_2_name:
-          name: Source name 2
+          name: Source 2
           default: ""
           selector:
             text:
         activity_device_2_script:
-          name: Activity script 2
+          name: WHARP Driver 2
           default: ""
           selector:
             entity:
               domain: script
         activity_device_3_name:
-          name: Source name 3
+          name: Source 3
           default: ""
           selector:
             text:
         activity_device_3_script:
-          name: Activity script 3
+          name: WHARP Driver 3
           default: ""
           selector:
             entity:
               domain: script
         activity_device_4_name:
-          name: Source name 4
+          name: Source 4
           default: ""
           selector:
             text:
         activity_device_4_script:
-          name: Activity script 4
+          name: WHARP Driver 4
           default: ""
           selector:
             entity:
               domain: script
         activity_device_5_name:
-          name: Source name 5
+          name: Source 5
           default: ""
           selector:
             text:
         activity_device_5_script:
-          name: Activity script 5
+          name: WHARP Driver 5
           default: ""
           selector:
             entity:
               domain: script
         activity_device_6_name:
-          name: Source name 6
+          name: Source 6
           default: ""
           selector:
             text:
         activity_device_6_script:
-          name: Activity script 6
+          name: WHARP Driver 6
           default: ""
           selector:
             entity:
               domain: script
         activity_device_7_name:
-          name: Source name 7
+          name: Source 7
           default: ""
           selector:
             text:
         activity_device_7_script:
-          name: Activity script 7
+          name: WHARP Driver 7
           default: ""
           selector:
             entity:
               domain: script
         activity_device_8_name:
-          name: Source name 8
+          name: Source 8
           default: ""
           selector:
             text:
         activity_device_8_script:
-          name: Activity script 8
+          name: WHARP Driver 8
           default: ""
           selector:
             entity:
               domain: script
         activity_device_9_name:
-          name: Source name 9
+          name: Source 9
           default: ""
           selector:
             text:
         activity_device_9_script:
-          name: Activity script 9
+          name: WHARP Driver 9
           default: ""
           selector:
             entity:
               domain: script
         activity_device_10_name:
-          name: Source name 10
+          name: Source 10
           default: ""
           selector:
             text:
         activity_device_10_script:
-          name: Activity script 10
+          name: WHARP Driver 10
           default: ""
           selector:
             entity:
               domain: script
 
     routing_section:
-      name: Source routing
+      name: Source routing (optional)
       icon: mdi:sitemap
-      collapsed: false
+      collapsed: true
       input:
+        notify_missing_route:
+          name: Notify on missing route (debug aid)
+          description: >-
+            When a key has no WHARP Driver for the active source AND no
+            matching entry in the Routing table below, raise a persistent
+            notification in Home Assistant naming the key and source. Uses
+            one notification per copy of this automation (so it updates in
+            place rather than piling up) - dismiss it any time, it only
+            reappears on the next miss. Handy while setting things up; turn
+            off once you're confident nothing's missing.
+          default: true
+          selector:
+            boolean:
         source_routes:
           name: Routing table
           description: |-
-            Checked only for a source that ISN'T listed in "Activity scripts"
-            above - a source handled there never reaches this table.
+            Checked only for a source that ISN'T listed in "WHARP Drivers"
+            above - a source handled there never reaches this table. Use
+            this for a source that doesn't have (or doesn't need) a full
+            driver script - a simple one-command-per-key lookup instead.
 
             One entry per source. The entry name must exactly match the state
             of the active source entity. Each entry has:
@@ -446,6 +471,7 @@ variables:
   volume_down_script: !input volume_down_script
   mute_script: !input mute_script
   source_routes: !input source_routes
+  notify_missing_route: !input notify_missing_route
   activity_device_1_name: !input activity_device_1_name
   activity_device_1_script: !input activity_device_1_script
   activity_device_2_name: !input activity_device_2_name
@@ -697,3 +723,23 @@ actions:
                   level: debug
                   message: >-
                     No route for key '{{ key }}' on source '{{ active_source }}'
+              - if:
+                  - condition: template
+                    value_template: "{{ notify_missing_route }}"
+                then:
+                  # One notification_id per remote (scoped by its own event
+                  # entity, which is already unique per copy of this
+                  # automation) - so repeated misses update the same
+                  # notification in place rather than stacking up a new one
+                  # every time, and two remotes' router automations never
+                  # clash over the same notification.
+                  - action: persistent_notification.create
+                    data:
+                      notification_id: "wharp_no_route_{{ remote_event_entity }}"
+                      title: "WHARP: no route for key"
+                      message: >-
+                        No WHARP Driver for source '{{ active_source }}', and
+                        no matching entry in its Source Routing table, for
+                        key '{{ key }}'. Add a WHARP Driver for this source,
+                        or a '{{ key }}' entry in the Routing table, to stop
+                        seeing this.
