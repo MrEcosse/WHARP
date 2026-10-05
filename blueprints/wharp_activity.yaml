@@ -1,9 +1,13 @@
+# WHARP - Start Activity
+# Build: 2026-10-05 13:12
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
   description: >-
-    Harmony-style activity starter. Create one script from this blueprint for
-    each activity, e.g. "Watch Fire TV" or "Watch Blu-ray".
+    Harmony-style activity starter. Create one automation from this blueprint
+    for each activity, e.g. "Watch Fire TV" or "Watch Blu-ray". It starts when
+    your activity selector is changed to that activity, so a dashboard button,
+    voice command or script only needs to change the selector.
 
 
     **How it runs**
@@ -19,17 +23,20 @@ blueprint:
     right input or source.
 
     4. **Lights and drapes.** Runs an optional scene or script, with a
-    different one after sunset if you want. Finally, the Activity Source
-    Selector is set so the WHARP remote controls the right device.
+    different one after sunset if you want, plus any other actions you add.
 
 
-    Every field is optional, so leave anything you don't need empty.
+    Every field except the trigger is optional, so leave anything you don't
+    need empty.
 
 
-    **Tip:** get one activity working fully first. Then open that script and
-    use *Duplicate* to create your other activities, changing only what
-    differs.
-  domain: script
+    **Tip:** get one activity working fully first. Then open that automation
+    and use *Duplicate* to create your other activities, changing only the
+    trigger and what differs.
+
+
+    *Build: 2026-10-05 13:12*
+  domain: automation
   input:
 
     # ------------------------------------------------------------ ACTIVITY SOURCE SELECTOR
@@ -37,19 +44,16 @@ blueprint:
       name: Activity Source Selector
       icon: mdi:remote
       description: >-
-        **Important.** This tells the WHARP remote which device it should be
-        controlling. It is set as the very last step, once the activity has
-        started.
+        **Important.** This automation starts when the Activity Source
+        Selector changes to this activity. Add a *State* trigger, choose your
+        selector helper and set *To* to this activity's option.
       collapsed: false
       input:
-        activity_helper:
-          name: Activity helper
-          description: The toggle helper for this activity. It is turned on, and the room's other activities are turned off.
-          default: ""
+        activity_trigger:
+          name: Start when
+          default: []
           selector:
-            entity:
-              filter:
-                - domain: input_boolean
+            trigger: {}
 
     # ------------------------------------------------------------ SYSTEM POWER
     step1:
@@ -351,8 +355,17 @@ blueprint:
                 - label: At the end, once everything is ready
                   value: end
 
-mode: single
-max_exceeded: silent
+mode: restart
+
+triggers: !input activity_trigger
+
+# Ignore changes that come from a restart or a helper being unavailable.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not defined
+         or (trigger.from_state is not none
+             and trigger.from_state.state not in ['unavailable', 'unknown']) }}
 
 variables:
   master_switch: !input master_switch
@@ -395,24 +408,12 @@ variables:
   scene_day: !input scene_day
   scene_night: !input scene_night
   scene_timing: !input scene_timing
-  activity_helper: !input activity_helper
-
-  # Label shared by every WHARP activity helper, in all rooms.
-  wharp_label: wharp_activity
 
   scene_target: >-
     {{ scene_night if (scene_night != '' and is_state('sun.sun', 'below_horizon'))
        else scene_day }}
 
-sequence:
-
-  # ================================================================ CHECK ACTIVITY HELPER
-  - if:
-      - condition: template
-        value_template: "{{ activity_helper != '' and area_id(activity_helper) is none }}"
-    then:
-      - stop: "WHARP: the activity helper isn't assigned to an area. Assign it to a room in Settings > Devices & services > Helpers."
-        error: true
+actions:
 
   # ================================================================ STEP 1
   - if:
@@ -689,7 +690,7 @@ sequence:
                   entity_id: "{{ scene_target }}"
           - sequence: !input lights_actions
 
-  # ================================================================ STEP 4 + ACTIVITY SOURCE SELECTOR
+  # ================================================================ STEP 4
   - if:
       - condition: template
         value_template: "{{ scene_timing == 'end' }}"
@@ -702,25 +703,3 @@ sequence:
             target:
               entity_id: "{{ scene_target }}"
       - sequence: !input lights_actions
-
-  - if:
-      - condition: template
-        value_template: "{{ activity_helper != '' }}"
-    then:
-      - variables:
-          other_activities: >-
-            {{ label_entities(wharp_label)
-               | select('match', 'input_boolean\\.')
-               | select('in', area_entities(area_id(activity_helper)))
-               | reject('eq', activity_helper)
-               | list }}
-      - if:
-          - condition: template
-            value_template: "{{ other_activities | count > 0 }}"
-        then:
-          - action: input_boolean.turn_off
-            target:
-              entity_id: "{{ other_activities }}"
-      - action: input_boolean.turn_on
-        target:
-          entity_id: "{{ activity_helper }}"
