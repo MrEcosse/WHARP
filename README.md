@@ -19,13 +19,15 @@ WHARP uses Home Assistant to turn an inexpensive, basic remote into a smart cont
 
 The remote communicates with its dongle, while the ESP32 board captures each key press and sends it to Home Assistant. Home Assistant can then use those inputs to trigger any action in your home.
 
-It is easiest to organise the system around ‘Activities’, such as Watch TV or Watch Blu-ray. You create a Home Assistant scripts to start these. Examples are provided.
+![Schematic](assets/wharp-overview.svg)
 
-I also provide a Home Assistant Routing Blueprint that routes each remote key press to the appropriate device within the Activity.
+The complete WHARP system then uses Blueprints to create Home Assistant Automations and Scripts to control your AV equipment.  This is based on the <b>Activity</b> principal triggered by an ``Input Select`` in Home Assistant.
+
+Blueprints are also supplied for various WHARP Drivers that simplify the mapping of the remote keys to individual devices.
+
+You can easily create and expand the system as required by creating your own Blueprints and Automations based on the key presses received from the remote.
 
 The remote does not need to track the current activity. The Up key always sends the same command; the routing Blueprint directs it to the correct device.
-
-Whichever way you select an activity, the remote will always control the correct devices.
 
 The next question is how to select or change an activity from the remote.
 
