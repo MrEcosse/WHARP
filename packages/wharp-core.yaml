@@ -35,6 +35,20 @@ text_sensor:
     id: last_key_hex
     icon: "mdi:hexadecimal"
 
+  - platform: template
+    name: "WHARP Build"
+    id: wharp_build_sensor
+    icon: "mdi:tag-outline"
+    entity_category: diagnostic
+    # Stamped from wharp_build below each time a new version of this repo is
+    # handed over - lets you confirm from the HA UI alone whether a device
+    # actually picked up the YAML/firmware you think it did, rather than
+    # discovering a mismatch the hard way (as happened chasing the
+    # reconnect/RestoreEntity issue - the blueprint had updated but this
+    # automation hadn't re-rendered from it). Dev convenience only - drop
+    # this block (and the wharp_build substitution/on_boot line below) once
+    # you're happy with a stable release and don't need it any more.
+
 binary_sensor:
   - platform: template
     name: "Remote Gyro Active"
@@ -97,14 +111,8 @@ event:
       - files
       - player
       - forward
-      # Reserved for common disc-player/TV remote buttons that no WHARP
-      # remote has been found to send yet - see the matching comment in
-      # wharp_remote.h. Keep in sync with KNOWN_EVENT_TYPES[] there.
-      - options
-      - subtitle
-      - audio
-      - display
-      - settings
+      - zoom_in
+      - zoom_out
       - trk_plus
       - trk_minus
       - page_up
@@ -219,6 +227,7 @@ esphome:
           global_wharp_remote->usb_hid_host_ready_sensor = id(usb_hid_host_ready);
           global_wharp_remote->key_event = id(remote_key_event);
           global_wharp_remote->setup();
+          id(wharp_build_sensor).publish_state("${wharp_build}");
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -252,6 +261,11 @@ substitutions:
   wharp_friendly_name: "WHARP Remote"
   wharp_ap_ssid: "WHARP Fallback Hotspot"
   wharp_ap_password: "b33VybZr5kx1"
+  # Bump this on every handover so the "WHARP Build" sensor above reflects
+  # which version is actually flashed. Override wharp_build: in your own
+  # device YAML's substitutions: if you want to track your own build dates
+  # instead of this repo's.
+  wharp_build: "2026-10-05-09-22"
 
 wifi:
   ap:

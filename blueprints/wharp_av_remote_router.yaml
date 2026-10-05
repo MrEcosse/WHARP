@@ -1,13 +1,5 @@
-# =============================================================================
-# WHARP - Wireless Home Assistant Remote Project
-# https://github.com/MrEcosse/wharp
-#
-# Author: Simon (MrEcosse)
-# License: MIT - see LICENSE in the repo root
-# =============================================================================
 blueprint:
   name: WHARP AV Remote Router
-  author: MrEcosse
   description: >-
     Routes key presses from a remote's Home Assistant event entity (e.g. an
     ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or
@@ -21,13 +13,8 @@ blueprint:
     default ("punch through"), whatever the active source. You can switch this
     to route them through the per-source table instead, like any other key.
 
-    - **Every other key** is handled one of two ways, activity by activity:
-    an **Activity Device** slot (point the activity at a Device Driver
-    script and it handles every key), or, for any activity without a slot,
-    a **routing table** entry (the activity's own YAML block of key ->
-    command). A slot always wins over a routing table entry for the same
-    activity, so you can migrate activities to Device Driver scripts one
-    at a time.
+    - **Every other key** is looked up in a routing table for the active source
+    and sent to that source's device.
 
 
     While the system is Off, all keys except Power are ignored (this can be
@@ -40,7 +27,9 @@ blueprint:
 
 
     Requires Home Assistant 2024.10 or newer.
-  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_av_remote_router.yaml
+
+
+    Build: 2026-10-05-09-38
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -207,235 +196,117 @@ blueprint:
             entity:
               domain: script
 
-    activity_devices_section:
-      name: Activity Devices (Device Driver scripts)
-      icon: mdi:puzzle
-      description: >-
-        The recommended way to handle most activities: point a slot at a
-        Device Driver script (a script built from one of the "WHARP
-        Device Driver - ..." blueprints, or one you've written yourself)
-        and it handles every key for that activity, instead of the
-        activity needing an entry in the routing table below. Each slot
-        needs both its Activity and its Device Driver script filled in to
-        take effect - leave either blank to leave the slot unused.
-
-
-        A slot takes priority over the routing table: if the active
-        source matches a filled-in slot, that slot's script handles the
-        key and the routing table below is not consulted for that
-        activity at all. An activity with no matching slot still falls
-        through to the routing table exactly as before - so slots and
-        the routing table can be used side by side, activity by activity,
-        while you migrate (or for the odd activity you'd rather route by
-        hand).
-      collapsed: false
+    activity_section:
+      name: Activity scripts (optional)
+      icon: mdi:script-text
+      collapsed: true
       input:
         activity_device_1_name:
-          name: "Slot 1: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 1
           default: ""
           selector:
             text:
         activity_device_1_script:
-          name: "Slot 1: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 1
           default: ""
           selector:
             entity:
               domain: script
         activity_device_2_name:
-          name: "Slot 2: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 2
           default: ""
           selector:
             text:
         activity_device_2_script:
-          name: "Slot 2: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 2
           default: ""
           selector:
             entity:
               domain: script
         activity_device_3_name:
-          name: "Slot 3: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 3
           default: ""
           selector:
             text:
         activity_device_3_script:
-          name: "Slot 3: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 3
           default: ""
           selector:
             entity:
               domain: script
         activity_device_4_name:
-          name: "Slot 4: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 4
           default: ""
           selector:
             text:
         activity_device_4_script:
-          name: "Slot 4: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 4
           default: ""
           selector:
             entity:
               domain: script
         activity_device_5_name:
-          name: "Slot 5: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 5
           default: ""
           selector:
             text:
         activity_device_5_script:
-          name: "Slot 5: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 5
           default: ""
           selector:
             entity:
               domain: script
         activity_device_6_name:
-          name: "Slot 6: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 6
           default: ""
           selector:
             text:
         activity_device_6_script:
-          name: "Slot 6: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 6
           default: ""
           selector:
             entity:
               domain: script
         activity_device_7_name:
-          name: "Slot 7: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 7
           default: ""
           selector:
             text:
         activity_device_7_script:
-          name: "Slot 7: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 7
           default: ""
           selector:
             entity:
               domain: script
         activity_device_8_name:
-          name: "Slot 8: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 8
           default: ""
           selector:
             text:
         activity_device_8_script:
-          name: "Slot 8: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 8
           default: ""
           selector:
             entity:
               domain: script
         activity_device_9_name:
-          name: "Slot 9: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 9
           default: ""
           selector:
             text:
         activity_device_9_script:
-          name: "Slot 9: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 9
           default: ""
           selector:
             entity:
               domain: script
         activity_device_10_name:
-          name: "Slot 10: Activity"
-          description: >-
-            Which activity this slot handles. Must exactly match one of
-            the Active source entity's states (same as an entry name in
-            the routing table below) - case-sensitive. Leave blank to
-            leave this slot unused.
+          name: Source name 10
           default: ""
           selector:
             text:
         activity_device_10_script:
-          name: "Slot 10: Device Driver script"
-          description: >-
-            The Device Driver script that handles keys for this
-            activity (e.g. one created from a "WHARP Device Driver -
-            ..." blueprint). Leave blank to leave this slot unused -
-            both fields must be filled in for the slot to take effect.
+          name: Activity script 10
           default: ""
           selector:
             entity:
@@ -449,6 +320,9 @@ blueprint:
         source_routes:
           name: Routing table
           description: |-
+            Checked only for a source that ISN'T listed in "Activity scripts"
+            above - a source handled there never reaches this table.
+
             One entry per source. The entry name must exactly match the state
             of the active source entity. Each entry has:
 
@@ -543,6 +417,16 @@ max_exceeded: silent
 triggers:
   - trigger: state
     entity_id: !input remote_event_entity
+    # Deliberately NOT "attribute: event_type" here, even though that looks like the
+    # obvious way to scope this to real key presses - tried it, and it silently breaks
+    # pressing the SAME key twice in a row (e.g. "down" to move through a menu). Home
+    # Assistant's attribute-mode state trigger skips firing whenever the watched
+    # attribute's value is unchanged from the previous state, with no regard for whether
+    # the state itself (the entity's last-fired timestamp) actually changed - so a second
+    # "power" press right after a first one never reaches the automation. Plain, unscoped
+    # "trigger: state" fires on every genuine new press regardless of repeated key names,
+    # since the timestamp always changes; the reconnect-replay problem below is filtered
+    # out separately, by the condition on trigger.from_state.
 
 variables:
   remote_event_entity: !input remote_event_entity
@@ -584,6 +468,18 @@ variables:
   activity_device_10_script: !input activity_device_10_script
 
 actions:
+  - condition: template
+    # Reject any run whose previous state was unavailable/unknown - this is the device
+    # having just reconnected (reboot, reflash, wifi drop) and Home Assistant replaying its
+    # last-known event_type, not a real key press. See the comment on the trigger above.
+    # Fails open (lets the run proceed) if trigger.from_state isn't present at all, e.g.
+    # when manually testing this automation's actions outside of a real trigger context -
+    # only a *positive* unavailable/unknown reading blocks the run.
+    value_template: >-
+      {{ trigger is not defined or trigger.from_state is not defined or
+         trigger.from_state is none or
+         trigger.from_state.state not in ['unavailable', 'unknown'] }}
+
   - variables:
       key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
       active_source: "{{ states(source_entity) if source_entity else 'unknown' }}"
@@ -703,14 +599,11 @@ actions:
 
     # ---------------------------- Everything else: route by active source
     default:
+      # Activity scripts take priority: if the active source is one of the
+      # named pairs from the "Activity scripts" input section, EVERY key
+      # (not just Power) is forwarded to that script as a `key` variable,
+      # and the source routing table below is never consulted for it.
       - variables:
-          # Any slot with both fields filled in, keyed by its Activity name
-          # (trimmed, so stray whitespace from the state selector can't
-          # cause a silent mismatch). A slot with either field left blank
-          # is left out entirely - it's unused, not a route to "". Built
-          # with a {% for %} loop rather than a Python-style list/dict
-          # comprehension - Jinja (unlike Python) doesn't support those as
-          # an inline expression.
           activity_devices: >-
             {% set ad = namespace(items={}) %}
             {% for pair in [
@@ -724,7 +617,7 @@ actions:
                 (activity_device_8_name, activity_device_8_script),
                 (activity_device_9_name, activity_device_9_script),
                 (activity_device_10_name, activity_device_10_script),
-               ] %}
+              ] %}
               {% set n = pair[0] | trim %}
               {% set s = pair[1] | trim %}
               {% if n != '' and s != '' %}
@@ -735,9 +628,6 @@ actions:
           active_driver_script: "{{ activity_devices.get(active_source, '') }}"
 
       - if:
-          # A filled-in Activity Device slot for this activity always wins
-          # over the routing table below - see activity_devices_section's
-          # own description for why (and how the two coexist).
           - condition: template
             value_template: "{{ active_driver_script != '' }}"
         then:
@@ -770,25 +660,13 @@ actions:
                          and ((key | string) is match('^[a-z0-9]$')))
                      else none
                    ) }}
-              # key | string, here and in commands.get() above: a single-digit
-              # key (e.g. "7") arrives as a Python int, not a string, because
-              # the `key` variable a few steps up is itself the result of a
-              # template (`state_attr(...) | default('')`), and Home Assistant
-              # re-parses any purely-numeric rendered template output as a
-              # number - it does this regardless of what produced the text,
-              # so re-templating `key` into a "guaranteed string" variable
-              # wouldn't help; it would just get coerced back to an int the
-              # same way. `| string` here, at the point each lookup/match
-              # actually needs text, is what actually fixes it - without it,
-              # `commands.get(key)` silently misses every digit-named entry
-              # (a string-keyed dict looked up with an int key), and
-              # `key is match(...)` can error outright on a non-string input.
-              #
-              # The passthrough value itself (the fallback branch above) can
-              # still come out as a Python int by the time it reaches the
-              # target service, same as before - that part really is
-              # harmless, since `remote.send_command`'s `command` field (and
-              # similar) coerce it straight back to a string on the way in.
+              # Note: a passthrough digit key (e.g. "7") is technically handed
+              # to the target service as a Python int rather than a string,
+              # because Home Assistant re-parses any purely-numeric rendered
+              # template output as a number. This is harmless in practice -
+              # `remote.send_command`'s `command` field (and similar) coerce it
+              # straight back to a string - but it's worth knowing if you're
+              # debugging a passthrough route with logbook/trace output.
 
           - if:
               - condition: template
