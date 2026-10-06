@@ -1,5 +1,5 @@
 # WHARP - Start Activity
-# Build: 2026-10-06 08:58
+# Build: 2026-10-06 15:15
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
@@ -22,8 +22,8 @@ blueprint:
     3. **Inputs.** As soon as each device is ready, it is switched to the
     right input or source.
 
-    4. **Lights and drapes.** Runs an optional scene or script, with a
-    different one after sunset if you want, plus any other actions you add.
+    4. **Lights and drapes.** Runs your *always* actions, then the actions
+    for whether the sun is up or down.
 
 
     Every field except the trigger is optional, so leave anything you don't
@@ -40,7 +40,7 @@ blueprint:
     trigger and what differs.
 
 
-    *Build: 2026-10-06 08:58*
+    *Build: 2026-10-06 15:15*
   domain: automation
   input:
 
@@ -322,35 +322,35 @@ blueprint:
             action: {}
 
     # ------------------------------------------------------------ LIGHTS AND DRAPES
-    step4:
+    lights:
       name: Lights and drapes
       icon: mdi:lightbulb-group
+      description: >-
+        Set the room for this activity. Actions in the first list always run.
+        The other two lists run only when the sun is up or only when it is
+        down (which includes the hours before sunrise), so you can, for
+        example, leave the drapes open in the day and close them with the
+        lights on low at night. A scene or script can be run with *Scene >
+        Turn on* or *Script > Turn on*.
       collapsed: true
       input:
-        scene_day:
-          name: Scene / script
-          description: Optional scene or script that sets lights and drapes.
-          default: ""
+        lights_always:
+          name: Always run
+          default: []
           selector:
-            entity:
-              filter:
-                - domain: [scene, script]
-        scene_night:
-          name: Scene / script after sunset
-          description: Optional. Used instead of the one above when the sun is down. Leave empty to always use the one above.
-          default: ""
+            action: {}
+        lights_sun_up:
+          name: Also run when the sun is up
+          default: []
           selector:
-            entity:
-              filter:
-                - domain: [scene, script]
-        lights_actions:
-          name: Other lights and drapes actions
-          description: Optional. Use + Add action for anything else you want to set, e.g. a single light, a cover position or a notification.
+            action: {}
+        lights_sun_down:
+          name: Also run when the sun is down
           default: []
           selector:
             action: {}
         scene_timing:
-          name: When to run the scene and actions
+          name: When to run the lights and drapes actions
           default: start
           selector:
             select:
@@ -410,18 +410,12 @@ variables:
   inter2_source: !input inter2_source
   inter2_input_action: !input inter2_input_action
 
-  scene_day: !input scene_day
-  scene_night: !input scene_night
   scene_timing: !input scene_timing
 
   # The activity this run was started for. Used to stop a run that has been
   # overtaken, e.g. Off was selected while it was still powering up.
   activity_entity: "{{ trigger.entity_id if trigger.entity_id is defined else '' }}"
   activity_state: "{{ trigger.to_state.state if (trigger.to_state is defined and trigger.to_state is not none) else '' }}"
-
-  scene_target: >-
-    {{ scene_night if (scene_night != '' and is_state('sun.sun', 'below_horizon'))
-       else scene_day }}
 
 actions:
 
@@ -702,19 +696,18 @@ actions:
       # ---------------------------------------------------------- Other devices
       - sequence: !input other_actions
 
-      # ---------------------------------------------------------- Scene and lights actions (early)
+      # ---------------------------------------------------------- Lights and drapes (early)
       - if:
           - condition: template
             value_template: "{{ scene_timing == 'start' }}"
         then:
+          - sequence: !input lights_always
           - if:
-              - condition: template
-                value_template: "{{ scene_target != '' }}"
-            then:
-              - action: homeassistant.turn_on
-                target:
-                  entity_id: "{{ scene_target }}"
-          - sequence: !input lights_actions
+              - condition: state
+                entity_id: sun.sun
+                state: above_horizon
+            then: !input lights_sun_up
+            else: !input lights_sun_down
 
   # Stop if the selector has moved on while waiting.
   - condition: template
@@ -725,11 +718,10 @@ actions:
       - condition: template
         value_template: "{{ scene_timing == 'end' }}"
     then:
+      - sequence: !input lights_always
       - if:
-          - condition: template
-            value_template: "{{ scene_target != '' }}"
-        then:
-          - action: homeassistant.turn_on
-            target:
-              entity_id: "{{ scene_target }}"
-      - sequence: !input lights_actions
+          - condition: state
+            entity_id: sun.sun
+            state: above_horizon
+        then: !input lights_sun_up
+        else: !input lights_sun_down
