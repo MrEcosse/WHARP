@@ -1,5 +1,5 @@
 # WHARP - Off Activity
-# Build: 2026-10-06 08:55
+# Build: 2026-10-06 09:06
 blueprint:
   name: WHARP - Off Activity
   author: MrEcosse
@@ -25,17 +25,22 @@ blueprint:
     sun are chosen when the automation runs, so you can leave the lights off
     and close the drapes after dark, for example.
 
+    3. **System power.** Once everything above has finished, waits for the
+    delay you choose and then runs the final actions, such as switching off
+    a master power socket. The delay gives your equipment time to shut down
+    first.
+
 
     Every field except the trigger is optional, so leave anything you don't
     need empty.
 
 
-    **Tip:** each action list runs in order, so you can add a *Delay* action
-    to hold something back, such as cutting power to a socket after the
-    equipment has shut down.
+    If the selector is changed again during the delay (for example to start
+    another activity), the final actions are skipped, so power isn't cut
+    while something is starting.
 
 
-    *Build: 2026-10-06 08:55*
+    *Build: 2026-10-06 09:06*
   domain: automation
   input:
 
@@ -115,10 +120,9 @@ blueprint:
       description: >-
         Use this section to turn off anything else when the system goes off.
         This could be subwoofers on separate power switches, or closing a
-        projector screen with *Cover > Close*. To cut power to a switched
-        socket or a master power switch, add a *Delay* action first (for
-        example 15 seconds) so the equipment can shut down properly, then
-        *Switch > Turn off*.
+        projector screen with *Cover > Close*. Leave master power switches
+        for the System power section at the end, which waits until
+        everything else has finished.
       collapsed: true
       input:
         other_actions:
@@ -155,6 +159,33 @@ blueprint:
           selector:
             action: {}
 
+    # ------------------------------------------------------------ SYSTEM POWER
+    power:
+      name: System power
+      icon: mdi:power-plug-off
+      description: >-
+        Use this section for master power switches or smart sockets that
+        supply the whole system. These actions run last: once all the actions
+        above have finished, the automation waits for the delay below and
+        then runs them. Equipment that is switched off at the wall without
+        shutting down first can lose settings or take longer to start next
+        time, so allow enough time for your amplifier and display to power
+        down.
+      collapsed: true
+      input:
+        power_delay:
+          name: Delay before cutting power (seconds)
+          description: How long to wait after everything else has finished.
+          default: 15
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        power_actions:
+          name: Final actions
+          description: Use + Add action, e.g. Switch > Turn off for your master power switch.
+          default: []
+          selector:
+            action: {}
+
 mode: restart
 
 triggers: !input activity_trigger
@@ -166,6 +197,15 @@ conditions:
       {{ trigger.from_state is not defined
          or (trigger.from_state is not none
              and trigger.from_state.state not in ['unavailable', 'unknown']) }}
+
+variables:
+  power_delay: !input power_delay
+  power_actions: !input power_actions
+
+  # The activity this run was started for. Used to skip the final actions if
+  # the selector changes again during the delay.
+  activity_entity: "{{ trigger.entity_id if trigger.entity_id is defined else '' }}"
+  activity_state: "{{ trigger.to_state.state if (trigger.to_state is defined and trigger.to_state is not none) else '' }}"
 
 actions:
   - parallel:
@@ -181,3 +221,15 @@ actions:
                 state: above_horizon
             then: !input lights_sun_up
             else: !input lights_sun_down
+
+  # System power: runs once everything above has finished.
+  - if:
+      - condition: template
+        value_template: "{{ power_actions | count > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ power_delay | int }}"
+      # Skip if the selector has moved on during the delay.
+      - condition: template
+        value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+      - sequence: !input power_actions
