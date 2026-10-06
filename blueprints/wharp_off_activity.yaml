@@ -1,0 +1,183 @@
+# WHARP - Off Activity
+# Build: 2026-10-06 08:55
+blueprint:
+  name: WHARP - Off Activity
+  author: MrEcosse
+  description: >-
+    Turns the system off when your activity selector is changed to its Off
+    option. Use it with *WHARP - Start Activity*, which starts each activity
+    from the same selector.
+
+
+    Home Assistant devices can be controlled in many different ways (media
+    player, remote, button, switch, IR and so on), so this blueprint doesn't
+    guess. Each section below simply prompts you for the things you may want
+    to turn off, and you add the actions that suit your equipment with
+    *+ Add action*.
+
+
+    **How it runs**
+
+    1. **Devices.** The display, source, AV equipment and other device
+    actions all run at the same time.
+
+    2. **Lights and drapes.** Runs alongside them. Actions that depend on the
+    sun are chosen when the automation runs, so you can leave the lights off
+    and close the drapes after dark, for example.
+
+
+    Every field except the trigger is optional, so leave anything you don't
+    need empty.
+
+
+    **Tip:** each action list runs in order, so you can add a *Delay* action
+    to hold something back, such as cutting power to a socket after the
+    equipment has shut down.
+
+
+    *Build: 2026-10-06 08:55*
+  domain: automation
+  input:
+
+    # ------------------------------------------------------------ ACTIVITY SOURCE SELECTOR
+    activity:
+      name: Activity Source Selector
+      icon: mdi:remote
+      description: >-
+        **Important.** This automation starts when the Activity Source
+        Selector changes to Off. Add a *State* trigger, choose your selector
+        helper and set *To* to your Off option.
+      collapsed: false
+      input:
+        activity_trigger:
+          name: Start when
+          default: []
+          selector:
+            trigger: {}
+
+    # ------------------------------------------------------------ DISPLAY
+    display:
+      name: Display (TV or projector)
+      icon: mdi:television
+      description: >-
+        Add the actions that turn off your TV or projector. The right action
+        depends on the device. Common choices are *Media player > Turn off*,
+        *Remote > Turn off*, *Button > Press* for a power button, or an IR
+        command. If a device may already be off (a projector that's only used
+        in some activities, for example), wrap its action in an *If-then*
+        with a state condition, so a command isn't sent to a device that
+        can't answer.
+      collapsed: true
+      input:
+        display_actions:
+          name: Turn off the display
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ SOURCE
+    source:
+      name: Source devices (Fire TV, Blu-ray, streamers)
+      icon: mdi:play-box
+      description: >-
+        Add the actions that turn off or put to sleep anything you play from,
+        such as a Fire TV, Apple TV, Blu-ray player or streamer. Many of
+        these respond to *Media player > Turn off* or *Remote > Turn off*,
+        and IR-controlled players need a *Remote > Send command*.
+      collapsed: true
+      input:
+        source_actions:
+          name: Turn off source devices
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ AV EQUIPMENT
+    av:
+      name: AV equipment (amplifier, receiver, switcher)
+      icon: mdi:audio-video
+      description: >-
+        Add the actions that turn off your amplifier, AV receiver, matrix
+        switcher or other equipment in the signal path. *Media player > Turn
+        off* is the usual choice for networked receivers.
+      collapsed: true
+      input:
+        av_actions:
+          name: Turn off AV equipment
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ OTHER DEVICES
+    others:
+      name: Other devices
+      icon: mdi:toggle-switch
+      description: >-
+        Use this section to turn off anything else when the system goes off.
+        This could be subwoofers on separate power switches, or closing a
+        projector screen with *Cover > Close*. To cut power to a switched
+        socket or a master power switch, add a *Delay* action first (for
+        example 15 seconds) so the equipment can shut down properly, then
+        *Switch > Turn off*.
+      collapsed: true
+      input:
+        other_actions:
+          name: Other actions
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ LIGHTS AND DRAPES
+    lights:
+      name: Lights and drapes
+      icon: mdi:lightbulb-group
+      description: >-
+        Set the room for when the system is off. Actions in the first list
+        always run. The other two lists run only when the sun is up or only
+        when it is down, so you can, for example, leave the drapes open in
+        the day and close them with the lights on low at night. A scene or
+        script can be run with *Scene > Turn on* or *Script > Turn on*.
+      collapsed: true
+      input:
+        lights_always:
+          name: Always run
+          default: []
+          selector:
+            action: {}
+        lights_sun_up:
+          name: Also run when the sun is up
+          default: []
+          selector:
+            action: {}
+        lights_sun_down:
+          name: Also run when the sun is down
+          default: []
+          selector:
+            action: {}
+
+mode: restart
+
+triggers: !input activity_trigger
+
+# Ignore changes that come from a restart or a helper being unavailable.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not defined
+         or (trigger.from_state is not none
+             and trigger.from_state.state not in ['unavailable', 'unknown']) }}
+
+actions:
+  - parallel:
+      - sequence: !input display_actions
+      - sequence: !input source_actions
+      - sequence: !input av_actions
+      - sequence: !input other_actions
+      - sequence:
+          - sequence: !input lights_always
+          - if:
+              - condition: state
+                entity_id: sun.sun
+                state: above_horizon
+            then: !input lights_sun_up
+            else: !input lights_sun_down
