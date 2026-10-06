@@ -1,5 +1,5 @@
 # WHARP - Start Activity
-# Build: 2026-10-05 16:57
+# Build: 2026-10-06 08:58
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
@@ -30,12 +30,17 @@ blueprint:
     need empty.
 
 
+    If the selector is changed again while an activity is still starting
+    (for example to Off, or straight to another activity), this run stops
+    before sending any further inputs.
+
+
     **Tip:** get one activity working fully first. Then open that automation
     and use *Duplicate* to create your other activities, changing only the
     trigger and what differs.
 
 
-    *Build: 2026-10-05 16:57*
+    *Build: 2026-10-06 08:58*
   domain: automation
   input:
 
@@ -409,6 +414,11 @@ variables:
   scene_night: !input scene_night
   scene_timing: !input scene_timing
 
+  # The activity this run was started for. Used to stop a run that has been
+  # overtaken, e.g. Off was selected while it was still powering up.
+  activity_entity: "{{ trigger.entity_id if trigger.entity_id is defined else '' }}"
+  activity_state: "{{ trigger.to_state.state if (trigger.to_state is defined and trigger.to_state is not none) else '' }}"
+
   scene_target: >-
     {{ scene_night if (scene_night != '' and is_state('sun.sun', 'below_horizon'))
        else scene_day }}
@@ -441,6 +451,10 @@ actions:
                 else:
                   - delay:
                       seconds: "{{ master_wait | int }}"
+
+  # Stop if the selector has moved on while waiting.
+  - condition: template
+    value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
 
   # ================================================================ STEPS 2 + 3
   - parallel:
@@ -487,6 +501,9 @@ actions:
             else:
               - delay:
                   seconds: "{{ display_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
           - if:
               - condition: template
                 value_template: "{{ display_input_action | count > 0 }}"
@@ -544,6 +561,9 @@ actions:
             else:
               - delay:
                   seconds: "{{ source_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
           - if:
               - condition: template
                 value_template: "{{ source_input_action | count > 0 }}"
@@ -601,6 +621,9 @@ actions:
             else:
               - delay:
                   seconds: "{{ inter1_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
           - if:
               - condition: template
                 value_template: "{{ inter1_input_action | count > 0 }}"
@@ -658,6 +681,9 @@ actions:
             else:
               - delay:
                   seconds: "{{ inter2_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
           - if:
               - condition: template
                 value_template: "{{ inter2_input_action | count > 0 }}"
@@ -689,6 +715,10 @@ actions:
                 target:
                   entity_id: "{{ scene_target }}"
           - sequence: !input lights_actions
+
+  # Stop if the selector has moved on while waiting.
+  - condition: template
+    value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
 
   # ================================================================ STEP 4
   - if:
