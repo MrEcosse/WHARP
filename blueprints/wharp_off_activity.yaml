@@ -1,5 +1,5 @@
 # WHARP - Off Activity
-# Build: 2026-10-06 09:06
+# Build: 2026-10-06 09:13
 blueprint:
   name: WHARP - Off Activity
   author: MrEcosse
@@ -40,7 +40,7 @@ blueprint:
     while something is starting.
 
 
-    *Build: 2026-10-06 09:06*
+    *Build: 2026-10-06 09:13*
   domain: automation
   input:
 
@@ -119,10 +119,11 @@ blueprint:
       icon: mdi:toggle-switch
       description: >-
         Use this section to turn off anything else when the system goes off.
-        This could be subwoofers on separate power switches, or closing a
-        projector screen with *Cover > Close*. Leave master power switches
-        for the System power section at the end, which waits until
-        everything else has finished.
+        This could be subwoofers on separate power switches, or stowing a
+        projector screen with *Cover > Open* (or *Cover > Close*, depending
+        on how your screen is set up). Leave master power switches for the
+        System power section at the end, which waits until everything else
+        has finished.
       collapsed: true
       input:
         other_actions:
