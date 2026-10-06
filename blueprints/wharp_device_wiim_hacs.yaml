@@ -1,0 +1,272 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-06 15:35
+# =============================================================================
+blueprint:
+  name: WHARP Device Driver - WiiM (HACS integration)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_wiim_hacs.yaml
+  description: >-
+    Turns a WHARP key name into a WiiM streamer/amp action via the
+    community **WiiM** integration installed through HACS
+    (github.com/mjcumming/wiim) - the one with the extra features
+    (equaliser, sleep timer, up to 20 presets, and more). Create one of
+    these per WiiM device, then point a slot in the WHARP AV Remote Router
+    blueprint at the script it creates - the router passes it the WHARP key
+    name, and this script works out what to do with it.
+
+
+    **This driver is for the HACS integration only.** If you're using the
+    official `wiim` integration that's built into Home Assistant instead,
+    use the **WHARP Device Driver - WiiM (Official integration)**
+    blueprint - the two play presets differently, so they aren't
+    interchangeable.
+
+
+    **The number keys play your presets.** Keys 1-9 play presets 1-9, and
+    key 0 plays preset 10. These are the presets saved on the WiiM itself
+    (set them up in the WiiM Home app) - a number with no preset saved
+    against it simply does nothing on the device. This integration
+    supports presets up to 20 (how many your device actually has depends
+    on the device) - for 11 and above, see Key overrides below.
+
+
+    Play/pause, stop, next/previous track and volume are mapped too, and
+    fast forward / rewind skip to the next / previous track (a streamer has
+    no "scrub" to speak of). There's deliberately **no** default for the
+    navigation keys (up/down/left/right/ok/back/home/menu) - a WiiM has no
+    on-screen menu for them to drive - but you can map any of them to
+    something via Key overrides. So are this integration's extras - the
+    equaliser, sleep timer, playing a stream URL - which no standard remote
+    key corresponds to: Key overrides shows how to put any of them on a
+    spare key.
+
+
+    **Pick the right entity below.** This integration creates a second,
+    virtual media player for each device (it may be hidden by default)
+    called "<your device> Group Master", used for controlling a multiroom
+    group as a whole. This driver wants the normal one, named after the
+    device itself.
+
+
+    Requires Home Assistant 2024.10 or newer and the HACS WiiM integration
+    already set up for this device.
+
+
+    Build: 2026-10-06 15:35
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:speaker-wireless
+      collapsed: false
+      input:
+        media_player_entity:
+          name: WiiM
+          description: >-
+            The media_player entity from the WiiM integration for this
+            device - the one named after the device itself, not the
+            "... Group Master" one.
+          selector:
+            entity:
+              filter:
+                - integration: wiim
+                  domain: media_player
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain value, played on the device above, exactly like this
+            driver's own number keys. A **number** plays that preset (via
+            `wiim.play_preset`, so `red: 11` plays preset 11, and
+            `"0": 12` makes the 0 key play preset 12 instead of 10);
+            anything else is treated as a stream URL and played via
+            `wiim.play_url`; or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            any other service for that key - including this integration's
+            own `wiim.*` actions and the standard `media_player.*` ones.
+
+            Anything listed here is used instead of this driver's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example - a preset above 10, an internet radio stream, an
+            equaliser preset (`flat`, `classical`, `jazz`, `vocal`, `pop`,
+            `rock`, `dance`, `country`, `blues` or `custom`), and a
+            30-minute sleep timer (`sleep_time` is in seconds, up to 7200):
+            ```yaml
+            red: 11
+            green: https://example.com/radio-stream.mp3
+            yellow:
+              action: wiim.set_eq
+              data:
+                preset: rock
+            blue:
+              action: wiim.set_sleep_timer
+              data:
+                sleep_time: 1800
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:speaker-wireless
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+
+  # Current mute state, used only by the mute key below to turn a WHARP
+  # "mute" press into a proper toggle - media_player.volume_mute needs to
+  # be told which way to go, it can't flip by itself.
+  is_muted: "{{ is_state_attr(media_player_entity, 'is_volume_muted', true) }}"
+
+  # This driver's own defaults, using the HACS WiiM integration's
+  # services. A mapping gives the action (and any extra data) to call,
+  # with the device above as its target. A plain value is played on the
+  # device above: a number plays that preset via wiim.play_preset, and
+  # anything else is a stream URL played via wiim.play_url.
+  #
+  # Number keys 1-9 play presets 1-9; 0 plays preset 10, the way a TV or
+  # car-radio remote usually does it. The numeric keypad's own keys
+  # (keypad_0 .. keypad_9) do the same, for a keyboard that has one.
+  #
+  # fast_forward/rewind map to next/previous track - a streamer has no
+  # real scrubbing, and next/previous is what those buttons most
+  # sensibly do on one.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped): up, down,
+  # left, right, ok, back, home, menu and the other navigation keys (a
+  # WiiM has no on-screen menu to navigate), plus the colour keys,
+  # channel keys and anything else that has no meaning for a music
+  # streamer. This integration's own extras (wiim.set_eq,
+  # wiim.set_sleep_timer, ...) are likewise left to Key overrides - no
+  # WHARP key name corresponds to any of them.
+  builtin_commands:
+    play: {action: media_player.media_play}
+    pause: {action: media_player.media_pause}
+    play_pause: {action: media_player.media_play_pause}
+    stop: {action: media_player.media_stop}
+    next: {action: media_player.media_next_track}
+    previous: {action: media_player.media_previous_track}
+    fast_forward: {action: media_player.media_next_track}
+    rewind: {action: media_player.media_previous_track}
+    volume_up: {action: media_player.volume_up}
+    volume_down: {action: media_player.volume_down}
+    mute:
+      action: media_player.volume_mute
+      data:
+        is_volume_muted: "{{ not is_muted }}"
+    "1": 1
+    "2": 2
+    "3": 3
+    "4": 4
+    "5": 5
+    "6": 6
+    "7": 7
+    "8": 8
+    "9": 9
+    "0": 10
+    keypad_1: 1
+    keypad_2: 2
+    keypad_3: 3
+    keypad_4: 4
+    keypad_5: 5
+    keypad_6: 6
+    keypad_7: 7
+    keypad_8: 8
+    keypad_9: 9
+    keypad_0: 10
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain value or a
+  # mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key) - the number keys are the whole point of this driver, so this
+  # one matters.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          # A plain (non-mapping) command_entry is a preset number
+          # (digits only) or a stream URL (anything else) - see above.
+          # It's tested via `| string` because a preset number can arrive
+          # as a Python int (same re-parsing as above).
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping
+               else ('wiim.play_preset' if ((command_entry | string) is match('^[0-9]+$'))
+                     else 'wiim.play_url') }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping
+                  else ([('preset', command_entry | int)] if ((command_entry | string) is match('^[0-9]+$'))
+                        else [('url', command_entry | string)]))
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_wiim_hacs
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}
