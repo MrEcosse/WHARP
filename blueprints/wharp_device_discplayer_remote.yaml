@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Disc Player (Remote entity)
+  name: WHARP Device Mapper - Disc Player (Remote entity)
   author: MrEcosse
   description: >-
     Turns a WHARP key name into a named command via `remote.send_command` -
@@ -19,7 +20,7 @@ blueprint:
     the script it creates.
 
 
-    There's no fixed vocabulary of command names here, unlike a driver
+    There's no fixed vocabulary of command names here, unlike a mapper
     built for one specific brand or app - whatever your remote entity
     already calls each command (typically whatever you named it while
     teaching an IR blaster the player's own remote) is what you type into
@@ -39,6 +40,9 @@ blueprint:
 
     Requires Home Assistant 2024.10 or newer and a `remote` entity that
     already has the commands you want to use set up on it.
+
+
+    Build: 2026-10-09 10:01
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_discplayer_remote.yaml
   domain: script
   homeassistant:
@@ -343,7 +347,7 @@ variables:
   # key. Otherwise none, meaning "not recognised" - either can be a plain
   # string or a mapping.
   #
-  # key | string, both places below: this driver has no built-in digit
+  # key | string, both places below: this mapper has no built-in digit
   # mapping, but if you add one via Key overrides (for chapter entry,
   # say), it still needs this - a single-digit key (e.g. "2") can arrive
   # here as a Python int rather than a string, because the WHARP AV

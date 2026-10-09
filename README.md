@@ -23,7 +23,7 @@ The remote communicates with its dongle, while the ESP32 board captures each key
 
 The complete WHARP system then uses Blueprints to create Home Assistant Automations and Scripts to control your AV equipment.  This is based on the <b>Activity</b> principal triggered by an ``Input Select`` in Home Assistant.
 
-Blueprints are also supplied for various WHARP Drivers that simplify the mapping of the remote keys to individual devices.
+Blueprints are also supplied for various Device Mappers that simplify the mapping of the remote keys to individual devices.
 
 You can easily create and expand the system as required by creating your own Blueprints and Automations based on the key presses received from the remote.
 

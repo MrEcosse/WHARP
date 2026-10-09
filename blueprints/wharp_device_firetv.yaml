@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Fire TV / Android TV (ADB)
+  name: WHARP Device Mapper - Fire TV / Android TV (ADB)
   author: MrEcosse
   description: >-
     Turns a WHARP key name into a Fire TV / Android TV remote command via
@@ -45,6 +46,9 @@ blueprint:
     `androidtv.adb_command` and `androidtv.learn_sendevent` actions only
     work against a media_player entity, not a remote entity, even if your
     androidtv integration also created one of those for the same device.
+
+
+    Build: 2026-10-09 10:01
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_firetv.yaml
   domain: script
   homeassistant:
@@ -133,7 +137,7 @@ blueprint:
             `androidtv.adb_command`'s `command` field accepts (a shorthand
             like `HOME`, or a raw ADB shell command such as
             `input keyevent KEYCODE_INFO`) - sent via `androidtv.adb_command`
-            to the device above, same as this driver's own built-in keys; or
+            to the device above, same as this mapper's own built-in keys; or
             - a mapping giving `action` (required), and optionally
             `entity_id` (defaults to the device above) and `data`, to call
             something other than `androidtv.adb_command` for that key -
@@ -142,7 +146,7 @@ blueprint:
             exposes media transport on a separate entity from the one used
             for ADB commands).
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
@@ -193,7 +197,7 @@ variables:
     right: !input sendevent_right
     ok: !input sendevent_ok
 
-  # This driver's own defaults. A plain string is an androidtv.adb_command
+  # This mapper's own defaults. A plain string is an androidtv.adb_command
   # `command` value sent to media_player_entity - see KEYS in
   # https://github.com/JeffLIrion/python-androidtv for the full shorthand
   # list (UP/DOWN/LEFT/RIGHT/ENTER/BACK/HOME/MENU/VOLUME_UP/VOLUME_DOWN/

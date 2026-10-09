@@ -4,10 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-07 10:05
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Apple TV
+  name: WHARP Device Mapper - Apple TV
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_appletv.yaml
   description: >-
@@ -22,7 +22,7 @@ blueprint:
     what an earlier version of this description said - it does support
     typing text into a focused on-screen field, via a dedicated keyboard
     service rather than a remote keypress; see Text entry below for how
-    this driver can send typed letters/digits automatically.
+    this mapper can send typed letters/digits automatically.
 
 
     This integration also supports **long-press** versions of several
@@ -34,7 +34,7 @@ blueprint:
     integration already set up and paired with this Apple TV.
 
 
-    Build: 2026-10-07 10:05
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -127,7 +127,7 @@ blueprint:
 
             - a plain Apple TV remote command, sent via
             `remote.send_command` to the device above, same as this
-            driver's own built-in keys. Beyond what's mapped by default,
+            mapper's own built-in keys. Beyond what's mapped by default,
             `top_menu`, `home_hold`, `screensaver` and `control_center`
             are also available (see the `apple_tv` integration docs for
             the full command list); or
@@ -150,13 +150,13 @@ blueprint:
             straight into `data` for those instead, the same one entered
             under Text entry above.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
 
             Example - redirect WHARP's `menu` key to the main Home Screen
-            grid instead of this driver's own default, make a long-press
+            grid instead of this mapper's own default, make a long-press
             `home` key (if your remote sends one) open the app switcher,
             and make a `clear` key empty the whole text field instead of
             backspacing one character at a time:
@@ -206,7 +206,7 @@ variables:
   enable_letter_passthrough: !input enable_letter_passthrough
   passthrough_case: !input passthrough_case
 
-  # This driver's own defaults, using the apple_tv integration's own
+  # This mapper's own defaults, using the apple_tv integration's own
   # documented remote commands (see the Key overrides field's
   # description for the full set, including long-press support). A
   # plain string is the `command` value sent via remote.send_command to
@@ -278,8 +278,8 @@ variables:
   # Assistant re-parses any purely-numeric rendered template output as a
   # number. Without this, a digit entry in Key overrides would silently
   # never match - this is what a "No command for key '2'" log message
-  # means on other drivers; it applies here too via overrides, even
-  # though this driver has no built-in digit mapping of its own.
+  # means on other mappers; it applies here too via overrides, even
+  # though this mapper has no built-in digit mapping of its own.
   command_entry: >-
     {{ key_overrides.get(key | string)
        if key_overrides.get(key | string) is not none

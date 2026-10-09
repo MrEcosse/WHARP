@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Roku
+  name: WHARP Device Mapper - Roku
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_roku.yaml
   description: >-
@@ -20,7 +21,7 @@ blueprint:
 
     A physical Roku remote is a lot sparser than most other AV remotes -
     there's no menu button, no colour buttons, no separate play/pause
-    (one button toggles both), and no number pad. This driver only maps
+    (one button toggles both), and no number pad. This mapper only maps
     what Roku actually has; see the Key overrides field below for how to
     use anything else your WHARP remote can send, including **launching
     a specific app** and **typing text**, both covered there in detail.
@@ -30,6 +31,9 @@ blueprint:
     key events, the Keyboard passthrough section below can send those
     straight through to the Roku as typed text automatically, without
     listing all 36 of them individually.
+
+
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -109,7 +113,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain Roku remote key, sent via `remote.send_command` to
-            the device above, same as this driver's own built-in keys.
+            the device above, same as this mapper's own built-in keys.
             The full set Roku supports: `home`, `reverse`, `forward`,
             `play`, `select`, `left`, `right`, `down`, `up`, `back`,
             `replay` (Instant Replay), `info` (the `*`/Options button),
@@ -137,7 +141,7 @@ blueprint:
             `source` can be the app's name as shown on the Roku, or its
             numeric app ID if you already know it.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
@@ -183,7 +187,7 @@ variables:
   enable_letter_passthrough: !input enable_letter_passthrough
   passthrough_case: !input passthrough_case
 
-  # This driver's own defaults, using Roku's own documented remote keys
+  # This mapper's own defaults, using Roku's own documented remote keys
   # (see the Key overrides field's description for the full set, and for
   # how to launch an app or type text - neither of which is a remote
   # keypress, so neither can be a built-in default here). A plain string

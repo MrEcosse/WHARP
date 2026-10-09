@@ -4,10 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-07 10:24
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Android TV (Android TV Remote)
+  name: WHARP Device Mapper - Android TV (Android TV Remote)
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_androidtv.yaml
   description: >-
@@ -19,7 +19,7 @@ blueprint:
     key to send.
 
 
-    **Before you use this driver:** it does nothing on its own - it only
+    **Before you use this mapper:** it does nothing on its own - it only
     drives the **Android TV Remote** integration (Settings > Devices &
     services > Add integration), which must already be set up, paired with
     your device (you type in a code shown on the TV) and **confirmed
@@ -50,7 +50,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-07 10:24
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -101,7 +101,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain Android key name, sent via `remote.send_command` to
-            the device above, same as this driver's own built-in keys
+            the device above, same as this mapper's own built-in keys
             (`KEYCODE_` is optional and case doesn't matter: `TV_INPUT`
             and `keycode_tv_input` are the same). The integration accepts
             **any** Android key name, so the full Android key list is
@@ -112,7 +112,7 @@ blueprint:
             `entity_id` (defaults to the device above) and `data`, to call
             any other service for that key.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to typing (if Text entry above is
             on and it's a letter or space), then to being logged and
@@ -198,7 +198,7 @@ variables:
   key_overrides: !input key_overrides
   enable_letter_passthrough: !input enable_letter_passthrough
 
-  # This driver's own defaults, using Android key names (the integration
+  # This mapper's own defaults, using Android key names (the integration
   # adds the KEYCODE_ prefix itself and ignores case). A plain string is
   # sent via remote.send_command to remote_entity; a mapping overrides
   # action/entity_id/data.

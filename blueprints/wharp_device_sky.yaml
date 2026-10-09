@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Sky (sky_remote)
+  name: WHARP Device Mapper - Sky (sky_remote)
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_sky.yaml
   description: >-
@@ -19,7 +20,7 @@ blueprint:
 
 
     A Sky remote has digit buttons but no letter keyboard at all, so
-    unlike the Roku or Apple TV drivers, there's no keyboard passthrough
+    unlike the Roku or Apple TV mappers, there's no keyboard passthrough
     section here - there's nothing for it to pass through to.
 
 
@@ -31,6 +32,9 @@ blueprint:
 
     Requires Home Assistant 2024.10 or newer and the `sky_remote`
     integration already set up for this box.
+
+
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -60,7 +64,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain Sky remote command, sent via `remote.send_command`
-            to the device above, same as this driver's own built-in keys.
+            to the device above, same as this mapper's own built-in keys.
             The full set the `sky_remote` integration supports: `power`,
             `select`, `backup`, `dismiss`, `up`, `down`, `left`, `right`,
             `channelup`, `channeldown`, `interactive`, `sidebar`, `help`,
@@ -80,7 +84,7 @@ blueprint:
               second name for it), so there's nothing extra they'd let
               you do that `backup`/`interactive` don't already cover.
               - `home` - likewise the same key code as `tvguide` on Sky
-              Q; already covered by this driver's `guide` key below.
+              Q; already covered by this mapper's `guide` key below.
               - `help`, `services`, `search`, `boxoffice`, `text` - real,
               distinct buttons (Help, Services/On Demand hub, Sky Q's
               Search, Box Office, and Teletext/Text), just not common
@@ -91,13 +95,13 @@ blueprint:
             `entity_id` (defaults to the device above) and `data`, to call
             something other than `remote.send_command` for that key.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
 
             Example - send `interactive` (Sky's red-button overlay) from
-            a WHARP key called `options`, which this driver doesn't map
+            a WHARP key called `options`, which this mapper doesn't map
             to anything by default:
             ```yaml
             options: interactive
@@ -130,7 +134,7 @@ variables:
   remote_entity: !input remote_entity
   key_overrides: !input key_overrides
 
-  # This driver's own defaults, using the sky_remote integration's own
+  # This mapper's own defaults, using the sky_remote integration's own
   # command names (see the Key overrides field's description for the
   # full set, including several real buttons deliberately left
   # unmapped here - Interactive among them, with a worked override

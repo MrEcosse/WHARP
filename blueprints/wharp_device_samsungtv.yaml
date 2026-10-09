@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Samsung Smart TV
+  name: WHARP Device Mapper - Samsung Smart TV
   author: MrEcosse
   description: >-
     Turns a WHARP key name into a Samsung Smart TV remote button press via
@@ -25,7 +26,7 @@ blueprint:
 
 
     Samsung has no single combined Play/Pause button - only separate
-    `KEY_PLAY` and `KEY_PAUSE` codes - so unlike some other drivers,
+    `KEY_PLAY` and `KEY_PAUSE` codes - so unlike some other mappers,
     `play_pause` here just defaults to Pause (Pause also resumes
     playback on most Samsung TVs/apps, so it's the more likely of the
     two to work as a toggle); override it via Key overrides below if
@@ -43,6 +44,9 @@ blueprint:
     Requires Home Assistant 2024.10 or newer and the `samsungtv`
     integration already set up for this TV (with Wake-on-LAN enabled on
     the TV if you also want to power it on from Home Assistant).
+
+
+    Build: 2026-10-09 10:01
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_samsungtv.yaml
   domain: script
   homeassistant:
@@ -58,7 +62,7 @@ blueprint:
           description: >-
             The remote entity from the samsungtv integration for this TV
             (not its media_player entity - that's a separate entity the
-            same integration creates, not used by this driver).
+            same integration creates, not used by this mapper).
           selector:
             entity:
               filter:
@@ -76,7 +80,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain `KEY_*` code, sent via `remote.send_command` to the
-            device above, same as this driver's own built-in keys (see
+            device above, same as this mapper's own built-in keys (see
             the `samsungtv` integration docs for the TV's fuller keycode
             list - things like `KEY_SOURCE`, `KEY_DTV`, `KEY_AMBIENT`,
             `KEY_PANNEL_CHDOWN` and many more exist beyond what's built
@@ -88,7 +92,7 @@ blueprint:
             TV's own media_player entity, if you'd rather use its native
             play/pause/stop services than a `KEY_*` code).
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
@@ -128,7 +132,7 @@ variables:
   remote_entity: !input remote_entity
   key_overrides: !input key_overrides
 
-  # This driver's own defaults, using Samsung's own documented KEY_* codes
+  # This mapper's own defaults, using Samsung's own documented KEY_* codes
   # (see the Key overrides field's description for where to find the
   # fuller list). A plain string is the `command` value sent via
   # remote.send_command to remote_entity; a mapping overrides action/

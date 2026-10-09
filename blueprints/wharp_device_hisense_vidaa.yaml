@@ -4,10 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-07 09:58
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - Hisense VIDAA TV (HACS integration)
+  name: WHARP Device Mapper - Hisense VIDAA TV (HACS integration)
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_hisense_vidaa.yaml
   description: >-
@@ -19,7 +19,7 @@ blueprint:
     key name, and this script works out what to send.
 
 
-    **Before you use this driver:** it does nothing on its own - it only
+    **Before you use this mapper:** it does nothing on its own - it only
     drives that integration, which must already be installed **and
     confirmed working**. That integration is more involved to set up than
     most: it talks to the TV's built-in MQTT service over TLS, so it needs
@@ -29,7 +29,7 @@ blueprint:
     Follow the integration's own README, then check it by running the
     `hisense_vidaa.send_key` action (Developer Tools > Actions) against
     your TV's media player with the key `KEY_HOME` - if the TV doesn't
-    respond to that, this driver can't make it respond either.
+    respond to that, this mapper can't make it respond either.
 
 
     **Typing text:** if your WHARP remote has a keyboard, the Text entry
@@ -51,7 +51,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-07 09:58
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -67,7 +67,7 @@ blueprint:
             The media_player entity from the Hisense VIDAA TV integration
             for this TV. (The integration also offers a remote entity, but
             it's optional and can be switched off - the media player is
-            always there, and works for everything this driver does.)
+            always there, and works for everything this mapper does.)
           selector:
             entity:
               filter:
@@ -130,7 +130,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain value, sent to the TV via `hisense_vidaa.send_key`,
-            same as this driver's own built-in keys. That integration
+            same as this mapper's own built-in keys. That integration
             understands several kinds of value: a `KEY_*` remote code (e.g.
             `KEY_NETFLIX`, `KEY_YOUTUBE`, `KEY_PRIME`, `KEY_LIVETV`,
             `KEY_APPS`, `KEY_MEDIA`, `KEY_TEXT` for teletext, `KEY_AUDIO`
@@ -146,14 +146,14 @@ blueprint:
             integration's own `launch_app`, `send_text_input`,
             `set_picture_setting` and `set_sound_setting` actions.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to typing (if Text entry above
             is on and it's a letter or space), then to being logged and
             ignored if genuinely not recognised.
 
             Note that **Back is `KEY_RETURNS`** on this TV - `KEY_BACK` is
-            its rewind button, which is what this driver's own `rewind`
+            its rewind button, which is what this mapper's own `rewind`
             key sends.
 
             Example - app and input buttons on the colour keys' spare
@@ -200,7 +200,7 @@ variables:
   enable_letter_passthrough: !input enable_letter_passthrough
   passthrough_case: !input passthrough_case
 
-  # This driver's own defaults, using the Hisense VIDAA integration's own
+  # This mapper's own defaults, using the Hisense VIDAA integration's own
   # KEY_* remote codes. A plain string is the `key` value sent via
   # hisense_vidaa.send_key to media_player_entity; a mapping overrides
   # action/entity_id/data for that key (used by `delete` below).

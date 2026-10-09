@@ -4,10 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-06 15:35
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - WiiM (HACS integration)
+  name: WHARP Device Mapper - WiiM (HACS integration)
   author: MrEcosse
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_wiim_hacs.yaml
   description: >-
@@ -20,9 +20,9 @@ blueprint:
     name, and this script works out what to do with it.
 
 
-    **This driver is for the HACS integration only.** If you're using the
+    **This mapper is for the HACS integration only.** If you're using the
     official `wiim` integration that's built into Home Assistant instead,
-    use the **WHARP Device Driver - WiiM (Official integration)**
+    use the **WHARP Device Mapper - WiiM (Official integration)**
     blueprint - the two play presets differently, so they aren't
     interchangeable.
 
@@ -49,7 +49,7 @@ blueprint:
     **Pick the right entity below.** This integration creates a second,
     virtual media player for each device (it may be hidden by default)
     called "<your device> Group Master", used for controlling a multiroom
-    group as a whole. This driver wants the normal one, named after the
+    group as a whole. This mapper wants the normal one, named after the
     device itself.
 
 
@@ -57,7 +57,7 @@ blueprint:
     already set up for this device.
 
 
-    Build: 2026-10-06 15:35
+    Build: 2026-10-09 10:01
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -90,7 +90,7 @@ blueprint:
             Optional. WHARP key name -> either:
 
             - a plain value, played on the device above, exactly like this
-            driver's own number keys. A **number** plays that preset (via
+            mapper's own number keys. A **number** plays that preset (via
             `wiim.play_preset`, so `red: 11` plays preset 11, and
             `"0": 12` makes the 0 key play preset 12 instead of 10);
             anything else is treated as a stream URL and played via
@@ -101,7 +101,7 @@ blueprint:
             any other service for that key - including this integration's
             own `wiim.*` actions and the standard `media_player.*` ones.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
@@ -155,7 +155,7 @@ variables:
   # be told which way to go, it can't flip by itself.
   is_muted: "{{ is_state_attr(media_player_entity, 'is_volume_muted', true) }}"
 
-  # This driver's own defaults, using the HACS WiiM integration's
+  # This mapper's own defaults, using the HACS WiiM integration's
   # services. A mapping gives the action (and any extra data) to call,
   # with the device above as its target. A plain value is played on the
   # device above: a number plays that preset via wiim.play_preset, and
@@ -223,7 +223,7 @@ variables:
   # Assistant re-parses any purely-numeric rendered template output as a
   # number. Without this, `builtin_commands.get(key)` silently misses
   # every digit entry above (a string-keyed dict looked up with an int
-  # key) - the number keys are the whole point of this driver, so this
+  # key) - the number keys are the whole point of this mapper, so this
   # one matters.
   command_entry: >-
     {{ key_overrides.get(key | string)

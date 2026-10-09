@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-09 10:05
+# Build: 2026-10-09 10:01
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -40,7 +40,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-09 10:05*
+    *Build: 2026-10-09 10:01*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -413,19 +413,19 @@ blueprint:
             text:
 
     activity_section:
-      name: WHARP Drivers
+      name: Device Mappers
       icon: mdi:script-text
       collapsed: false
       description: >-
         The easiest way to set up routing: give each of your activities/
         sources a name (matching exactly what your active-source entity
-        reports) and point it at a WHARP Driver script for that source - a
+        reports) and point it at a Device Mapper script for that source - a
         script that receives every key you press as a `key` variable and
         decides what to do with it (switching inputs, sending commands to
         the real device, etc. - see docs/writing-activity-scripts.md for an
         example). A source not listed here falls back to the manual Source
         Routing table below, which is optional and intended for sources that
-        don't have (or don't need) a full driver script.
+        don't have (or don't need) a full mapper script.
       input:
         activity_device_1_name:
           name: Source 1
@@ -433,7 +433,7 @@ blueprint:
           selector:
             text:
         activity_device_1_script:
-          name: WHARP Driver 1
+          name: Device Mapper 1
           default: ""
           selector:
             entity:
@@ -444,7 +444,7 @@ blueprint:
           selector:
             text:
         activity_device_2_script:
-          name: WHARP Driver 2
+          name: Device Mapper 2
           default: ""
           selector:
             entity:
@@ -455,7 +455,7 @@ blueprint:
           selector:
             text:
         activity_device_3_script:
-          name: WHARP Driver 3
+          name: Device Mapper 3
           default: ""
           selector:
             entity:
@@ -466,7 +466,7 @@ blueprint:
           selector:
             text:
         activity_device_4_script:
-          name: WHARP Driver 4
+          name: Device Mapper 4
           default: ""
           selector:
             entity:
@@ -477,7 +477,7 @@ blueprint:
           selector:
             text:
         activity_device_5_script:
-          name: WHARP Driver 5
+          name: Device Mapper 5
           default: ""
           selector:
             entity:
@@ -488,7 +488,7 @@ blueprint:
           selector:
             text:
         activity_device_6_script:
-          name: WHARP Driver 6
+          name: Device Mapper 6
           default: ""
           selector:
             entity:
@@ -499,7 +499,7 @@ blueprint:
           selector:
             text:
         activity_device_7_script:
-          name: WHARP Driver 7
+          name: Device Mapper 7
           default: ""
           selector:
             entity:
@@ -510,7 +510,7 @@ blueprint:
           selector:
             text:
         activity_device_8_script:
-          name: WHARP Driver 8
+          name: Device Mapper 8
           default: ""
           selector:
             entity:
@@ -521,7 +521,7 @@ blueprint:
           selector:
             text:
         activity_device_9_script:
-          name: WHARP Driver 9
+          name: Device Mapper 9
           default: ""
           selector:
             entity:
@@ -532,7 +532,7 @@ blueprint:
           selector:
             text:
         activity_device_10_script:
-          name: WHARP Driver 10
+          name: Device Mapper 10
           default: ""
           selector:
             entity:
@@ -546,7 +546,7 @@ blueprint:
         notify_missing_route:
           name: Notify on missing route (debug aid)
           description: >-
-            When a key has no WHARP Driver for the active source AND no
+            When a key has no Device Mapper for the active source AND no
             matching entry in the Routing table below, raise a persistent
             notification in Home Assistant naming the key and source. Uses
             one notification per copy of this automation (so it updates in
@@ -559,10 +559,10 @@ blueprint:
         source_routes:
           name: Routing table
           description: |-
-            Checked only for a source that ISN'T listed in "WHARP Drivers"
+            Checked only for a source that ISN'T listed in "Device Mappers"
             above - a source handled there never reaches this table. Use
             this for a source that doesn't have (or doesn't need) a full
-            driver script - a simple one-command-per-key lookup instead.
+            mapper script - a simple one-command-per-key lookup instead.
 
             One entry per source. The entry name must exactly match the state
             of the active source entity. Each entry has:
@@ -748,7 +748,7 @@ actions:
       system_off: "{{ active_source | lower == off_state | lower }}"
       system_on: "{{ not system_off and active_source not in ['unavailable', 'unknown'] }}"
       # Activity keys: key name -> activity, for every slot with both fields
-      # filled in (same approach as the driver slots further down). Key
+      # filled in (same approach as the mapper slots further down). Key
       # names are lower-cased and trimmed so a stray capital or space typed
       # into the blueprint can't cause a silent mismatch.
       activity_keys: >-
@@ -953,15 +953,15 @@ actions:
               {% endif %}
             {% endfor %}
             {{ ad.items }}
-          active_driver_script: "{{ activity_devices.get(active_source, '') }}"
+          active_mapper_script: "{{ activity_devices.get(active_source, '') }}"
 
       - if:
           - condition: template
-            value_template: "{{ active_driver_script != '' }}"
+            value_template: "{{ active_mapper_script != '' }}"
         then:
           - action: script.turn_on
             target:
-              entity_id: "{{ active_driver_script }}"
+              entity_id: "{{ active_mapper_script }}"
             data:
               variables:
                 key: "{{ key }}"
@@ -1040,8 +1040,8 @@ actions:
                       notification_id: "wharp_no_route_{{ remote_event_entity }}"
                       title: "WHARP: no route for key"
                       message: >-
-                        No WHARP Driver for source '{{ active_source }}', and
+                        No Device Mapper for source '{{ active_source }}', and
                         no matching entry in its Source Routing table, for
-                        key '{{ key }}'. Add a WHARP Driver for this source,
+                        key '{{ key }}'. Add a Device Mapper for this source,
                         or a '{{ key }}' entry in the Routing table, to stop
                         seeing this.
