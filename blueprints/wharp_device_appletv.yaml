@@ -4,6 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-07 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Driver - Apple TV
@@ -31,6 +32,9 @@ blueprint:
 
     Requires Home Assistant 2024.10 or newer and the `apple_tv`
     integration already set up and paired with this Apple TV.
+
+
+    Build: 2026-10-07 10:05
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -264,7 +268,7 @@ variables:
 
   # key_overrides always wins. Otherwise the built-in default. Otherwise
   # none, meaning "not recognised" - either can be a plain string or a
-  # mapping. Text entry (passthrough_text below) is deliberately not
+  # mapping. Text entry (passthrough_data below) is deliberately not
   # folded into this chain - it calls a completely different service
   # shape (config_entry_id + text, no entity at all), so it's resolved
   # and sent separately, only once this is none.
@@ -281,24 +285,24 @@ variables:
        if key_overrides.get(key | string) is not none
        else builtin_commands.get(key | string) }}
 
-  # Only considered when command_entry (above) found nothing. "space" is
-  # its own WHARP key (not a single character), so it's special-cased
-  # to an actual space; everything else passed through is already a
-  # single a-z/0-9 character, so passthrough_case is all it needs.
+  # Only considered when command_entry (above) found nothing: the data for
+  # an apple_tv.append_keyboard_text call that types this key, or none.
+  # "space" is its own WHARP key (not a single character), so it's
+  # special-cased to an actual space; everything else passed through is
+  # already a single a-z/0-9 character, so passthrough_case is all it
+  # needs.
   #
-  # Note: a passthrough digit key (e.g. "5") is technically handed to
-  # the service as a Python int rather than a string, because Home
-  # Assistant re-parses any purely-numeric rendered template output as
-  # a number - same as the master router's own passthrough feature.
-  # This is harmless in practice - `apple_tv.append_keyboard_text`'s
-  # `text` field coerces it straight back to a string - but it's worth
-  # knowing if you're debugging this with logbook/trace output.
-  passthrough_text: >-
-    {{ (
-         ' ' if key == 'space'
-         else ((key | string) | upper if passthrough_case == 'upper'
-               else ((key | string) | lower if passthrough_case == 'lower' else (key | string)))
-       )
+  # This is deliberately a whole mapping rather than just the text: Home
+  # Assistant strips leading and trailing whitespace from whatever a
+  # template renders, so a variable that was just " " would arrive as an
+  # empty string and the space bar would type nothing. Inside a mapping the
+  # space is safely tucked between quotes. (It also keeps a digit as text -
+  # on its own, a purely numeric render would be re-parsed as a number.)
+  passthrough_data: >-
+    {{ {'text': (' ' if key == 'space'
+                 else ((key | string) | upper if passthrough_case == 'upper'
+                       else ((key | string) | lower if passthrough_case == 'lower'
+                             else (key | string))))}
        if (command_entry is none and enable_letter_passthrough and config_entry_id
            and (key == 'space' or ((key | string) is match('^[a-z0-9]$'))))
        else none }}
@@ -332,12 +336,10 @@ sequence:
     else:
       - if:
           - condition: template
-            value_template: "{{ passthrough_text is not none }}"
+            value_template: "{{ passthrough_data is not none }}"
         then:
           - action: apple_tv.append_keyboard_text
-            data:
-              config_entry_id: "{{ config_entry_id }}"
-              text: "{{ passthrough_text }}"
+            data: "{{ dict(passthrough_data, config_entry_id=config_entry_id) }}"
         else:
           - action: system_log.write
             data:
