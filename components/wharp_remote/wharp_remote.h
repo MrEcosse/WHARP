@@ -478,10 +478,10 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     uint8_t newly_pressed = buttons & (uint8_t) ~prev_buttons_;
     prev_buttons_ = buttons;
 
-    // In gyro mode this remote sends its OK button as a left click; report it as "ok" so
-    // automations see the same event in both modes.
+    // In gyro mode this remote sends its OK and Back buttons as a left/right click; report
+    // them as "ok"/"back" so automations see the same events as in keyboard mode.
     if (newly_pressed & 0x01) handle_keypress("ok", hex);
-    if (newly_pressed & 0x02) handle_keypress("unknown", "mouse_right", hex);
+    if (newly_pressed & 0x02) handle_keypress("back", hex);
     if (newly_pressed & 0x04) handle_keypress("unknown", "mouse_middle", hex);
 
     if (len == 5) {
@@ -541,6 +541,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     // this remote's motion channel, so (for now) this only drives the gyro-active timer,
     // same as idle ID-2 motion always has.
     if (len == 5 && data[0] == 0x03 && data[3] == 0 && data[4] == 0) {
+      // Buttons byte (data[3]) is 0, i.e. released - must reset prev_buttons_ here, same as
+      // the ID-2 fast path above. Without this, a button-release report never reaches
+      // handle_mouse() (it's caught by this early return instead), so prev_buttons_ from the
+      // remapped OK-button branch below never clears back to 0 - the next real press then
+      // reads as "already held" (no 0->1 edge) and silently fails to fire. Found by exactly
+      // that symptom: one "ok" event on the very first press after boot, then nothing.
+      prev_buttons_ = 0;
       if (data[1] != 0 || data[2] != 0) note_motion();
       ESP_LOGV(TAG, "pointer(id3) dx=%d dy=%d", (int8_t) data[1], (int8_t) data[2]);
       return;
