@@ -325,7 +325,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       return KEYPAD_OP[u - 0x54];
     }
     switch (u) {
-      case 0x28: return "enter";
+      // Keyboard-page Enter doubles as this D-pad's center/OK button (same remote sends a
+      // left-click for the same physical button in gyro mode, handled in handle_mouse() as
+      // "ok" - keep both modes consistent, same precedent as the arrow keys below mapping to
+      // "up"/"down"/"left"/"right" rather than generic keyboard names).
+      case 0x28: return "ok";
       case 0x29: return "esc";
       case 0x2A: return "backspace";
       case 0x2B: return "tab";
