@@ -4,9 +4,10 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
 # =============================================================================
 blueprint:
-  name: WHARP Device Driver - LG webOS TV
+  name: WHARP Device Mapper - LG webOS TV
   author: MrEcosse
   description: >-
     Turns a WHARP key name into an LG webOS TV remote button press via the
@@ -16,7 +17,7 @@ blueprint:
     this script works out which webOS button to send.
 
 
-    There's no "fast path" input here like the Fire TV driver has - webOS
+    There's no "fast path" input here like the Fire TV mapper has - webOS
     control already goes straight to the TV over your LAN as a single
     command, so there's no slower default to speed up.
 
@@ -29,6 +30,9 @@ blueprint:
 
     Requires Home Assistant 2024.10 or newer and the `webostv` integration
     already set up for this TV.
+
+
+    Build: 2026-10-09 10:01
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_lg_webos.yaml
   domain: script
   homeassistant:
@@ -64,13 +68,13 @@ blueprint:
             MUTE, RED, GREEN, BLUE, YELLOW, VOLUMEUP, VOLUMEDOWN, CHANNELUP,
             CHANNELDOWN, PLAY, PAUSE, NETFLIX, GUIDE, AMAZON, and 0-9, though
             other buttons your TV supports may also work) - sent via
-            `webostv.button` to the device above, same as this driver's own
+            `webostv.button` to the device above, same as this mapper's own
             built-in keys; or
             - a mapping giving `action` (required), and optionally
             `entity_id` (defaults to the device above) and `data`, to call
             something other than `webostv.button` for that key.
 
-            Anything listed here is used instead of this driver's own
+            Anything listed here is used instead of this mapper's own
             built-in mapping for that key; anything not listed falls back
             to the built-in mapping, then to being logged and ignored if
             genuinely not recognised.
@@ -108,7 +112,7 @@ variables:
   media_player_entity: !input media_player_entity
   key_overrides: !input key_overrides
 
-  # This driver's own defaults, using webOS's own documented button names
+  # This mapper's own defaults, using webOS's own documented button names
   # (see the Key overrides field's description for the full list). A plain
   # string is the `button` value sent via webostv.button to media_player_
   # entity; a mapping overrides action/entity_id/data for that key - not
