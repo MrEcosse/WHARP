@@ -1,0 +1,405 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-12 09:35
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Sonos
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_sonos.yaml
+  description: >-
+    Turns a WHARP key name into a Sonos speaker action via Home
+    Assistant's official `sonos` integration (LAN, no IR involved). Create
+    one of these per Sonos speaker, soundbar or group, then point a slot in
+    the WHARP AV Remote Router blueprint at the script it creates - the
+    router passes it the WHARP key name, and this script works out what to
+    do with it.
+
+
+    **Before you use this mapper:** it does nothing on its own - it only
+    drives the Sonos integration, which must already be set up and
+    **confirmed working** (the speaker's media player should respond to
+    play, pause and volume in Home Assistant itself).
+
+
+    **The number keys recall your favourites.** Unlike a WiiM, a Sonos has
+    no numbered presets, so you choose what each number key plays in the
+    Number keys section below - a Sonos Favourite (anything saved under
+    "My Sonos" in the Sonos app), a Sonos playlist, the speaker's Line-in
+    or TV input, or a stream or music-service link. **The recommended way
+    is to type the favourite's name exactly as it appears in the Sonos
+    app** - nothing else to set up. A name must match exactly one
+    favourite, so keep your favourites' names unique. Recalling by ID
+    instead is possible but needs a sensor that Home Assistant switches
+    off by default - the Number keys section explains how. A number key
+    left blank is simply ignored.
+
+
+    Play/pause, stop, next/previous track and volume are mapped too, and
+    fast forward / rewind skip to the next / previous track (a Sonos has no
+    "scrub" key to speak of). There's deliberately **no** default for the
+    navigation keys (up/down/left/right/ok/back/home/menu) - a Sonos has no
+    on-screen menu for them to drive - but you can map any of them to
+    something via Key overrides, including this integration's extras
+    (shuffle, repeat, sleep timer, grouping and more).
+
+
+    Requires Home Assistant 2024.10 or newer.
+
+
+    Build: 2026-10-12 09:35
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:speaker
+      collapsed: false
+      input:
+        media_player_entity:
+          name: Sonos speaker
+          description: >-
+            The media_player entity from the Sonos integration for the
+            speaker (or the coordinator of the group) this script controls.
+          selector:
+            entity:
+              filter:
+                - integration: sonos
+                  domain: media_player
+
+    number_keys_section:
+      name: Number keys - favourites and other items (optional)
+      icon: mdi:numeric
+      collapsed: false
+      description: >-
+        Choose what each number key plays. Each box takes one of:
+
+
+        - **A favourite's name** (recommended) - exactly as shown in the
+        Sonos app under My Sonos, e.g. `BBC Radio 4`. Played with the
+        speaker's source selection, so no sensor is needed. The name must
+        match exactly one favourite (including capital letters), or
+        nothing plays and the script shows an error. To see the exact
+        names Home Assistant knows about, open Developer Tools > States,
+        find the speaker's media player and look at its `source_list`
+        attribute. The list also holds the speaker's `Line-in` and `TV`
+        inputs where it has them, which you can use the same way.
+
+        - **A favourite's ID**, e.g. `FV:2/31` - the `FV:` part is what
+        tells this mapper it's an ID. IDs aren't shown anywhere friendly:
+        you need Home Assistant's Sonos favourites sensor, which is
+        **disabled by default** - go to Settings > Devices & services >
+        Sonos, open your Sonos devices or entities, find
+        `sensor.sonos_favorites`, and enable it. Its `items` attribute then
+        lists every favourite's ID next to its name. Names are simpler and
+        survive better, so use an ID only if a name won't work.
+
+        - **A Sonos playlist**, written `playlist:` followed by its name,
+        e.g. `playlist:Evening Jazz` (a playlist saved in the Sonos app,
+        not one from a streaming service).
+
+        - **A link** - a stream URL, a `media-source://` ID, or a share
+        link from a service that Sonos supports (Spotify, Apple Music,
+        Deezer, Tidal and Sonos share links).
+
+
+        The numeric keypad's keys work the same as the main number keys.
+        These boxes are just a convenient place to put what Key overrides
+        below would also accept - an entry for the same key under Key
+        overrides wins over the box.
+      input:
+        number_1_item:
+          name: "Key 1: Favourite or item"
+          description: >-
+            What to play when the 1 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_2_item:
+          name: "Key 2: Favourite or item"
+          description: >-
+            What to play when the 2 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_3_item:
+          name: "Key 3: Favourite or item"
+          description: >-
+            What to play when the 3 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_4_item:
+          name: "Key 4: Favourite or item"
+          description: >-
+            What to play when the 4 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_5_item:
+          name: "Key 5: Favourite or item"
+          description: >-
+            What to play when the 5 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_6_item:
+          name: "Key 6: Favourite or item"
+          description: >-
+            What to play when the 6 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_7_item:
+          name: "Key 7: Favourite or item"
+          description: >-
+            What to play when the 7 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_8_item:
+          name: "Key 8: Favourite or item"
+          description: >-
+            What to play when the 8 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_9_item:
+          name: "Key 9: Favourite or item"
+          description: >-
+            What to play when the 9 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_0_item:
+          name: "Key 0: Favourite or item"
+          description: >-
+            What to play when the 0 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain value, played on the speaker above exactly like the
+            Number keys boxes - a favourite's name, an `FV:` ID,
+            `playlist:Name`, or a link (see the Number keys section for
+            what each means); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the speaker above) and `data`, to call
+            any other service for that key - including this integration's
+            own `sonos.*` actions and the standard `media_player.*` ones.
+
+            Anything listed here is used instead of the Number keys boxes
+            or this mapper's own built-in mapping for that key; anything
+            not listed falls back to those, then to being logged and
+            ignored if genuinely not recognised.
+
+            Example - a favourite on a colour key, shuffle on and repeat
+            all, a 30-minute sleep timer (`sleep_time` is in seconds, up to
+            7200) and taking the speaker out of its group:
+            ```yaml
+            red: BBC Radio 4
+            green:
+              action: media_player.shuffle_set
+              data:
+                shuffle: true
+            yellow:
+              action: media_player.repeat_set
+              data:
+                repeat: all
+            blue:
+              action: sonos.set_sleep_timer
+              data:
+                sleep_time: 1800
+            options:
+              action: media_player.unjoin
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:speaker
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+  number_1_item: !input number_1_item
+  number_2_item: !input number_2_item
+  number_3_item: !input number_3_item
+  number_4_item: !input number_4_item
+  number_5_item: !input number_5_item
+  number_6_item: !input number_6_item
+  number_7_item: !input number_7_item
+  number_8_item: !input number_8_item
+  number_9_item: !input number_9_item
+  number_0_item: !input number_0_item
+
+  # Current mute state, used only by the mute key below to turn a WHARP
+  # "mute" press into a proper toggle - media_player.volume_mute needs to
+  # be told which way to go, it can't flip by itself.
+  is_muted: "{{ is_state_attr(media_player_entity, 'is_volume_muted', true) }}"
+
+  # The Number keys boxes, as digit -> item, with blank boxes left out.
+  # Built with a {% for %} loop rather than a comprehension - Jinja doesn't
+  # support those as an inline expression. Each item is trimmed.
+  number_items: >-
+    {% set ni = namespace(items={}) %}
+    {% for pair in [
+        ('1', number_1_item), ('2', number_2_item), ('3', number_3_item),
+        ('4', number_4_item), ('5', number_5_item), ('6', number_6_item),
+        ('7', number_7_item), ('8', number_8_item), ('9', number_9_item),
+        ('0', number_0_item),
+       ] %}
+      {% set v = (pair[1] | string) | trim %}
+      {% if v != '' %}
+        {% set ni.items = dict(ni.items, **{pair[0]: v}) %}
+      {% endif %}
+    {% endfor %}
+    {{ ni.items }}
+
+  # This mapper's own defaults, using the Sonos integration's standard
+  # media_player services. A mapping gives the action (and any extra data)
+  # to call, with the speaker above as its target.
+  #
+  # fast_forward/rewind map to next/previous track - a Sonos has no real
+  # scrubbing, and next/previous is what those buttons most sensibly do on
+  # one. volume_up/volume_down use the integration's own step (2%).
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped): up, down,
+  # left, right, ok, back, home, menu and the other navigation keys (a
+  # Sonos has no on-screen menu to navigate), plus the colour keys,
+  # channel keys and anything else that has no meaning for a speaker. This
+  # integration's own extras (shuffle, repeat, sleep timer, grouping, ...)
+  # are likewise left to Key overrides.
+  builtin_commands:
+    play: {action: media_player.media_play}
+    pause: {action: media_player.media_pause}
+    play_pause: {action: media_player.media_play_pause}
+    stop: {action: media_player.media_stop}
+    next: {action: media_player.media_next_track}
+    previous: {action: media_player.media_previous_track}
+    fast_forward: {action: media_player.media_next_track}
+    rewind: {action: media_player.media_previous_track}
+    volume_up: {action: media_player.volume_up}
+    volume_down: {action: media_player.volume_down}
+    mute:
+      action: media_player.volume_mute
+      data:
+        is_volume_muted: "{{ not is_muted }}"
+
+  # key_overrides always wins. Then a Number keys box (keypad_N counts as
+  # N). Then the built-in default. Otherwise none, meaning "not
+  # recognised" - any of them can be a plain value or a mapping.
+  #
+  # key | string, everywhere below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, a string-keyed dict looked up with an int key
+  # silently misses - and the number keys are the point of this mapper.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else (number_items.get(((key | string) | replace('keypad_', '')) | string)
+             if number_items.get(((key | string) | replace('keypad_', '')) | string) is not none
+             else builtin_commands.get(key | string)) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          # What a plain (non-mapping) command_entry means, from how it's
+          # written: an `FV:` ID, `playlist:Name`, a link (anything with
+          # ://), or - otherwise - a favourite's name (or Line-in / TV).
+          # command_entry | string, because a favourite named with only
+          # digits can arrive as a Python int (same re-parsing as above).
+          plain_item: "{{ ((command_entry | string) | trim) if command_entry is not mapping else '' }}"
+          plain_kind: >-
+            {{ '' if command_entry is mapping
+               else ('id' if ((plain_item | string) is match('(?i)^FV:'))
+                     else ('playlist' if ((plain_item | string) is match('(?i)^playlist:'))
+                           else ('link' if ((plain_item | string) is match('^[A-Za-z][A-Za-z0-9+.-]*://'))
+                                 else 'name'))) }}
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping
+               else ('media_player.select_source' if plain_kind == 'name'
+                     else 'media_player.play_media') }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          #
+          # The item text is always inside this mapping, never a bare
+          # variable: a favourite name that's only digits, or with spaces
+          # at the ends, would otherwise be re-parsed or stripped by Home
+          # Assistant on its way through a template.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping
+                  else ([('source', plain_item | string)] if plain_kind == 'name'
+                        else ([('media_content_type', 'favorite_item_id'), ('media_content_id', plain_item | string)] if plain_kind == 'id'
+                              else ([('media_content_type', 'playlist'), ('media_content_id', (plain_item | string).split(':', 1)[1] | trim)] if plain_kind == 'playlist'
+                                    else [('media_content_type', 'music'), ('media_content_id', plain_item | string)]))))
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_sonos
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}
