@@ -19,6 +19,12 @@
 
 static const char *TAG = "wharp_remote";
 
+// Bump this on every handover to wharp_remote.h so it's obvious which build is actually
+// flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
+// tracks the whole device config; this one tracks just this component's source). Logged once
+// at the top of setup() - see below.
+static const char *const WHARP_REMOTE_BUILD = "2026-10-12-09-10";
+
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
 // event::Event::trigger() call silently drops any type that isn't declared there.
@@ -123,6 +129,7 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   }
 
   void setup() override {
+    ESP_LOGI(TAG, "wharp_remote.h build: %s", WHARP_REMOTE_BUILD);
     ESP_LOGI(TAG, "Installing USB Host Library...");
 
     const usb_host_config_t host_config = {
