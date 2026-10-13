@@ -121,6 +121,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/initial-install.md` | Setting up the ESP32 board in ESPHome. |
 | `docs/activity-input-select.md` | Creating the Activity Selector helper. |
 | `docs/start-activity-blueprint.md` | Installing and configuring the Start Activity blueprint. |
+| `docs/off-activity-blueprint.md` | Installing and configuring the Off Activity blueprint. |
 | `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware. |
