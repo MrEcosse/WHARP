@@ -58,8 +58,6 @@ Pick the Device Mapper that matches your device's integration. If your device ha
 
 > **Entity to pick** is the type of entity the Device Mapper asks for. Many integrations create both a `media_player` and a `remote` entity for the same device. Choose the type shown here, not just the first one you see. The Fire TV mapper, for example, only works with the `media_player` entity.
 
-Device mappers marked with a <b>*</b> require community testing and feedback.  Please let me know if there are any issues with these.
-
 ---
 
 ## Install a Device Mapper
