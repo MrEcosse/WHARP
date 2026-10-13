@@ -1,6 +1,6 @@
 ## Remotes Known to Work
 
-Some of these I don't have an exact model for but use the images to search for the product on your favourite shopping site.
+
 | Remote | Derscription |
 |---|---|
 | ![Remote 01](../assets/air-remote-01.png)  | **Model Number Unknown**<br>This remote has Bluetooth and IR learning capapbilities, but we use it in 'out of the box' mode with its dongle. Do a web image search to find on your favoured shopping site. |
@@ -9,6 +9,9 @@ Some of these I don't have an exact model for but use the images to search for t
 
 If you are are evaluating another remote for use with WHARP it is possible that it will be supported if not you may need to Buy Me a Coffee so I can get one in to test myself!
 
-<script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="e0qPbynT7p" data-color="#FFDD00" data-emoji="🇹🇻"  data-font="Cookie" data-text="Buy me a remote" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+
+<a href="https://buymeacoffee.com/MrEcosse" target="_blank">
+  <img src="../assets/bmc-button.png" alt="Buy Me a Coffee">
+</a>
 
 If you have a remote with a key that is not recognised by WHARP create an Issue giving as much details as possible about the remote and the key that is not recognised.
