@@ -123,7 +123,7 @@ Create the [Activity Selector](/docs/activity-input-select.md) in Home Assistant
 Use the [WHARP Activity Blueprint](/docs/writing-activity-scripts.md) to create your actvities.
 
 ### Step 4
-Configure the WHARP Device Mappers to pass commands to your Home Assistant device integrations.
+Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
 
 ### Step 5
 Configure the WHARP Router to pass the commands to the WHARP Mappers.
