@@ -93,15 +93,41 @@ latest version; there is nothing to copy or keep in sync by hand.
 
 ## What's in here
 
+### ESPHome (the receiver)
+
 | Path | What it is |
 |---|---|
 | `components/wharp_remote/wharp_remote.h` | The custom component: installs the ESP32-S3 USB Host stack, parses HID keyboard/consumer/mouse reports from the dongle, and publishes key events. |
 | `packages/wharp-core.yaml` | Required. Sensors/event entity, the `esphome:` block that wires up `wharp_remote.h`, and the common ESP32-S3/logger/OTA/wifi-AP/captive-portal boilerplate. |
 | `packages/wharp-ir-transmitter.yaml` | Optional. IR blaster support (raw replay + `climate_ir` for AC units) via ESPHome's `remote_transmitter`. |
 | `packages/wharp-ir-receiver.yaml` | Optional. IR capture/decode via ESPHome's `remote_receiver`, so you can read codes off an existing remote. |
-| `packages/wharp-status-light.yaml` | Optional. Drives the board's onboard addressable RGB LED to show boot/wifi/HA-connection status at a glance, plus an instant flash on every key press. See "Status LED" below. |
-| `blueprints/wharp_av_remote_router.yaml` | Home Assistant automation blueprint that routes the remote's key events to whichever AV source is currently active. |
+| `packages/wharp-status-light.yaml` | Optional. Drives the board's onboard addressable RGB LED to show boot/wifi/HA-connection status at a glance, plus an instant flash on every key press. |
 | `examples/my-device.yaml` | A minimal starting point for your own device config. |
+| `examples/my-device-local-test.yaml` | The same example, pointing at a local copy of this repo instead of GitHub. Handy for testing before the repository is public. |
+
+### Home Assistant blueprints
+
+| Path | What it is |
+|---|---|
+| `blueprints/wharp_activity.yaml` | **WHARP - Start Activity.** An automation blueprint, one per activity, that starts when the Activity Selector changes to that activity. Powers on and readies your equipment, selects inputs, and sets the lights and drapes. |
+| `blueprints/wharp_off_activity.yaml` | **WHARP - Off Activity.** The counterpart that runs when the Activity Selector changes to Off. Turns equipment off, sets the room, then cuts master power after a delay. |
+| `blueprints/wharp_av_remote_router.yaml` | **WHARP AV Remote Router.** An automation blueprint, one per remote, that turns Power and activity keys into Activity Selector changes, handles volume, and sends every other key to the Device Mapper for the running activity. |
+| `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
+
+### Documentation
+
+| Path | What it covers |
+|---|---|
+| `docs/initial-install.md` | Setting up the ESP32 board in ESPHome. |
+| `docs/activity-input-select.md` | Creating the Activity Selector helper. |
+| `docs/start-activity-blueprint.md` | Installing and configuring the Start Activity blueprint. |
+| `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
+| `docs/av-remote-router.md` | Installing and configuring the Router. |
+| `docs/using-ir.md` | Adding IR transmit and receive hardware. |
+| `docs/remotes-known-to-work.md` | Remotes that have been tested. |
+| `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
+
+Other files: `assets/` holds the images used in the docs, and `WHARP-alt-key-mapping.xlsx` is a worksheet for recording how a remote with a keyboard reports its ALT-key combinations.
 
 
 ### Keeping up to date
