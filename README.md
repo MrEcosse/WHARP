@@ -114,49 +114,19 @@ reaches every device referencing it without any per-device edits. Pin
 ## Installation Process
 
 ### Step 1
-[Set up the ESP32 board](/docs/initial-install.md) in ESPHome, attach the remote dongle and test receiving commands.
+[Set up the ESP32 board](/docs/initial-install.md) in ESPHome and flash the WHARP program to it.  Then attach the remote dongle and test receiving commands.
 
 ### Step 2
-Create the [Activity Selector](/docs/activity-input-select.md) in Home Assistant.
+Create the [WHARP Activity Selector](/docs/activity-input-select.md) in Home Assistant to name each of your activities.
 
 ### Step 3 
-Use the [WHARP Activity Blueprint](/docs/writing-activity-scripts.md) to create your actvities.
+Use the [WHARP Activity Blueprint](/docs/start-activity-blueprint.md) to create your actvities.
 
 ### Step 4
-Configure the WHARP Device Mappers to pass commands to your Home Assistant device integrations.
+Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
 
 ### Step 5
 Configure the WHARP Router to pass the commands to the WHARP Mappers.
-
-Follow the Initial Install [Initial Install] instructions
-
-
-
-## Home Assistant Blueprints
-
-Copy `blueprints/wharp_av_remote_router.yaml` into
-`config/blueprints/automation/` in your Home Assistant config (or a
-subfolder of it), reload blueprints, and create an automation from it:
-one copy per physical remote, each pointing at that remote's own
-"Key Pressed" event entity.
-
-
-## Create your Activity Scripts
-
-Your activity scripts are what actually keep the helper in sync - the
-Blueprint only ever reads it:
-- Each activity-start script (the one launched by `power_on_script`, or
-  one you trigger yourself when switching activities) should call
-  `input_select.select_option` against this helper with its own activity
-  name, as one of its first actions.
-- Your `power_off_script` should set it back to the Off option.
-
-There is more help available to create your [Activity Scripts](/docs/writing-activity-scripts.md).
-
-The remote itself never needs to know which activity is active - the
-helper, kept up to date by your own scripts, is what makes the Blueprint's
-routing table find the right entry for every key press.
-
 
 
 ## Status
