@@ -265,7 +265,7 @@ substitutions:
   # which version is actually flashed. Override wharp_build: in your own
   # device YAML's substitutions: if you want to track your own build dates
   # instead of this repo's.
-  wharp_build: "2026-10-05-09-22"
+  wharp_build: "2026-10-13-12-05"
 
 wifi:
   ap:

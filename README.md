@@ -131,7 +131,8 @@ Configure the [WHARP Router](/docs/av-remote-router.md) to pass the commands to 
 
 ## Status
 
-Actively developed; hardware testing and wider distribution polish (the
-reason this repo exists) are still in progress. It is currently private;
-the goal is to make it public once it has been proven out on real
-hardware, including a second remote and the IR transmit/receive hardware.
+Current release: **0.1.0**. WHARP is under active development, so expect
+changes between releases. Hardware testing and wider distribution polish
+are still in progress. The repository is currently private; the goal is to
+make it public once it has been proven out on real hardware, including a
+second remote and the IR transmit/receive hardware.
