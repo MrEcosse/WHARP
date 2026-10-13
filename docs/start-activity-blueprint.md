@@ -180,7 +180,7 @@ Once one activity works:
 3. Change only what differs: the source device or input, for example.
 4. Save, and test it.
 
-To switch off the system, use the companion **WHARP - Off Activity** blueprint with the selector's **Off** option.
+To switch off the system, use the companion [WHARP - Off Activity](off-activity-blueprint.md) blueprint with the selector's **Off** option.
 
 ---
 
