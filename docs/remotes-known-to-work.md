@@ -10,7 +10,7 @@
 If you are are evaluating another remote for use with WHARP it is possible that it will be supported if not you may need to Buy Me a Coffee so I can get one in to test myself!
 
 
-<a href="https://buymeacoffee.com/MrEcosse" target="_blank">
+<a href="https://buymeacoffee.com/e0qpbynt7p" target="_blank">
   <img src="../assets/bmc-button.png" alt="Buy Me a Coffee">
 </a>
 
