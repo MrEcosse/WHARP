@@ -1,6 +1,6 @@
 # WHARP AV Remote Router
 
-[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_av_remote_router_2.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_av_remote_router.yaml)
 
 The Router is the part of WHARP that listens to your remote. Every time you press a key it decides what to do with it:
 
@@ -46,7 +46,7 @@ You create **one Router automation per remote**. Each one is tied to its own rem
 Press the button at the top of this page and confirm the import in your Home Assistant. To do it by hand:
 
 1. Go to **Settings > Automations & scenes > Blueprints**.
-2. Select **Import blueprint** and paste `https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_av_remote_router_2.yaml`.
+2. Select **Import blueprint** and paste `https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_av_remote_router.yaml`.
 3. Select **Preview**, then **Import blueprint**.
 
 It appears in **My blueprints** as **WHARP AV Remote Router**.
