@@ -23,9 +23,9 @@ The remote communicates with its dongle, while the ESP32 board captures each key
 
 A key pressed event is then available within Home Assistant which you can use in automations.
 
-The complete WHARP system takes this further by providing a set of Blueprints to help you create Home Assistant Automations and Scripts to control your AV equipment.  This is based on the <b>Activity</b> principal triggered by an ``Input Select`` in Home Assistant.
+The complete WHARP system takes this further by providing a set of Blueprints to help you create Home Assistant Automations and Scripts to control your AV equipment.  This is based on the <b>Activity</b> principal and is triggered by an ``Input Select`` in Home Assistant.
 
-A WHARP Router Blueprint is available to send the received remote commands to the current active source Device Mapper.
+The WHARP Router Blueprint sends the received remote key press to the current active source Device Mapper.
 
 WHARP Device Mapper Blueprints then take the key-presses and pass the command to the underlying Home Assistant integration.
 
@@ -33,7 +33,7 @@ To launch each activity (and turn the system off) a WHARP Activity Blueprint is 
 
 Where a specific Device Mapper is not available you can use the generic TV or Media Player Blueprints to create your own.
 
-It is important to remember that WHARP does not control equipment on its own.  You must have a working Home Assistant integration for each of the devices you wish to control.
+<b>It is important to remember that WHARP does not control equipment on its own.  You must have a working Home Assistant integration for each of the devices you wish to control.</b>
 
 If a Home Assistant integration does not exist but the device is controlled by IR then it is possible to add IR Transmitters (and receivers) to the WHARP Receiver.
 
@@ -111,9 +111,24 @@ ESPHome re-fetches this repo at that interval, so pushing a change here
 reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
 
-## Setting up a new device
+## Installation Process
 
-Follow the Initial Install [Initial Install](/docs/initial-install.md) instructions
+### Step 1
+[Set up the ESP32 board](/docs/initial-install.md) in ESPHome, attach the remote dongle and test receiving commands.
+
+### Step 2
+Create the [Activity Selector](/docs/activity-input-select.md) in Home Assistant.
+
+### Step 3 
+Use the [WHARP Activity Blueprint](/docs/writing-activity-scripts.md) to create your actvities.
+
+### Step 4
+Configure the WHARP Device Mappers to pass commands to your Home Assistant device integrations.
+
+### Step 5
+Configure the WHARP Router to pass the commands to the WHARP Mappers.
+
+Follow the Initial Install [Initial Install] instructions
 
 
 
@@ -125,24 +140,6 @@ subfolder of it), reload blueprints, and create an automation from it:
 one copy per physical remote, each pointing at that remote's own
 "Key Pressed" event entity.
 
-## Creating the Current Activity helper
-
-The Blueprint needs somewhere to keep track of which AV activity is
-currently active, so it knows where to route each key press and whether
-the system counts as "off". This is an ordinary Home Assistant **helper**
-you create once yourself - WHARP doesn't create it for you.
-
-1. Go to **Settings → Devices & Services → Helpers → + Create Helper → Dropdown**.
-2. Give it a name, e.g. `AV Source` (this creates `input_select.av_source`).
-3. Add one option for **Off**, plus one option per activity - using the
-   exact same names you'll use as the top-level keys in the Blueprint's
-   routing table (e.g. `Apple TV`, `Kodi`, `Watch Fire TV`). Matching is
-   case-insensitive, but the words themselves need to match.
-4. Save it.
-
-Then, when you create your automation from the Blueprint:
-- Point **Active source entity** at this helper (`input_select.av_source`).
-- Set **Off state** to whatever you called the off option (`Off` by default).
 
 ## Create your Activity Scripts
 
