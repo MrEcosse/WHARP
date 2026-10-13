@@ -85,6 +85,24 @@ Although these remotes are often called Air Mice, WHARP ignores their gyroscopic
 You will also need a 5V power supply and some Dupont wires if you are connecting IR boards. There is also a small amount of soldering, but it is really easy - honest!
 
 
+## Installation Process
+
+### Step 1
+[Set up the ESP32 board](/docs/initial-install.md) in ESPHome and flash the WHARP program to it.  Then attach the remote dongle and test receiving commands.
+
+### Step 2
+Create the [WHARP Activity Selector](/docs/activity-input-select.md) in Home Assistant to name each of your activities. Also set up the actions to take place when the system is [turned off](/docs/off-activity-blueprint.md).
+
+### Step 3 
+Use the [WHARP Activity Blueprint](/docs/start-activity-blueprint.md) to create your actvities.
+
+### Step 4
+Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
+
+### Step 5
+Configure the [WHARP Router](/docs/av-remote-router.md) to pass the commands to the WHARP Mappers.
+
+
 ## This repository
 
 Everything reusable lives in this repository. Your own device config
@@ -137,24 +155,6 @@ Every `packages:` entry has a `refresh:` setting (`1d` in the example).
 ESPHome re-fetches this repo at that interval, so pushing a change here
 reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
-
-## Installation Process
-
-### Step 1
-[Set up the ESP32 board](/docs/initial-install.md) in ESPHome and flash the WHARP program to it.  Then attach the remote dongle and test receiving commands.
-
-### Step 2
-Create the [WHARP Activity Selector](/docs/activity-input-select.md) in Home Assistant to name each of your activities.
-
-### Step 3 
-Use the [WHARP Activity Blueprint](/docs/start-activity-blueprint.md) to create your actvities.
-
-### Step 4
-Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
-
-### Step 5
-Configure the [WHARP Router](/docs/av-remote-router.md) to pass the commands to the WHARP Mappers.
-
 
 ## Status
 
