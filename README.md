@@ -84,6 +84,9 @@ Although these remotes are often called Air Mice, WHARP ignores their gyroscopic
 
 You will also need a 5V power supply and some Dupont wires if you are connecting IR boards. There is also a small amount of soldering, but it is really easy - honest!
 
+## Using IR Control with WHARP
+
+As already mentioned WHARP does not control devices directly - it requires a working Home Assistant Integration for every device.  If you have devices that require IR control you can add IR hardware to the same ESP32 board and we provide the code to enable these as part of the project.  We also have suggestions for learning and creating your own IR Integrations for Home Assistant.  See the [IR Help Page](/docs/using-ir.md) for more information.
 
 ## Installation Process
 
