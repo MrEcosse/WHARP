@@ -1,0 +1,296 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Roku
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_roku.yaml
+  description: >-
+    Turns a WHARP key name into a Roku remote keypress via the `roku`
+    integration (LAN, no IR involved). Create one of these per Roku
+    device (including a Roku TV), then point a slot in the WHARP AV
+    Remote Router blueprint at the script it creates - the router passes
+    it the WHARP key name, and this script works out which Roku key to
+    send.
+
+
+    A physical Roku remote is a lot sparser than most other AV remotes -
+    there's no menu button, no colour buttons, no separate play/pause
+    (one button toggles both), and no number pad. This mapper only maps
+    what Roku actually has; see the Key overrides field below for how to
+    use anything else your WHARP remote can send, including **launching
+    a specific app** and **typing text**, both covered there in detail.
+
+
+    If your WHARP remote has its own keyboard and sends plain a-z/0-9
+    key events, the Keyboard passthrough section below can send those
+    straight through to the Roku as typed text automatically, without
+    listing all 36 of them individually.
+
+
+    Build: 2026-10-09 10:01
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:remote-tv
+      collapsed: false
+      input:
+        remote_entity:
+          name: Roku
+          description: >-
+            The remote entity from the roku integration for this device
+            (not its media_player entity - that's a separate entity the
+            same integration creates, used instead of this one for
+            launching apps; see Key overrides below).
+          selector:
+            entity:
+              filter:
+                - integration: roku
+                  domain: remote
+
+    passthrough_section:
+      name: Keyboard passthrough
+      icon: mdi:keyboard
+      collapsed: false
+      description: >-
+        Only relevant if your WHARP remote has its own keyboard (on the
+        back, or a separate keyboard entirely) and sends plain a-z/0-9
+        key events. Roku has no per-letter remote key, so typing only
+        does anything via the `Lit_<character>` mechanism described
+        under Key overrides below - turning this on sends every a-z/0-9
+        key that way automatically, without needing to list all 36 of
+        them individually there. An entry for that key under Key
+        overrides still takes priority, so you can override or exclude
+        specific letters while this is on (e.g. map `a` to launch an
+        app instead, or list it with no effect other than "handled
+        elsewhere").
+      input:
+        enable_letter_passthrough:
+          name: Send typed letters/digits to Roku
+          description: >-
+            When on, any a-z/0-9 key with no Key override and no
+            built-in mapping above is sent as `Lit_<key>` - typing it
+            into whatever text field is currently focused on the Roku's
+            screen (a search box, an on-screen PIN entry, and so on). Has
+            no effect if nothing on screen is waiting for text input.
+          default: true
+          selector:
+            boolean:
+        passthrough_case:
+          name: Letter case
+          description: >-
+            Only affects passthrough letters, not explicit Key overrides
+            entries. Default sends them as-is, i.e. lowercase, matching
+            the remote's own key names.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: As-is (lowercase)
+                  value: ""
+                - label: UPPERCASE
+                  value: upper
+                - label: lowercase (explicit)
+                  value: lower
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain Roku remote key, sent via `remote.send_command` to
+            the device above, same as this mapper's own built-in keys.
+            The full set Roku supports: `home`, `reverse`, `forward`,
+            `play`, `select`, `left`, `right`, `down`, `up`, `back`,
+            `replay` (Instant Replay), `info` (the `*`/Options button),
+            `backspace`, `search`, `enter`, `find_remote`, `volume_down`,
+            `volume_up`, `volume_mute`, `sleep`, `channel_up`,
+            `channel_down`, `input_tuner`, `input_hdmi1`-`input_hdmi4`,
+            `input_av1`, `power`, `poweroff`, `poweron` (most of these
+            only do anything on a Roku TV, not a Roku streaming box); or
+
+            - `Lit_<character>` (capital L, exactly like that) to type one
+            literal character into whatever text field is focused on the
+            Roku's screen - useful for a search box or an on-screen PIN
+            entry. Map several WHARP keys to consecutive `Lit_0`..`Lit_9`,
+            say, if you want your remote's number keys to type digits
+            rather than do nothing; or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key. This
+            is how you **launch a specific app**: Roku apps aren't
+            launched via a remote keypress at all, but via
+            `media_player.select_source` on the device's *media_player*
+            entity (a separate entity from the remote one above - find it
+            under the same Roku device in Settings > Devices & Services).
+            `source` can be the app's name as shown on the Roku, or its
+            numeric app ID if you already know it.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example - a dedicated "Netflix" button, digits that type into
+            a search box, and Instant Replay on a key WHARP calls `info`:
+            ```yaml
+            netflix:
+              action: media_player.select_source
+              entity_id: media_player.living_room_roku
+              data:
+                source: Netflix
+            "5": Lit_5
+            info: replay
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:remote-tv
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+  enable_letter_passthrough: !input enable_letter_passthrough
+  passthrough_case: !input passthrough_case
+
+  # This mapper's own defaults, using Roku's own documented remote keys
+  # (see the Key overrides field's description for the full set, and for
+  # how to launch an app or type text - neither of which is a remote
+  # keypress, so neither can be a built-in default here). A plain string
+  # is the `command` value sent via remote.send_command to remote_entity.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped): stop, next,
+  # previous, guide, captions, subtitle, audio, settings, red, green,
+  # blue, yellow, and the digits - a standard Roku remote simply doesn't
+  # have any of these as physical buttons.
+  #
+  # play_pause/pause both default to "play" - Roku has one physical
+  # button that toggles play and pause, not two, so there's nothing more
+  # specific to map either of them to.
+  #
+  # menu and options both default to "info" - Roku has no button
+  # actually called "Menu"; "info" is its `*`/Options button, which is
+  # the nearest thing it has to a system menu.
+  builtin_commands:
+    up: up
+    down: down
+    left: left
+    right: right
+    ok: select
+    back: back
+    home: home
+    menu: info
+    options: info
+    play: play
+    pause: play
+    play_pause: play
+    fast_forward: forward
+    rewind: reverse
+    volume_up: volume_up
+    volume_down: volume_down
+    mute: volume_mute
+    channel_up: channel_up
+    channel_down: channel_down
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: channel_up
+    page_down: channel_down
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise,
+  # if Keyboard passthrough is on and this is a single a-z/0-9 key with
+  # neither of the above, it becomes `Lit_<key>` - see the Keyboard
+  # passthrough section above. Otherwise none, meaning "not recognised".
+  # (key_overrides/builtin_commands can be a plain string or a mapping;
+  # the passthrough case is always a plain string.)
+  #
+  # key | string, throughout: a single-digit key (e.g. "2") can arrive
+  # here as a Python int rather than a string - the WHARP AV Remote
+  # Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` would silently
+  # miss digit overrides, and `key is match(...)` can error outright on
+  # a non-string input - this is what a "No command for key '2'" log
+  # message means.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else (
+         builtin_commands.get(key | string)
+         if builtin_commands.get(key | string) is not none
+         else (
+           'Lit_' ~ ((key | string) | upper if passthrough_case == 'upper'
+                     else ((key | string) | lower if passthrough_case == 'lower' else (key | string)))
+           if (enable_letter_passthrough and ((key | string) is match('^[a-z0-9]$')))
+           else none
+         )
+       ) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_roku
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}

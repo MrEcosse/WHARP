@@ -1,0 +1,727 @@
+# WHARP - Start Activity
+# Build: 2026-10-06 15:15
+blueprint:
+  name: WHARP - Start Activity
+  author: MrEcosse
+  description: >-
+    Harmony-style activity starter. Create one automation from this blueprint
+    for each activity, e.g. "Watch Fire TV" or "Watch Blu-ray". It starts when
+    your activity selector is changed to that activity, so a dashboard button,
+    voice command or script only needs to change the selector.
+
+
+    **How it runs**
+
+    1. **System power.** Turns on your master switch if needed and waits until
+    the system is ready.
+
+    2. **Devices.** Powers on the display, source and up to two intermediate
+    devices at the same time. Any other actions you add (turning things on or
+    off) run alongside them.
+
+    3. **Inputs.** As soon as each device is ready, it is switched to the
+    right input or source.
+
+    4. **Lights and drapes.** Runs your *always* actions, then the actions
+    for whether the sun is up or down.
+
+
+    Every field except the trigger is optional, so leave anything you don't
+    need empty.
+
+
+    If the selector is changed again while an activity is still starting
+    (for example to Off, or straight to another activity), this run stops
+    before sending any further inputs.
+
+
+    **Tip:** get one activity working fully first. Then open that automation
+    and use *Duplicate* to create your other activities, changing only the
+    trigger and what differs.
+
+
+    *Build: 2026-10-06 15:15*
+  domain: automation
+  input:
+
+    # ------------------------------------------------------------ ACTIVITY SOURCE SELECTOR
+    activity:
+      name: Activity Source Selector
+      icon: mdi:remote
+      description: >-
+        **Important.** This automation starts when the Activity Source
+        Selector changes to this activity. Add a *State* trigger, choose your
+        selector helper and set *To* to this activity's option.
+      collapsed: false
+      input:
+        activity_trigger:
+          name: Start when
+          default: []
+          selector:
+            trigger: {}
+
+    # ------------------------------------------------------------ SYSTEM POWER
+    step1:
+      name: System power
+      icon: mdi:power-plug
+      collapsed: false
+      input:
+        master_switch:
+          name: Master power switch
+          description: Optional. Switch or smart socket that powers the system. Only turned on if it is currently off.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: [switch, light, input_boolean]
+        master_ready_entity:
+          name: System-ready indicator
+          description: Optional. An entity that shows the system has finished powering up, e.g. your AV receiver. Leave empty to use a fixed wait instead.
+          default: ""
+          selector:
+            entity: {}
+        master_ready_state:
+          name: Ready when the indicator is
+          default: available
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: Available (no longer 'unavailable')
+                  value: available
+                - label: "On"
+                  value: "on"
+        master_wait:
+          name: Wait time (seconds)
+          description: With an indicator, the maximum time to wait for it. Without one, a fixed pause after the switch turns on.
+          default: 60
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        powering_up_action:
+          name: While powering up
+          description: Optional actions that run only when the master switch had to be turned on, e.g. an announcement.
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ DISPLAY
+    display:
+      name: Display (TV or projector)
+      icon: mdi:television
+      collapsed: true
+      input:
+        display_entity:
+          name: Display device
+          description: Usually its media_player. If no custom power action is set, it is turned on with homeassistant.turn_on.
+          default: ""
+          selector:
+            entity: {}
+        display_power_action:
+          name: Custom power-on action
+          description: Optional. Use this instead of the standard turn-on, e.g. a Wake-on-LAN button or an IR command.
+          default: []
+          selector:
+            action: {}
+        display_ready_entity:
+          name: Ready indicator
+          description: Optional and often the same entity as the device. If it is already ready, the power-on step is skipped. Leave empty to use a fixed wait.
+          default: ""
+          selector:
+            entity: {}
+        display_ready_state:
+          name: Ready when the indicator is
+          default: "on"
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "On"
+                  value: "on"
+                - label: Available (no longer 'unavailable')
+                  value: available
+        display_wait:
+          name: Wait time (seconds)
+          description: Maximum wait for the indicator, or a fixed pause if there is none. Only used if an input is selected below.
+          default: 30
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        display_source:
+          name: Input / source name
+          description: Optional. Must match the device's source list exactly (see Developer Tools > States > source_list). Only applies to media_player devices.
+          default: ""
+          selector:
+            text: {}
+        display_input_action:
+          name: Custom input action
+          description: Optional. Use this instead of the source name, e.g. an IR input command or a button press.
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ SOURCE
+    source:
+      name: Source (Fire TV, Blu-ray, etc.)
+      icon: mdi:play-box
+      collapsed: true
+      input:
+        source_entity:
+          name: Source device
+          default: ""
+          selector:
+            entity: {}
+        source_power_action:
+          name: Custom power-on action
+          default: []
+          selector:
+            action: {}
+        source_ready_entity:
+          name: Ready indicator
+          default: ""
+          selector:
+            entity: {}
+        source_ready_state:
+          name: Ready when the indicator is
+          default: "on"
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "On"
+                  value: "on"
+                - label: Available (no longer 'unavailable')
+                  value: available
+        source_wait:
+          name: Wait time (seconds)
+          default: 30
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        source_source:
+          name: Input / app / source name
+          default: ""
+          selector:
+            text: {}
+        source_input_action:
+          name: Custom input action
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ INTERMEDIATE 1
+    inter1:
+      name: Intermediate device 1 (AV receiver, switcher)
+      icon: mdi:audio-video
+      collapsed: true
+      input:
+        inter1_entity:
+          name: Device
+          default: ""
+          selector:
+            entity: {}
+        inter1_power_action:
+          name: Custom power-on action
+          default: []
+          selector:
+            action: {}
+        inter1_ready_entity:
+          name: Ready indicator
+          default: ""
+          selector:
+            entity: {}
+        inter1_ready_state:
+          name: Ready when the indicator is
+          default: "on"
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "On"
+                  value: "on"
+                - label: Available (no longer 'unavailable')
+                  value: available
+        inter1_wait:
+          name: Wait time (seconds)
+          default: 30
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        inter1_source:
+          name: Input / source name
+          default: ""
+          selector:
+            text: {}
+        inter1_input_action:
+          name: Custom input action
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ INTERMEDIATE 2
+    inter2:
+      name: Intermediate device 2
+      icon: mdi:audio-video
+      collapsed: true
+      input:
+        inter2_entity:
+          name: Device
+          default: ""
+          selector:
+            entity: {}
+        inter2_power_action:
+          name: Custom power-on action
+          default: []
+          selector:
+            action: {}
+        inter2_ready_entity:
+          name: Ready indicator
+          default: ""
+          selector:
+            entity: {}
+        inter2_ready_state:
+          name: Ready when the indicator is
+          default: "on"
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "On"
+                  value: "on"
+                - label: Available (no longer 'unavailable')
+                  value: available
+        inter2_wait:
+          name: Wait time (seconds)
+          default: 30
+          selector:
+            number: {min: 0, max: 300, unit_of_measurement: s, mode: box}
+        inter2_source:
+          name: Input / source name
+          default: ""
+          selector:
+            text: {}
+        inter2_input_action:
+          name: Custom input action
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ OTHER DEVICES
+    others:
+      name: Other devices
+      icon: mdi:toggle-switch
+      description: >-
+        Use this section to turn on or off anything else as this activity
+        runs. This could be turning off another display (if you have a TV and
+        a projector in the same room) or turning on subwoofers that are on
+        separate power switches. These actions run at the same time as the
+        devices above are powering on.
+      collapsed: true
+      input:
+        other_actions:
+          name: Other actions
+          description: Use + Add action to add as many as you need, e.g. Switch > Turn on, or Media player > Turn off.
+          default: []
+          selector:
+            action: {}
+
+    # ------------------------------------------------------------ LIGHTS AND DRAPES
+    lights:
+      name: Lights and drapes
+      icon: mdi:lightbulb-group
+      description: >-
+        Set the room for this activity. Actions in the first list always run.
+        The other two lists run only when the sun is up or only when it is
+        down (which includes the hours before sunrise), so you can, for
+        example, leave the drapes open in the day and close them with the
+        lights on low at night. A scene or script can be run with *Scene >
+        Turn on* or *Script > Turn on*.
+      collapsed: true
+      input:
+        lights_always:
+          name: Always run
+          default: []
+          selector:
+            action: {}
+        lights_sun_up:
+          name: Also run when the sun is up
+          default: []
+          selector:
+            action: {}
+        lights_sun_down:
+          name: Also run when the sun is down
+          default: []
+          selector:
+            action: {}
+        scene_timing:
+          name: When to run the lights and drapes actions
+          default: start
+          selector:
+            select:
+              options:
+                - label: Straight away, alongside power-on (faster)
+                  value: start
+                - label: At the end, once everything is ready
+                  value: end
+
+mode: restart
+
+triggers: !input activity_trigger
+
+# Ignore changes that come from a restart or a helper being unavailable.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not defined
+         or (trigger.from_state is not none
+             and trigger.from_state.state not in ['unavailable', 'unknown']) }}
+
+variables:
+  master_switch: !input master_switch
+  master_ready_entity: !input master_ready_entity
+  master_ready_state: !input master_ready_state
+  master_wait: !input master_wait
+
+  display_entity: !input display_entity
+  display_power_action: !input display_power_action
+  display_ready_entity: !input display_ready_entity
+  display_ready_state: !input display_ready_state
+  display_wait: !input display_wait
+  display_source: !input display_source
+  display_input_action: !input display_input_action
+
+  source_entity: !input source_entity
+  source_power_action: !input source_power_action
+  source_ready_entity: !input source_ready_entity
+  source_ready_state: !input source_ready_state
+  source_wait: !input source_wait
+  source_source: !input source_source
+  source_input_action: !input source_input_action
+
+  inter1_entity: !input inter1_entity
+  inter1_power_action: !input inter1_power_action
+  inter1_ready_entity: !input inter1_ready_entity
+  inter1_ready_state: !input inter1_ready_state
+  inter1_wait: !input inter1_wait
+  inter1_source: !input inter1_source
+  inter1_input_action: !input inter1_input_action
+
+  inter2_entity: !input inter2_entity
+  inter2_power_action: !input inter2_power_action
+  inter2_ready_entity: !input inter2_ready_entity
+  inter2_ready_state: !input inter2_ready_state
+  inter2_wait: !input inter2_wait
+  inter2_source: !input inter2_source
+  inter2_input_action: !input inter2_input_action
+
+  scene_timing: !input scene_timing
+
+  # The activity this run was started for. Used to stop a run that has been
+  # overtaken, e.g. Off was selected while it was still powering up.
+  activity_entity: "{{ trigger.entity_id if trigger.entity_id is defined else '' }}"
+  activity_state: "{{ trigger.to_state.state if (trigger.to_state is defined and trigger.to_state is not none) else '' }}"
+
+actions:
+
+  # ================================================================ STEP 1
+  - if:
+      - condition: template
+        value_template: "{{ master_switch != '' and is_state(master_switch, 'off') }}"
+    then:
+      - parallel:
+          - sequence: !input powering_up_action
+          - sequence:
+              - action: homeassistant.turn_on
+                target:
+                  entity_id: "{{ master_switch }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ master_ready_entity != '' }}"
+                then:
+                  - wait_template: >-
+                      {% set e = master_ready_entity %}
+                      {{ states(e) not in ['unavailable', 'unknown']
+                         if master_ready_state == 'available'
+                         else is_state(e, master_ready_state) }}
+                    timeout:
+                      seconds: "{{ master_wait | int }}"
+                    continue_on_timeout: true
+                else:
+                  - delay:
+                      seconds: "{{ master_wait | int }}"
+
+  # Stop if the selector has moved on while waiting.
+  - condition: template
+    value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+
+  # ================================================================ STEPS 2 + 3
+  - parallel:
+
+      # ---------------------------------------------------------- Display
+      - sequence:
+          - variables:
+              display_is_ready: >-
+                {% set e = display_ready_entity %}
+                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
+                   if display_ready_state == 'available'
+                   else is_state(e, display_ready_state)) }}
+              display_wants_input: "{{ display_source != '' or display_input_action | count > 0 }}"
+          - if:
+              - condition: template
+                value_template: "{{ not display_is_ready }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ display_power_action | count > 0 }}"
+                then: !input display_power_action
+                else:
+                  - if:
+                      - condition: template
+                        value_template: "{{ display_entity != '' }}"
+                    then:
+                      - action: homeassistant.turn_on
+                        target:
+                          entity_id: "{{ display_entity }}"
+          - condition: template
+            value_template: "{{ display_wants_input }}"
+          - if:
+              - condition: template
+                value_template: "{{ display_ready_entity != '' }}"
+            then:
+              - wait_template: >-
+                  {% set e = display_ready_entity %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if display_ready_state == 'available'
+                     else is_state(e, display_ready_state) }}
+                timeout:
+                  seconds: "{{ display_wait | int }}"
+                continue_on_timeout: true
+            else:
+              - delay:
+                  seconds: "{{ display_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+          - if:
+              - condition: template
+                value_template: "{{ display_input_action | count > 0 }}"
+            then: !input display_input_action
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ display_source != '' and display_entity.startswith('media_player.') }}"
+                then:
+                  - action: media_player.select_source
+                    target:
+                      entity_id: "{{ display_entity }}"
+                    data:
+                      source: "{{ display_source }}"
+
+      # ---------------------------------------------------------- Source
+      - sequence:
+          - variables:
+              source_is_ready: >-
+                {% set e = source_ready_entity %}
+                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
+                   if source_ready_state == 'available'
+                   else is_state(e, source_ready_state)) }}
+              source_wants_input: "{{ source_source != '' or source_input_action | count > 0 }}"
+          - if:
+              - condition: template
+                value_template: "{{ not source_is_ready }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ source_power_action | count > 0 }}"
+                then: !input source_power_action
+                else:
+                  - if:
+                      - condition: template
+                        value_template: "{{ source_entity != '' }}"
+                    then:
+                      - action: homeassistant.turn_on
+                        target:
+                          entity_id: "{{ source_entity }}"
+          - condition: template
+            value_template: "{{ source_wants_input }}"
+          - if:
+              - condition: template
+                value_template: "{{ source_ready_entity != '' }}"
+            then:
+              - wait_template: >-
+                  {% set e = source_ready_entity %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if source_ready_state == 'available'
+                     else is_state(e, source_ready_state) }}
+                timeout:
+                  seconds: "{{ source_wait | int }}"
+                continue_on_timeout: true
+            else:
+              - delay:
+                  seconds: "{{ source_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+          - if:
+              - condition: template
+                value_template: "{{ source_input_action | count > 0 }}"
+            then: !input source_input_action
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ source_source != '' and source_entity.startswith('media_player.') }}"
+                then:
+                  - action: media_player.select_source
+                    target:
+                      entity_id: "{{ source_entity }}"
+                    data:
+                      source: "{{ source_source }}"
+
+      # ---------------------------------------------------------- Intermediate 1
+      - sequence:
+          - variables:
+              inter1_is_ready: >-
+                {% set e = inter1_ready_entity %}
+                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
+                   if inter1_ready_state == 'available'
+                   else is_state(e, inter1_ready_state)) }}
+              inter1_wants_input: "{{ inter1_source != '' or inter1_input_action | count > 0 }}"
+          - if:
+              - condition: template
+                value_template: "{{ not inter1_is_ready }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ inter1_power_action | count > 0 }}"
+                then: !input inter1_power_action
+                else:
+                  - if:
+                      - condition: template
+                        value_template: "{{ inter1_entity != '' }}"
+                    then:
+                      - action: homeassistant.turn_on
+                        target:
+                          entity_id: "{{ inter1_entity }}"
+          - condition: template
+            value_template: "{{ inter1_wants_input }}"
+          - if:
+              - condition: template
+                value_template: "{{ inter1_ready_entity != '' }}"
+            then:
+              - wait_template: >-
+                  {% set e = inter1_ready_entity %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter1_ready_state == 'available'
+                     else is_state(e, inter1_ready_state) }}
+                timeout:
+                  seconds: "{{ inter1_wait | int }}"
+                continue_on_timeout: true
+            else:
+              - delay:
+                  seconds: "{{ inter1_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+          - if:
+              - condition: template
+                value_template: "{{ inter1_input_action | count > 0 }}"
+            then: !input inter1_input_action
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ inter1_source != '' and inter1_entity.startswith('media_player.') }}"
+                then:
+                  - action: media_player.select_source
+                    target:
+                      entity_id: "{{ inter1_entity }}"
+                    data:
+                      source: "{{ inter1_source }}"
+
+      # ---------------------------------------------------------- Intermediate 2
+      - sequence:
+          - variables:
+              inter2_is_ready: >-
+                {% set e = inter2_ready_entity %}
+                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
+                   if inter2_ready_state == 'available'
+                   else is_state(e, inter2_ready_state)) }}
+              inter2_wants_input: "{{ inter2_source != '' or inter2_input_action | count > 0 }}"
+          - if:
+              - condition: template
+                value_template: "{{ not inter2_is_ready }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ inter2_power_action | count > 0 }}"
+                then: !input inter2_power_action
+                else:
+                  - if:
+                      - condition: template
+                        value_template: "{{ inter2_entity != '' }}"
+                    then:
+                      - action: homeassistant.turn_on
+                        target:
+                          entity_id: "{{ inter2_entity }}"
+          - condition: template
+            value_template: "{{ inter2_wants_input }}"
+          - if:
+              - condition: template
+                value_template: "{{ inter2_ready_entity != '' }}"
+            then:
+              - wait_template: >-
+                  {% set e = inter2_ready_entity %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter2_ready_state == 'available'
+                     else is_state(e, inter2_ready_state) }}
+                timeout:
+                  seconds: "{{ inter2_wait | int }}"
+                continue_on_timeout: true
+            else:
+              - delay:
+                  seconds: "{{ inter2_wait | int }}"
+          # Stop if the selector has moved on while waiting.
+          - condition: template
+            value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+          - if:
+              - condition: template
+                value_template: "{{ inter2_input_action | count > 0 }}"
+            then: !input inter2_input_action
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ inter2_source != '' and inter2_entity.startswith('media_player.') }}"
+                then:
+                  - action: media_player.select_source
+                    target:
+                      entity_id: "{{ inter2_entity }}"
+                    data:
+                      source: "{{ inter2_source }}"
+
+      # ---------------------------------------------------------- Other devices
+      - sequence: !input other_actions
+
+      # ---------------------------------------------------------- Lights and drapes (early)
+      - if:
+          - condition: template
+            value_template: "{{ scene_timing == 'start' }}"
+        then:
+          - sequence: !input lights_always
+          - if:
+              - condition: state
+                entity_id: sun.sun
+                state: above_horizon
+            then: !input lights_sun_up
+            else: !input lights_sun_down
+
+  # Stop if the selector has moved on while waiting.
+  - condition: template
+    value_template: "{{ activity_entity == '' or is_state(activity_entity, activity_state) }}"
+
+  # ================================================================ STEP 4
+  - if:
+      - condition: template
+        value_template: "{{ scene_timing == 'end' }}"
+    then:
+      - sequence: !input lights_always
+      - if:
+          - condition: state
+            entity_id: sun.sun
+            state: above_horizon
+        then: !input lights_sun_up
+        else: !input lights_sun_down

@@ -1,0 +1,253 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Samsung Smart TV
+  author: MrEcosse
+  description: >-
+    Turns a WHARP key name into a Samsung Smart TV remote button press via
+    the `samsungtv` integration's IP control (LAN, no IR involved). Create
+    one of these per Samsung TV, then point a slot in the WHARP AV Remote
+    Router blueprint at the script it creates - the router passes it the
+    WHARP key name, and this script works out which Samsung `KEY_*` code
+    to send.
+
+
+    The first time this actually sends a command, your TV will likely pop
+    up an on-screen "Allow"/"Deny" prompt asking whether to let this
+    device connect - accept it (and set it to "Allow always" rather than
+    "Allow once" if your TV offers that choice), or every single key
+    press will seem to silently fail until you do.
+
+
+    Samsung has no single combined Play/Pause button - only separate
+    `KEY_PLAY` and `KEY_PAUSE` codes - so unlike some other mappers,
+    `play_pause` here just defaults to Pause (Pause also resumes
+    playback on most Samsung TVs/apps, so it's the more likely of the
+    two to work as a toggle); override it via Key overrides below if
+    you want different behaviour.
+
+
+    **Anything not listed below** - a numbered/app shortcut button, a
+    `KEY_*` code your model supports that isn't in the handful mapped
+    here (Samsung TVs have a very large private keycode list - see the
+    `samsungtv` integration docs for a fuller set), or a key that should
+    do something other than send a code - can be added with the Key
+    overrides field below, without needing a new blueprint.
+
+
+    Requires Home Assistant 2024.10 or newer and the `samsungtv`
+    integration already set up for this TV (with Wake-on-LAN enabled on
+    the TV if you also want to power it on from Home Assistant).
+
+
+    Build: 2026-10-09 10:01
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_samsungtv.yaml
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television
+      collapsed: false
+      input:
+        remote_entity:
+          name: Samsung TV
+          description: >-
+            The remote entity from the samsungtv integration for this TV
+            (not its media_player entity - that's a separate entity the
+            same integration creates, not used by this mapper).
+          selector:
+            entity:
+              filter:
+                - integration: samsungtv
+                  domain: remote
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain `KEY_*` code, sent via `remote.send_command` to the
+            device above, same as this mapper's own built-in keys (see
+            the `samsungtv` integration docs for the TV's fuller keycode
+            list - things like `KEY_SOURCE`, `KEY_DTV`, `KEY_AMBIENT`,
+            `KEY_PANNEL_CHDOWN` and many more exist beyond what's built
+            in here); or
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key, or
+            send it to a different entity entirely (for example, this
+            TV's own media_player entity, if you'd rather use its native
+            play/pause/stop services than a `KEY_*` code).
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example:
+            ```yaml
+            source: KEY_SOURCE
+            play_pause:
+              action: media_player.media_play_pause
+              entity_id: media_player.living_room_samsung_tv
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+
+  # This mapper's own defaults, using Samsung's own documented KEY_* codes
+  # (see the Key overrides field's description for where to find the
+  # fuller list). A plain string is the `command` value sent via
+  # remote.send_command to remote_entity; a mapping overrides action/
+  # entity_id/data for that key - not used by any built-in here, but
+  # available via key_overrides.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped): next,
+  # previous, audio - there's no obvious matching KEY_* code for any of
+  # these on a standard Samsung remote.
+  #
+  # options and settings below are a best fit, not a labelled match:
+  # Samsung has no buttons actually called "Options" or "Settings", so
+  # these borrow the nearest equivalents - KEY_CONTENTS (Samsung's smart
+  # hub/content menu) and KEY_TOOLS (its context-sensitive options menu,
+  # physically labelled "Tools" on most remotes). Override via Key
+  # overrides if your TV's own behaviour for these differs.
+  #
+  # play_pause defaults to KEY_PAUSE rather than KEY_PLAY - on most
+  # Samsung TVs/apps the Pause button also resumes playback when already
+  # paused, so a single combined WHARP button is more likely to work as
+  # a toggle via Pause than via Play. Override it via Key overrides if
+  # your TV behaves differently.
+  builtin_commands:
+    up: KEY_UP
+    down: KEY_DOWN
+    left: KEY_LEFT
+    right: KEY_RIGHT
+    ok: KEY_ENTER
+    back: KEY_RETURN
+    home: KEY_HOME
+    menu: KEY_MENU
+    play: KEY_PLAY
+    pause: KEY_PAUSE
+    play_pause: KEY_PAUSE
+    stop: KEY_STOP
+    fast_forward: KEY_FF
+    rewind: KEY_REWIND
+    volume_up: KEY_VOLUP
+    volume_down: KEY_VOLDOWN
+    mute: KEY_MUTE
+    channel_up: KEY_CHUP
+    channel_down: KEY_CHDOWN
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: KEY_CHUP
+    page_down: KEY_CHDOWN
+    guide: KEY_GUIDE
+    captions: KEY_CAPTION
+    subtitle: KEY_SUB_TITLE
+    display: KEY_INFO
+    options: KEY_CONTENTS
+    settings: KEY_TOOLS
+    red: KEY_RED
+    green: KEY_GREEN
+    blue: KEY_BLUE
+    yellow: KEY_YELLOW
+    "0": KEY_0
+    "1": KEY_1
+    "2": KEY_2
+    "3": KEY_3
+    "4": KEY_4
+    "5": KEY_5
+    "6": KEY_6
+    "7": KEY_7
+    "8": KEY_8
+    "9": KEY_9
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain string or a
+  # mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key) - this is what a "No command for key '2'" log message means.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_samsungtv
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}

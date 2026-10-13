@@ -1,0 +1,552 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-12 09:42
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - TV (Remote entity)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_tv_remote.yaml
+  description: >-
+    Turns a WHARP key name into a named command via `remote.send_command` -
+    works with any `remote.*` entity that accepts commands by name, whatever
+    brand of television it's pointed at and whatever's behind that entity
+    (an IR blaster such as Broadlink or an ESPHome transmitter is the most
+    likely case, but anything exposing a `remote` entity with its own named
+    commands works the same way). Create one of these per TV, then point a
+    slot in the WHARP AV Remote Router blueprint at the script it creates.
+
+
+    **If your TV has its own Home Assistant integration** - LG webOS,
+    Samsung, Android TV, Hisense VIDAA and so on - use that brand's own
+    **WHARP Device Mapper** instead: it already knows the TV's button
+    names. This generic one is for TVs with no integration, or any you
+    control through an IR blaster.
+
+
+    There's no fixed vocabulary of command names here, unlike a mapper
+    built for one specific brand - whatever your remote entity already
+    calls each command (typically whatever you named it while teaching an
+    IR blaster the TV's own remote) is what you type into the matching
+    field below, exactly as it's named there. Leave any field blank if you
+    haven't set that command up, or your TV doesn't have one - that key is
+    then simply ignored rather than sent as nothing.
+
+
+    Navigation, **channel up / down**, the **number keys 0-9**, the
+    **guide**, volume, playback, colour buttons and the extras are all
+    listed by name below. A remote's Page + / Page - keys send Channel up /
+    down (few remotes have dedicated channel buttons), and the numeric
+    keypad's keys send the same numbers as the main number keys. The last
+    few extras need a WHARP remote that actually sends that key - not every
+    remote does yet, so leave them blank if yours doesn't. Anything else -
+    an Input or Source button, a key that should do something other than
+    call `remote.send_command` - can be added with the Key overrides field,
+    without needing a new blueprint.
+
+
+    Requires Home Assistant 2024.10 or newer and a `remote` entity that
+    already has the commands you want to use set up on it.
+
+
+    Build: 2026-10-12 09:42
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television
+      collapsed: false
+      input:
+        remote_entity:
+          name: Remote entity
+          description: >-
+            The remote entity your commands are set up on - typically an IR
+            blaster (Broadlink, ESPHome) pointed at the TV, but any
+            `remote` entity that accepts named commands works.
+          selector:
+            entity:
+              domain: remote
+
+    navigation_section:
+      name: Navigation
+      icon: mdi:arrow-all
+      collapsed: false
+      input:
+        cmd_up:
+          name: Up
+          description: Learned command name for Up. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_down:
+          name: Down
+          description: Learned command name for Down. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_left:
+          name: Left
+          description: Learned command name for Left. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_right:
+          name: Right
+          description: Learned command name for Right. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_ok:
+          name: OK / Select
+          description: Learned command name for OK / Select. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_back:
+          name: Back / Return
+          description: Learned command name for Back / Return. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_home:
+          name: Home / Smart hub
+          description: >-
+            Learned command name for Home - the smart-TV hub or launcher button. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_menu:
+          name: Menu
+          description: >-
+            Learned command name for Menu. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_exit:
+          name: Exit
+          description: >-
+            Learned command name for Exit, which also answers the WHARP remote's Escape key. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+
+    channels_section:
+      name: Channels, numbers and guide
+      icon: mdi:numeric
+      collapsed: false
+      input:
+        cmd_channel_up:
+          name: Channel up
+          description: >-
+            Learned command name for Channel +. A remote's Page + key also sends this, since few remotes have dedicated channel buttons. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_channel_down:
+          name: Channel down
+          description: >-
+            Learned command name for Channel -. A remote's Page - key also sends this. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_guide:
+          name: Guide
+          description: >-
+            Learned command name for the TV Guide (EPG). Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_info:
+          name: Info / Display
+          description: >-
+            Learned command name for Info (or Display), which answers the WHARP remote's Display key. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_1:
+          name: Number 1
+          description: Learned command name for the 1 button. The numeric keypad's 1 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_2:
+          name: Number 2
+          description: Learned command name for the 2 button. The numeric keypad's 2 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_3:
+          name: Number 3
+          description: Learned command name for the 3 button. The numeric keypad's 3 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_4:
+          name: Number 4
+          description: Learned command name for the 4 button. The numeric keypad's 4 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_5:
+          name: Number 5
+          description: Learned command name for the 5 button. The numeric keypad's 5 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_6:
+          name: Number 6
+          description: Learned command name for the 6 button. The numeric keypad's 6 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_7:
+          name: Number 7
+          description: Learned command name for the 7 button. The numeric keypad's 7 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_8:
+          name: Number 8
+          description: Learned command name for the 8 button. The numeric keypad's 8 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_9:
+          name: Number 9
+          description: Learned command name for the 9 button. The numeric keypad's 9 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_0:
+          name: Number 0
+          description: Learned command name for the 0 button. The numeric keypad's 0 key sends this too. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+
+    volume_section:
+      name: Volume and mute
+      icon: mdi:volume-high
+      collapsed: false
+      input:
+        cmd_volume_up:
+          name: Volume up
+          description: >-
+            Only used if the WHARP AV Remote Router is set to route volume per source instead of punching it through to your amp or speakers. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_volume_down:
+          name: Volume down
+          description: >-
+            Only used if the router routes volume per source. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_mute:
+          name: Mute
+          description: >-
+            Only used if the router routes volume per source. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+
+    playback_section:
+      name: Playback
+      icon: mdi:play-box
+      collapsed: false
+      input:
+        cmd_play:
+          name: Play
+          description: Leave blank if not learned, or if your TV only has a combined Play/Pause button.
+          default: ""
+          selector:
+            text:
+        cmd_pause:
+          name: Pause
+          description: Leave blank if not learned, or if your TV only has a combined Play/Pause button.
+          default: ""
+          selector:
+            text:
+        cmd_play_pause:
+          name: Play/Pause (combined)
+          description: >-
+            Use this instead of Play and Pause above if your TV (and your WHARP remote) only has one combined button. Leave blank if you're using the separate Play and Pause fields instead.
+          default: ""
+          selector:
+            text:
+        cmd_stop:
+          name: Stop
+          default: ""
+          selector:
+            text:
+        cmd_fast_forward:
+          name: Fast Forward
+          default: ""
+          selector:
+            text:
+        cmd_rewind:
+          name: Rewind
+          default: ""
+          selector:
+            text:
+        cmd_next:
+          name: Next / Skip Forward
+          description: >-
+            Next track or skip forward - whichever your TV's own remote calls it. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_previous:
+          name: Previous / Skip Back
+          description: >-
+            Previous track or skip back - whichever your TV's own remote calls it. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+
+    extras_section:
+      name: Colour buttons and extras
+      icon: mdi:palette
+      collapsed: false
+      input:
+        cmd_red:
+          name: Red
+          default: ""
+          selector:
+            text:
+        cmd_green:
+          name: Green
+          default: ""
+          selector:
+            text:
+        cmd_blue:
+          name: Blue
+          default: ""
+          selector:
+            text:
+        cmd_yellow:
+          name: Yellow
+          default: ""
+          selector:
+            text:
+        cmd_options:
+          name: Options
+          description: >-
+            Requires a WHARP remote that sends an "options" key - not every remote does yet. Leave blank otherwise.
+          default: ""
+          selector:
+            text:
+        cmd_captions:
+          name: Subtitles / Captions
+          description: >-
+            Learned command name for Subtitles (CC). Answers both the WHARP remote's Captions and Subtitle keys. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_audio:
+          name: Audio
+          description: >-
+            Requires a WHARP remote that sends an "audio" key - not every remote does yet. Leave blank otherwise.
+          default: ""
+          selector:
+            text:
+        cmd_settings:
+          name: Settings
+          description: >-
+            Requires a WHARP remote that sends a "settings" key - not every remote does yet. Leave blank otherwise.
+          default: ""
+          selector:
+            text:
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain learned command name, sent via `remote.send_command`
+            to the device above, same as the named fields above - use this
+            for anything not already given its own field (an Input or
+            Source button, say); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key, or
+            send it to a different entity entirely - for instance, a
+            Broadlink remote that holds several devices' commands also
+            needs the `device` name in `data`.
+
+            Anything listed here is used instead of the named fields above
+            for that key; anything not listed, and not given its own field
+            above, is logged and ignored.
+
+            Example - an Input button on a spare key, and a Broadlink
+            command that also names its device:
+            ```yaml
+            browser: input
+            player:
+              action: remote.send_command
+              data:
+                command: source
+                device: living_room_tv
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+
+  # The named fields above, collected into one lookup. Blank means "not
+  # learned, skip this key" - filtered out below so an empty string never
+  # gets sent as a command.
+  #
+  # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+  # of dedicated Channel+/Channel- buttons) share the channel up/down
+  # fields; escape and esc share Exit; display is Info; captions and
+  # subtitle share one field; and the numeric keypad's keypad_N keys share
+  # the number fields. Override any of them separately via Key overrides if
+  # you want a key to do something different.
+  named_commands:
+    up: !input cmd_up
+    down: !input cmd_down
+    left: !input cmd_left
+    right: !input cmd_right
+    ok: !input cmd_ok
+    back: !input cmd_back
+    home: !input cmd_home
+    menu: !input cmd_menu
+    escape: !input cmd_exit
+    esc: !input cmd_exit
+    channel_up: !input cmd_channel_up
+    channel_down: !input cmd_channel_down
+    page_up: !input cmd_channel_up
+    page_down: !input cmd_channel_down
+    guide: !input cmd_guide
+    display: !input cmd_info
+    "1": !input cmd_1
+    "2": !input cmd_2
+    "3": !input cmd_3
+    "4": !input cmd_4
+    "5": !input cmd_5
+    "6": !input cmd_6
+    "7": !input cmd_7
+    "8": !input cmd_8
+    "9": !input cmd_9
+    "0": !input cmd_0
+    keypad_1: !input cmd_1
+    keypad_2: !input cmd_2
+    keypad_3: !input cmd_3
+    keypad_4: !input cmd_4
+    keypad_5: !input cmd_5
+    keypad_6: !input cmd_6
+    keypad_7: !input cmd_7
+    keypad_8: !input cmd_8
+    keypad_9: !input cmd_9
+    keypad_0: !input cmd_0
+    volume_up: !input cmd_volume_up
+    volume_down: !input cmd_volume_down
+    mute: !input cmd_mute
+    play: !input cmd_play
+    pause: !input cmd_pause
+    play_pause: !input cmd_play_pause
+    stop: !input cmd_stop
+    fast_forward: !input cmd_fast_forward
+    rewind: !input cmd_rewind
+    next: !input cmd_next
+    previous: !input cmd_previous
+    red: !input cmd_red
+    green: !input cmd_green
+    blue: !input cmd_blue
+    yellow: !input cmd_yellow
+    options: !input cmd_options
+    captions: !input cmd_captions
+    subtitle: !input cmd_captions
+    audio: !input cmd_audio
+    settings: !input cmd_settings
+
+  # key_overrides always wins. Otherwise a non-blank named field for this
+  # key. Otherwise none, meaning "not recognised" - either can be a plain
+  # string or a mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string, because the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, every number key would silently miss its entry
+  # in named_commands (a string-keyed dict looked up with an int key) - and
+  # the number keys are a main point of this mapper.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else ( ((named_commands.get(key | string, '') | string) | trim)
+              if ((named_commands.get(key | string, '') | string) | trim) != ''
+              else none ) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          #
+          # command_entry | string for the plain case: a number key's
+          # command name can be a bare digit that arrives as a Python int
+          # (same re-parsing as above), and send_command wants text.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry | string)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_tv_remote
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}

@@ -1,0 +1,395 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Hisense VIDAA TV (HACS integration)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_hisense_vidaa.yaml
+  description: >-
+    Turns a WHARP key name into a Hisense VIDAA TV remote key press - or
+    typed text - via the community **Hisense VIDAA TV** integration
+    installed through HACS (github.com/stevene1919/hisense_vidaa). Create
+    one of these per TV, then point a slot in the WHARP AV Remote Router
+    blueprint at the script it creates - the router passes it the WHARP
+    key name, and this script works out what to send.
+
+
+    **Before you use this mapper:** it does nothing on its own - it only
+    drives that integration, which must already be installed **and
+    confirmed working**. That integration is more involved to set up than
+    most: it talks to the TV's built-in MQTT service over TLS, so it needs
+    client certificate files copied into your Home Assistant `/config/ssl`
+    folder and a one-off pairing using a 4-digit PIN shown on the TV (older
+    TVs skip the PIN), and it works best with a fixed IP address for the TV.
+    Follow the integration's own README, then check it by running the
+    `hisense_vidaa.send_key` action (Developer Tools > Actions) against
+    your TV's media player with the key `KEY_HOME` - if the TV doesn't
+    respond to that, this mapper can't make it respond either.
+
+
+    **Typing text:** if your WHARP remote has a keyboard, the Text entry
+    section below can type its letters and space bar straight into
+    whatever on-screen text field the TV currently has focused (a search
+    box, say) using the integration's text input action, rather than
+    sending them as remote keys. The number keys are the exception - they
+    stay as the TV's number/channel keys.
+
+
+    Most of a Hisense remote is mapped by default - navigation,
+    playback, volume, channel, guide, subtitles, the colour keys and the
+    number keys. Page+ / Page- are treated as Channel+ / Channel-. Anything
+    else - including launching a specific app, switching to a particular
+    input, or the dedicated Netflix / YouTube / Prime buttons - can be put
+    on a spare key with Key overrides below.
+
+
+    Requires Home Assistant 2024.10 or newer.
+
+
+    Build: 2026-10-09 10:01
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television-play
+      collapsed: false
+      input:
+        media_player_entity:
+          name: Hisense TV
+          description: >-
+            The media_player entity from the Hisense VIDAA TV integration
+            for this TV. (The integration also offers a remote entity, but
+            it's optional and can be switched off - the media player is
+            always there, and works for everything this mapper does.)
+          selector:
+            entity:
+              filter:
+                - integration: hisense_vidaa
+                  domain: media_player
+
+    text_entry_section:
+      name: Text entry
+      icon: mdi:keyboard
+      collapsed: false
+      description: >-
+        Only relevant if your WHARP remote has its own keyboard (on the
+        back, or a separate keyboard entirely) and sends plain a-z key
+        events or the `space` key. Typing isn't a remote key press on a
+        VIDAA TV - it's a separate text input action, which only does
+        anything while an on-screen text field is actually focused (a
+        search box, a login field, and so on). Turning this on sends every
+        such key that way automatically, without needing to list all 27 of
+        them individually under Key overrides below. An entry for that key
+        under Key overrides, or a built-in mapping for it, still takes
+        priority - which is why the number keys remain number keys.
+      input:
+        enable_letter_passthrough:
+          name: Type letters and space into the TV
+          description: >-
+            When on, any a-z key, or the `space` key, with no Key override
+            and no built-in mapping is typed into whatever text field is
+            currently focused on the TV. Has no effect if nothing on
+            screen is waiting for text.
+          default: true
+          selector:
+            boolean:
+        passthrough_case:
+          name: Letter case
+          description: >-
+            Only affects passthrough letters, not explicit Key overrides
+            entries, and has no effect on the `space` key. Default sends
+            them as-is, i.e. lowercase, matching the remote's own key
+            names.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: As-is (lowercase)
+                  value: ""
+                - label: UPPERCASE
+                  value: upper
+                - label: lowercase (explicit)
+                  value: lower
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain value, sent to the TV via `hisense_vidaa.send_key`,
+            same as this mapper's own built-in keys. That integration
+            understands several kinds of value: a `KEY_*` remote code (e.g.
+            `KEY_NETFLIX`, `KEY_YOUTUBE`, `KEY_PRIME`, `KEY_LIVETV`,
+            `KEY_APPS`, `KEY_MEDIA`, `KEY_TEXT` for teletext, `KEY_AUDIO`
+            for audio-only/screen-off), one of the integration's own key
+            names (e.g. `info`, `exit`, `channel_list`), `app:<name>` to
+            **launch an app** by its name on the TV (e.g. `app:Netflix`,
+            `app:BBC iPlayer`), or `source:<name>` to **switch input**
+            (e.g. `source:HDMI1`); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `send_key` for that key - including this
+            integration's own `launch_app`, `send_text_input`,
+            `set_picture_setting` and `set_sound_setting` actions.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to typing (if Text entry above
+            is on and it's a letter or space), then to being logged and
+            ignored if genuinely not recognised.
+
+            Note that **Back is `KEY_RETURNS`** on this TV - `KEY_BACK` is
+            its rewind button, which is what this mapper's own `rewind`
+            key sends.
+
+            Example - app and input buttons on the colour keys' spare
+            neighbours, a direct Netflix button, and a key that empties the
+            text field in one go (a VIDAA text field has no backspace
+            action, only insert, replace and clear):
+            ```yaml
+            browser: app:BBC iPlayer
+            player: source:HDMI2
+            mail: KEY_NETFLIX
+            backspace:
+              action: hisense_vidaa.send_text_input
+              data:
+                text: ""
+                action: clear
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television-play
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+  enable_letter_passthrough: !input enable_letter_passthrough
+  passthrough_case: !input passthrough_case
+
+  # This mapper's own defaults, using the Hisense VIDAA integration's own
+  # KEY_* remote codes. A plain string is the `key` value sent via
+  # hisense_vidaa.send_key to media_player_entity; a mapping overrides
+  # action/entity_id/data for that key (used by `delete` below).
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped):
+  #   - power: the WHARP AV Remote Router handles the Power key itself.
+  #   - audio: the integration's own audio key is audio-only/screen-off,
+  #     not an audio-track selector, so there's nothing sensible to put
+  #     here; map `audio` to KEY_AUDIO via Key overrides if you do want
+  #     screen-off.
+  #   - search, voice, tab and the other keyboard-only keys - a VIDAA
+  #     remote has nothing matching them.
+  #   - backspace: the integration's text input can only insert, replace
+  #     or clear the whole field - no single-character delete - so there's
+  #     no honest built-in for it. `delete` clears the whole field instead
+  #     (see below); Key overrides shows how to put that on backspace too.
+  #
+  # back defaults to KEY_RETURNS - the integration's own name for Back.
+  # KEY_BACK, confusingly, is the rewind button, which is what `rewind`
+  # and `previous` send.
+  #
+  # menu, settings and options all default to KEY_MENU - the integration
+  # itself treats all three that way, as a VIDAA remote has no separate
+  # Options button.
+  #
+  # escape and esc both default to KEY_EXIT.
+  #
+  # play_pause defaults to KEY_PLAY, matching the integration's own
+  # choice. If your TV/app treats Pause as the better toggle, override it
+  # to KEY_PAUSE.
+  #
+  # next/previous default to the same as fast_forward/rewind - a VIDAA
+  # remote has no skip buttons, and the integration's own media player
+  # sends exactly these for its next/previous controls.
+  #
+  # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+  # of dedicated Channel+/Channel- buttons) default to the same thing as
+  # channel_up/channel_down - override either pair separately via Key
+  # overrides if you want them to do different things.
+  #
+  # enter and keypad_enter (a keyboard's Enter key) default to KEY_OK, so
+  # they confirm a search the same way OK does.
+  #
+  # The number keys, and a keyboard's numeric keypad, send KEY_0..KEY_9 -
+  # the TV's number/channel keys - and are deliberately not typed as text
+  # by the Text entry option; map one explicitly via Key overrides if you
+  # want a digit typed into a field instead.
+  builtin_commands:
+    up: KEY_UP
+    down: KEY_DOWN
+    left: KEY_LEFT
+    right: KEY_RIGHT
+    ok: KEY_OK
+    enter: KEY_OK
+    keypad_enter: KEY_OK
+    back: KEY_RETURNS
+    home: KEY_HOME
+    menu: KEY_MENU
+    settings: KEY_MENU
+    options: KEY_MENU
+    escape: KEY_EXIT
+    esc: KEY_EXIT
+    display: KEY_INFO
+    play: KEY_PLAY
+    pause: KEY_PAUSE
+    play_pause: KEY_PLAY
+    stop: KEY_STOP
+    fast_forward: KEY_FORWARDS
+    rewind: KEY_BACK
+    next: KEY_FORWARDS
+    previous: KEY_BACK
+    volume_up: KEY_VOLUMEUP
+    volume_down: KEY_VOLUMEDOWN
+    mute: KEY_MUTE
+    channel_up: KEY_CHANNELUP
+    channel_down: KEY_CHANNELDOWN
+    page_up: KEY_CHANNELUP
+    page_down: KEY_CHANNELDOWN
+    guide: KEY_EPG
+    captions: KEY_SUBTITLE
+    subtitle: KEY_SUBTITLE
+    red: KEY_RED
+    green: KEY_GREEN
+    blue: KEY_BLUE
+    yellow: KEY_YELLOW
+    "0": KEY_0
+    "1": KEY_1
+    "2": KEY_2
+    "3": KEY_3
+    "4": KEY_4
+    "5": KEY_5
+    "6": KEY_6
+    "7": KEY_7
+    "8": KEY_8
+    "9": KEY_9
+    keypad_0: KEY_0
+    keypad_1: KEY_1
+    keypad_2: KEY_2
+    keypad_3: KEY_3
+    keypad_4: KEY_4
+    keypad_5: KEY_5
+    keypad_6: KEY_6
+    keypad_7: KEY_7
+    keypad_8: KEY_8
+    keypad_9: KEY_9
+    delete:
+      action: hisense_vidaa.send_text_input
+      data:
+        text: ""
+        action: clear
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" (or, for a letter/space, typed - see
+  # passthrough_data below) - either can be a plain string or a mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key).
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+  # Only considered when command_entry (above) found nothing: the data for
+  # a hisense_vidaa.send_text_input call that types this key, or none.
+  # "space" is its own WHARP key (not a single character), so it's
+  # special-cased to an actual space; every other typed key is already a
+  # single a-z character, so passthrough_case is all it needs.
+  #
+  # This is deliberately a whole mapping rather than just the text: Home
+  # Assistant strips leading and trailing whitespace from whatever a
+  # template renders, so a variable that was just " " would arrive as an
+  # empty string and the space bar would type nothing. Inside a mapping the
+  # space is safely tucked between quotes.
+  passthrough_data: >-
+    {{ {'text': (' ' if key == 'space'
+                 else ((key | string) | upper if passthrough_case == 'upper'
+                       else ((key | string) | lower if passthrough_case == 'lower'
+                             else (key | string)))),
+        'action': 'insert'}
+       if (command_entry is none and enable_letter_passthrough
+           and (key == 'space' or ((key | string) is match('^[a-z]$'))))
+       else none }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'hisense_vidaa.send_key' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          #
+          # command_entry | string for the plain case: the integration's
+          # send_key action only accepts text for `key`, and a bare number
+          # can arrive as a Python int (same re-parsing as above).
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('key', command_entry | string)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - if:
+          - condition: template
+            value_template: "{{ passthrough_data is not none }}"
+        then:
+          - action: hisense_vidaa.send_text_input
+            data: "{{ dict(passthrough_data, entity_id=media_player_entity) }}"
+        else:
+          - action: system_log.write
+            data:
+              logger: wharp_device_hisense_vidaa
+              level: debug
+              message: >-
+                No command for key '{{ key }}' on {{ media_player_entity }}

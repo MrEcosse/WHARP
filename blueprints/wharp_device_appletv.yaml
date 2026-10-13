@@ -1,0 +1,349 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Apple TV
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_appletv.yaml
+  description: >-
+    Turns a WHARP key name into an Apple TV remote command via the
+    `apple_tv` integration (LAN, no IR involved). Create one of these per
+    Apple TV, then point a slot in the WHARP AV Remote Router blueprint
+    at the script it creates - the router passes it the WHARP key name,
+    and this script works out which Apple TV command to send.
+
+
+    Apple TV has no colour buttons and no number pad, but - correcting
+    what an earlier version of this description said - it does support
+    typing text into a focused on-screen field, via a dedicated keyboard
+    service rather than a remote keypress; see Text entry below for how
+    this mapper can send typed letters/digits automatically.
+
+
+    This integration also supports **long-press** versions of several
+    buttons (the Siri Remote's "click and hold") - see the Key overrides
+    field below for how to use that.
+
+
+    Requires Home Assistant 2024.10 or newer and the `apple_tv`
+    integration already set up and paired with this Apple TV.
+
+
+    Build: 2026-10-09 10:01
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:apple
+      collapsed: false
+      input:
+        remote_entity:
+          name: Apple TV
+          description: The remote entity from the apple_tv integration for this device.
+          selector:
+            entity:
+              filter:
+                - integration: apple_tv
+                  domain: remote
+
+    text_entry_section:
+      name: Text entry
+      icon: mdi:keyboard
+      collapsed: false
+      description: >-
+        Only relevant if your WHARP remote has its own keyboard (on the
+        back, or a separate keyboard entirely) and sends plain a-z/0-9
+        key events, or the dedicated `space` key. Typing on tvOS isn't a
+        remote keypress at all - it's a separate keyboard service that
+        only works while an on-screen text field is actually focused
+        (a search box, a login field, and so on); it does nothing
+        otherwise. Turning this on sends every such key that way
+        automatically, without needing to list all 36+ of them
+        individually under Key overrides below. An entry for that key
+        under Key overrides still takes priority, so you can override or
+        exclude specific keys while this is on.
+      input:
+        config_entry_id:
+          name: Apple TV config entry
+          description: >-
+            Required for text entry to do anything - leave blank if you
+            don't need it. This is the apple_tv integration's config
+            entry, not an entity - find it under Settings > Devices &
+            Services > (this Apple TV); it's a separate thing from the
+            remote entity selected above, because the keyboard service
+            is scoped to the integration's connection, not to any one
+            entity.
+          default: ""
+          selector:
+            config_entry:
+              integration: apple_tv
+        enable_letter_passthrough:
+          name: Send typed letters/digits to Apple TV
+          description: >-
+            When on (and a config entry is set above), any a-z/0-9 key,
+            or the `space` key, with no Key override and no built-in
+            mapping above is appended to whatever text field is
+            currently focused on the Apple TV's screen. Has no effect if
+            nothing on screen is waiting for text input, or if no config
+            entry is set above.
+          default: true
+          selector:
+            boolean:
+        passthrough_case:
+          name: Letter case
+          description: >-
+            Only affects passthrough letters, not explicit Key overrides
+            entries, and has no effect on the `space` key. Default sends
+            them as-is, i.e. lowercase, matching the remote's own key
+            names.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: As-is (lowercase)
+                  value: ""
+                - label: UPPERCASE
+                  value: upper
+                - label: lowercase (explicit)
+                  value: lower
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain Apple TV remote command, sent via
+            `remote.send_command` to the device above, same as this
+            mapper's own built-in keys. Beyond what's mapped by default,
+            `top_menu`, `home_hold`, `screensaver` and `control_center`
+            are also available (see the `apple_tv` integration docs for
+            the full command list); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key, or
+            to send a **long press** instead of a normal tap by adding
+            `hold_secs: 1` to `data` - useful for anything your WHARP
+            remote distinguishes as a separate "held" key, since a long
+            press of Home, Menu, Up, Down, Left, Right or Select does
+            something different on a real Siri Remote (e.g. holding Home
+            opens the app switcher; holding Menu/Back puts the Apple TV
+            to sleep). Set `entity_id: ""` explicitly if you want to call
+            a service that isn't entity-based at all, such as the
+            keyboard services Text entry above uses internally
+            (`apple_tv.set_keyboard_text`, which replaces the whole
+            field rather than appending, or `apple_tv.clear_keyboard_text`,
+            which empties it) - put the Apple TV's config entry ID
+            straight into `data` for those instead, the same one entered
+            under Text entry above.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example - redirect WHARP's `menu` key to the main Home Screen
+            grid instead of this mapper's own default, make a long-press
+            `home` key (if your remote sends one) open the app switcher,
+            and make a `clear` key empty the whole text field instead of
+            backspacing one character at a time:
+            ```yaml
+            menu: top_menu
+            home_hold:
+              action: remote.send_command
+              data:
+                command: home
+                hold_secs: 1
+            clear:
+              action: apple_tv.clear_keyboard_text
+              entity_id: ""
+              data:
+                config_entry_id: "01…"
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance. There's no
+# dedicated "Apple TV" icon in Home Assistant's icon set, so this reuses
+# the Apple logo.
+icon: mdi:apple
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+  config_entry_id: !input config_entry_id
+  enable_letter_passthrough: !input enable_letter_passthrough
+  passthrough_case: !input passthrough_case
+
+  # This mapper's own defaults, using the apple_tv integration's own
+  # documented remote commands (see the Key overrides field's
+  # description for the full set, including long-press support). A
+  # plain string is the `command` value sent via remote.send_command to
+  # remote_entity; a mapping overrides action/entity_id/data for that
+  # key - not used by any built-in here, but available via key_overrides.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped): captions,
+  # subtitle, display, options, red, green, blue, yellow - tvOS has no
+  # buttons or remote commands for any of these. The digits are also
+  # left out here, but see Text entry above/below for typing them.
+  #
+  # back defaults to "menu" - a physical Apple TV remote has one button
+  # for this, labelled Menu, which acts as Back; there's no separate
+  # Back button to map instead.
+  #
+  # menu defaults to "top_menu" (go to the main Home Screen grid) -
+  # tvOS has no button actually called "Menu" beyond the Back button
+  # above, so this is the nearest equivalent to a general-purpose menu
+  # key. Override it to "home" instead if you'd rather WHARP's `menu`
+  # key matched its `home` key.
+  #
+  # fast_forward/rewind default to "skip_forward"/"skip_backward" - a
+  # single jump (typically 10-30 seconds, app-chosen), not continuous
+  # scrubbing - tvOS has nothing closer to a traditional FF/rewind.
+  #
+  # settings defaults to "control_center" - tvOS has no button actually
+  # called "Settings"; Control Center (swipe-down quick-settings panel
+  # on a real remote) is the nearest equivalent.
+  builtin_commands:
+    up: up
+    down: down
+    left: left
+    right: right
+    ok: select
+    back: menu
+    home: home
+    menu: top_menu
+    play: play
+    pause: pause
+    play_pause: play_pause
+    stop: stop
+    next: next
+    previous: previous
+    fast_forward: skip_forward
+    rewind: skip_backward
+    volume_up: volume_up
+    volume_down: volume_down
+    channel_up: channel_up
+    channel_down: channel_down
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: channel_up
+    page_down: channel_down
+    guide: guide
+    settings: control_center
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain string or a
+  # mapping. Text entry (passthrough_data below) is deliberately not
+  # folded into this chain - it calls a completely different service
+  # shape (config_entry_id + text, no entity at all), so it's resolved
+  # and sent separately, only once this is none.
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, a digit entry in Key overrides would silently
+  # never match - this is what a "No command for key '2'" log message
+  # means on other mappers; it applies here too via overrides, even
+  # though this mapper has no built-in digit mapping of its own.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+  # Only considered when command_entry (above) found nothing: the data for
+  # an apple_tv.append_keyboard_text call that types this key, or none.
+  # "space" is its own WHARP key (not a single character), so it's
+  # special-cased to an actual space; everything else passed through is
+  # already a single a-z/0-9 character, so passthrough_case is all it
+  # needs.
+  #
+  # This is deliberately a whole mapping rather than just the text: Home
+  # Assistant strips leading and trailing whitespace from whatever a
+  # template renders, so a variable that was just " " would arrive as an
+  # empty string and the space bar would type nothing. Inside a mapping the
+  # space is safely tucked between quotes. (It also keeps a digit as text -
+  # on its own, a purely numeric render would be re-parsed as a number.)
+  passthrough_data: >-
+    {{ {'text': (' ' if key == 'space'
+                 else ((key | string) | upper if passthrough_case == 'upper'
+                       else ((key | string) | lower if passthrough_case == 'lower'
+                             else (key | string))))}
+       if (command_entry is none and enable_letter_passthrough and config_entry_id
+           and (key == 'space' or ((key | string) is match('^[a-z0-9]$'))))
+       else none }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - this is what
+          # lets a Key overrides mapping call a service with no entity
+          # at all (like Apple TV's own keyboard services) by setting
+          # entity_id: "" explicitly, instead of this script forcing an
+          # entity_id target onto a service that doesn't accept one.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - if:
+          - condition: template
+            value_template: "{{ passthrough_data is not none }}"
+        then:
+          - action: apple_tv.append_keyboard_text
+            data: "{{ dict(passthrough_data, config_entry_id=config_entry_id) }}"
+        else:
+          - action: system_log.write
+            data:
+              logger: wharp_device_appletv
+              level: debug
+              message: >-
+                No command for key '{{ key }}' on {{ remote_entity }}

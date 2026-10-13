@@ -1,0 +1,261 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Sky (sky_remote)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_sky.yaml
+  description: >-
+    Turns a WHARP key name into a Sky set-top box remote command via the
+    `sky_remote` integration (LAN, no IR involved - works with Sky Q and
+    legacy Sky+/Sky+HD boxes). Create one of these per Sky box, then point
+    a slot in the WHARP AV Remote Router blueprint at the script it
+    creates - the router passes it the WHARP key name, and this script
+    works out which Sky command to send.
+
+
+    A Sky remote has digit buttons but no letter keyboard at all, so
+    unlike the Roku or Apple TV mappers, there's no keyboard passthrough
+    section here - there's nothing for it to pass through to.
+
+
+    **Not every button Sky supports is mapped below by default** - see
+    the Key overrides field for the full list of what's available but
+    left out, including the dedicated **Interactive** (red button)
+    service, with a worked example of adding it.
+
+
+    Requires Home Assistant 2024.10 or newer and the `sky_remote`
+    integration already set up for this box.
+
+
+    Build: 2026-10-09 10:01
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:satellite
+      collapsed: false
+      input:
+        remote_entity:
+          name: Sky box
+          description: The remote entity from the sky_remote integration for this box.
+          selector:
+            entity:
+              filter:
+                - integration: sky_remote
+                  domain: remote
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain Sky remote command, sent via `remote.send_command`
+            to the device above, same as this mapper's own built-in keys.
+            The full set the `sky_remote` integration supports: `power`,
+            `select`, `backup`, `dismiss`, `up`, `down`, `left`, `right`,
+            `channelup`, `channeldown`, `interactive`, `sidebar`, `help`,
+            `services`, `search`, `tvguide`, `home`, `i`, `text`, `red`,
+            `green`, `yellow`, `blue`, `0`-`9`, `play`, `pause`, `stop`,
+            `record`, `fastforward`, `rewind`, `boxoffice`, `sky`. Several
+            of these are deliberately **not** mapped to any WHARP key
+            below, so they do nothing unless you add an override for
+            them:
+
+              - `interactive` - opens Sky's interactive/red-button
+              overlay (e.g. BBC Red Button). See the worked example
+              below.
+              - `dismiss` and `sidebar` - on the underlying protocol
+              these are literally the same button press as `backup` and
+              `interactive` respectively (same key code, just Sky Q's own
+              second name for it), so there's nothing extra they'd let
+              you do that `backup`/`interactive` don't already cover.
+              - `home` - likewise the same key code as `tvguide` on Sky
+              Q; already covered by this mapper's `guide` key below.
+              - `help`, `services`, `search`, `boxoffice`, `text` - real,
+              distinct buttons (Help, Services/On Demand hub, Sky Q's
+              Search, Box Office, and Teletext/Text), just not common
+              enough on a typical WHARP remote to deserve a built-in
+              default here.
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            something other than `remote.send_command` for that key.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored if
+            genuinely not recognised.
+
+            Example - send `interactive` (Sky's red-button overlay) from
+            a WHARP key called `options`, which this mapper doesn't map
+            to anything by default:
+            ```yaml
+            options: interactive
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:satellite
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+
+  # This mapper's own defaults, using the sky_remote integration's own
+  # command names (see the Key overrides field's description for the
+  # full set, including several real buttons deliberately left
+  # unmapped here - Interactive among them, with a worked override
+  # example). A plain string is the `command` value sent via
+  # remote.send_command to remote_entity; a mapping overrides action/
+  # entity_id/data for that key - not used by any built-in here, but
+  # available via key_overrides.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # you want them mapped): interactive, dismiss, sidebar, home, help,
+  # services, search, boxoffice, text - see the Key overrides field's
+  # description above for why.
+  #
+  # ok defaults to "select" - Sky's own name for its D-pad centre/OK
+  # button.
+  #
+  # back defaults to "backup" - Sky's own name for its Back button.
+  #
+  # home defaults to "sky" - the dedicated Sky button, which opens the
+  # home/dashboard screen on both Sky Q and legacy boxes; there's no
+  # button actually called "Home" on a legacy Sky+ remote.
+  #
+  # menu also defaults to "sky" - Sky has no separate general-purpose
+  # Menu button distinct from the Sky button above.
+  #
+  # display defaults to "i" - Sky's own name for its Info button.
+  #
+  # play_pause defaults to "pause" - Sky's underlying protocol only has
+  # separate play/pause codes, not a single combined one, so which of
+  # the two actually behaves as a toggle depends on your box and what's
+  # playing; override it via Key overrides if Play works better for you.
+  #
+  # fast_forward/rewind map to "fastforward"/"rewind" rather than the
+  # shorter "ff"/"rw" some other Sky documentation uses - these are the
+  # exact names the sky_remote integration itself expects.
+  builtin_commands:
+    up: up
+    down: down
+    left: left
+    right: right
+    ok: select
+    back: backup
+    home: sky
+    menu: sky
+    play: play
+    pause: pause
+    play_pause: pause
+    stop: stop
+    record: record
+    fast_forward: fastforward
+    rewind: rewind
+    channel_up: channelup
+    channel_down: channeldown
+    # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+    # of dedicated Channel+/Channel- buttons) default to the same thing as
+    # channel_up/channel_down - override either pair separately via Key
+    # overrides if you want them to do different things.
+    page_up: channelup
+    page_down: channeldown
+    guide: tvguide
+    display: i
+    red: red
+    green: green
+    blue: blue
+    yellow: yellow
+    "0": "0"
+    "1": "1"
+    "2": "2"
+    "3": "3"
+    "4": "4"
+    "5": "5"
+    "6": "6"
+    "7": "7"
+    "8": "8"
+    "9": "9"
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain string or a
+  # mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key) - this is what a "No command for key '2'" log message means.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_sky
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}

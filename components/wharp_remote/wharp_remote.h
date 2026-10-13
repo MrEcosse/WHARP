@@ -10,7 +10,6 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/event/event.h"
 #include "esphome/components/light/light_state.h"
-#include "esphome/components/wifi/wifi_component.h"
 #include "esphome/components/api/api_server.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -19,6 +18,12 @@
 #include "usb/hid_host.h"
 
 static const char *TAG = "wharp_remote";
+
+// Bump this on every handover to wharp_remote.h so it's obvious which build is actually
+// flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
+// tracks the whole device config; this one tracks just this component's source). Logged once
+// at the top of setup() - see below.
+static const char *const WHARP_REMOTE_BUILD = "2026-10-12-09-10";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -36,6 +41,7 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "power", "voice", "captions", "guide", "search",
     "red", "green", "blue", "yellow",
     "browser", "mail", "calculator", "files", "player", "forward",
+    "zoom_in", "zoom_out",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
     // Paging (keyboard page)
@@ -70,34 +76,60 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // own USB stack came up. Set once, early in setup(), and never cleared afterwards.
   bool usb_hid_ready{false};
 
-  // Recomputes the status light from current health, in priority order: a failed USB HID
-  // Host is the worst problem (the remote will never work at all, whatever wifi/HA say),
-  // then wifi being down, then Home Assistant not being connected yet, then healthy.
-  // Called from wharp-status-light.yaml's wifi/api on_connect/on_disconnect triggers -
-  // never from on_boot, since touching this light too early crashed on real ESP32-S3
-  // hardware (see the comment in that file). One shared place for the color logic
-  // instead of duplicating it in each of those four YAML triggers.
+  // User-facing LED controls, wired up from wharp-status-light.yaml's switch/number
+  // entities. Plain members rather than something fancier since they're only ever read by
+  // update_status_light()/handle_keypress() and written from main-loop automations.
+  bool led_enabled_{true};
+  float status_brightness_{0.25f};  // 0..1, applied to whichever status color is showing
+  float flash_brightness_{0.8f};    // 0..1, applied to the white key-press flash
+  // True once a HID device has actually enumerated over USB - cleared again on detach. This
+  // is "is a dongle physically plugged in", distinct from usb_hid_ready ("did our own USB
+  // Host stack come up at all") - see hid_host_device_event_cb / hid_host_interface_callback.
+  bool dongle_attached_{false};
+
+  void set_led_enabled(bool enabled) {
+    this->led_enabled_ = enabled;
+    this->update_status_light();
+  }
+  void set_status_brightness(float brightness) {
+    this->status_brightness_ = brightness;
+    this->update_status_light();
+  }
+  void set_flash_brightness(float brightness) { this->flash_brightness_ = brightness; }
+
+  // Recomputes the status light from current health. Just two signals now, so four colors:
+  //   green   - dongle attached, Home Assistant connected (healthy)
+  //   magenta - no dongle, Home Assistant connected
+  //   orange  - dongle attached, Home Assistant NOT connected
+  //   red     - no dongle, Home Assistant NOT connected
+  // "Home Assistant connected" means the API connection specifically - wifi being down
+  // always takes the API down with it, so there's no need to check wifi separately.
+  // Called from wharp-status-light.yaml's wifi/api on_connect/on_disconnect triggers, and
+  // from the USB callbacks below (via defer(), since those run on the HID background task,
+  // not the main loop) - never from on_boot, since touching this light too early crashed on
+  // real ESP32-S3 hardware (see the comment in that file).
   void update_status_light() {
     if (this->status_light == nullptr) return;
-    if (!this->usb_hid_ready) {
-      // Magenta - distinct from every wifi/HA color, so it doesn't get mistaken for one
-      // of those instead of the actual hardware problem it is.
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 1.0f).set_brightness(0.5f).perform();
+    if (!this->led_enabled_) {
+      this->status_light->turn_off().perform();
       return;
     }
-    bool wifi_ok = esphome::wifi::global_wifi_component != nullptr &&
-                   esphome::wifi::global_wifi_component->is_connected();
-    bool api_ok = esphome::api::global_api_server != nullptr && esphome::api::global_api_server->is_connected();
-    if (!wifi_ok) {
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.0f, 0.0f).set_brightness(1.0f).perform();
-    } else if (!api_ok) {
-      this->status_light->turn_on().set_effect("").set_rgb(1.0f, 0.6f, 0.0f).set_brightness(0.4f).perform();
+    bool ha_ok = esphome::api::global_api_server != nullptr && esphome::api::global_api_server->is_connected();
+    float r, g, b;
+    if (this->dongle_attached_ && ha_ok) {
+      r = 0.0f; g = 1.0f; b = 0.0f;  // green
+    } else if (!this->dongle_attached_ && ha_ok) {
+      r = 1.0f; g = 0.0f; b = 1.0f;  // magenta
+    } else if (this->dongle_attached_ && !ha_ok) {
+      r = 1.0f; g = 0.6f; b = 0.0f;  // orange
     } else {
-      this->status_light->turn_on().set_effect("").set_rgb(0.0f, 1.0f, 0.0f).set_brightness(0.25f).perform();
+      r = 1.0f; g = 0.0f; b = 0.0f;  // red
     }
+    this->status_light->turn_on().set_rgb(r, g, b).set_brightness(this->status_brightness_).perform();
   }
 
   void setup() override {
+    ESP_LOGI(TAG, "wharp_remote.h build: %s", WHARP_REMOTE_BUILD);
     ESP_LOGI(TAG, "Installing USB Host Library...");
 
     const usb_host_config_t host_config = {
@@ -214,13 +246,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       if (this->key_event != nullptr) {
         this->key_event->trigger(event_type);
       }
-      if (this->status_light != nullptr) {
+      if (this->status_light != nullptr && this->led_enabled_) {
         // set_flash_length() automatically restores whatever the light was
         // doing beforehand (its health-status color/effect) once the flash
         // ends - no need to save/restore state ourselves.
         this->status_light->turn_on()
             .set_rgb(1.0f, 1.0f, 1.0f)
-            .set_brightness(0.8f)
+            .set_brightness(this->flash_brightness_)
             .set_flash_length(150)
             .perform();
       }
@@ -237,6 +269,10 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   uint8_t prev_mods_{0};
   uint16_t prev_consumer_{0};
   uint8_t prev_buttons_{0};
+  uint8_t prev_sysctrl_{0};
+  // False immediately after every (re)attach - see handle_system_control(). Reset on each
+  // attach/detach in the USB callbacks below.
+  bool sysctrl_synced_{false};
 
   // Gyro / pointer-motion tracking
   static constexpr uint32_t GYRO_TIMEOUT_MS = 5000;
@@ -296,7 +332,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       return KEYPAD_OP[u - 0x54];
     }
     switch (u) {
-      case 0x28: return "enter";
+      // Keyboard-page Enter doubles as this D-pad's center/OK button (same remote sends a
+      // left-click for the same physical button in gyro mode, handled in handle_mouse() as
+      // "ok" - keep both modes consistent, same precedent as the arrow keys below mapping to
+      // "up"/"down"/"left"/"right" rather than generic keyboard names).
+      case 0x28: return "ok";
       case 0x29: return "esc";
       case 0x2A: return "backspace";
       case 0x2B: return "tab";
@@ -342,12 +382,18 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       case 0x00B2: return "record";
       case 0x00B8: return "eject";
       case 0x0183: return "player";  // AL Consumer Control Configuration
+      case 0x008A: return "browser";  // confirmed: the key marked with the old Internet
+                                       // Explorer logo on the third remote - not the
+                                       // standard "AL Internet Browser" code (0x0196,
+                                       // below), but clearly the same intent
       case 0x018A: return "mail";
       case 0x0192: return "calculator";
       case 0x0194: return "files";
       case 0x0196: return "browser";
       case 0x0221: return "search";
       case 0x0225: return "forward";
+      case 0x022D: return "zoom_in";   // AC Zoom In - inferred from spec, confirm if seen on the wire
+      case 0x022E: return "zoom_out";  // AC Zoom Out - confirmed: "Magnify minus" on the third remote
       case 0x00B3: return "fast_forward";
       case 0x00B4: return "rewind";
       case 0x00B5: return "next";
@@ -443,10 +489,10 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     uint8_t newly_pressed = buttons & (uint8_t) ~prev_buttons_;
     prev_buttons_ = buttons;
 
-    // In gyro mode this remote sends its OK button as a left click; report it as "ok" so
-    // automations see the same event in both modes.
+    // In gyro mode this remote sends its OK and Back buttons as a left/right click; report
+    // them as "ok"/"back" so automations see the same events as in keyboard mode.
     if (newly_pressed & 0x01) handle_keypress("ok", hex);
-    if (newly_pressed & 0x02) handle_keypress("unknown", "mouse_right", hex);
+    if (newly_pressed & 0x02) handle_keypress("back", hex);
     if (newly_pressed & 0x04) handle_keypress("unknown", "mouse_middle", hex);
 
     if (len == 5) {
@@ -457,6 +503,36 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     // dx / dy (data[2], data[3]) are pointer movement and are not forwarded.
   }
 
+  // Report ID 4: [id, bitmask] - HID System Control page, confirmed on the third remote for
+  // its Power button (bit 0x01). Only one bit is confirmed so far; anything else shows up as
+  // "unknown" with its raw value rather than being silently dropped, same pattern as every
+  // other page here.
+  void handle_system_control(const uint8_t *data, const char *hex) {
+    uint8_t state = data[1];
+    if (!this->sysctrl_synced_) {
+      // Some dongles replay their last latched System Control state as soon as the host
+      // re-opens the interface - which happens on every reboot/reflash, not just a real
+      // physical press. Without this, that replay was firing a bogus "power" event even
+      // though nothing was touched. Treat the first report after each attach as a sync:
+      // record it, but never fire an event from it.
+      this->sysctrl_synced_ = true;
+      prev_sysctrl_ = state;
+      return;
+    }
+    if (state != prev_sysctrl_) {
+      if (state == 0) {
+        // Released - no event, matching every other key on this device.
+      } else if (state == 0x01) {
+        handle_keypress("power", hex);
+      } else {
+        char disp[24];
+        snprintf(disp, sizeof(disp), "sysctrl_0x%02X", state);
+        handle_keypress("unknown", disp, hex);
+      }
+    }
+    prev_sysctrl_ = state;
+  }
+
   void parse_report(hid_host_device_handle_t handle, const uint8_t *data, size_t len) {
     // Fast path: pure pointer movement (gyro mode) - no buttons, no wheel. These arrive
     // 60-100 times a second, so they are not formatted or logged; that would saturate the
@@ -465,6 +541,26 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       prev_buttons_ = 0;  // buttons all released
       if (data[2] != 0 || data[3] != 0) note_motion();
       ESP_LOGV(TAG, "pointer dx=%d dy=%d", (int8_t) data[2], (int8_t) data[3]);
+      return;
+    }
+
+    // Same idea, but for dongles (confirmed: a third remote) that send gyro/pointer motion
+    // on report ID 3 instead of 2, with a simpler layout - no buttons/wheel bytes at all,
+    // just [id, dx, dy, 0, 0]. Distinct from that remote's own volume/media reports, which
+    // also use ID 3 but are only 3-4 bytes long (see the consumer-page branch below) - this
+    // is always 5, so length alone tells them apart. No button press has been seen yet on
+    // this remote's motion channel, so (for now) this only drives the gyro-active timer,
+    // same as idle ID-2 motion always has.
+    if (len == 5 && data[0] == 0x03 && data[3] == 0 && data[4] == 0) {
+      // Buttons byte (data[3]) is 0, i.e. released - must reset prev_buttons_ here, same as
+      // the ID-2 fast path above. Without this, a button-release report never reaches
+      // handle_mouse() (it's caught by this early return instead), so prev_buttons_ from the
+      // remapped OK-button branch below never clears back to 0 - the next real press then
+      // reads as "already held" (no 0->1 edge) and silently fails to fire. Found by exactly
+      // that symptom: one "ok" event on the very first press after boot, then nothing.
+      prev_buttons_ = 0;
+      if (data[1] != 0 || data[2] != 0) note_motion();
+      ESP_LOGV(TAG, "pointer(id3) dx=%d dy=%d", (int8_t) data[1], (int8_t) data[2]);
       return;
     }
 
@@ -485,10 +581,44 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     } else if (data[0] == 0x01 && len >= 9) {
       // Keyboard with report ID: [id, mods, reserved, key1..key6]
       handle_keyboard(data[1], &data[3], len - 3, hex_buf);
-    } else if (data[0] == 0x02 && len >= 4) {
-      handle_mouse(data, len, hex_buf);
-    } else if (data[0] == 0x03 && len == 3) {
+    } else if (data[0] == 0x01 && len >= 3 && len < 9) {
+      // Some dongles (confirmed: a third remote) reuse report ID 1 - normally the keyboard
+      // report above - for consumer-page usages (volume/media keys) instead of giving them
+      // their own ID, using the same [id, usage_lo, usage_hi, padding...] layout as the
+      // report-ID-3 case below. Safe to tell apart purely by length: a real ID-tagged
+      // keyboard report is always >= 9 bytes (mods + reserved + 6 key slots), this never is.
       handle_consumer(data, hex_buf);
+    } else if (data[0] == 0x02 && (len == 4 || len == 5)) {
+      handle_mouse(data, len, hex_buf);
+    } else if (data[0] == 0x02 && len >= 9) {
+      // The same third remote's D-pad/Page Up/Page Down send keyboard-page codes on
+      // report ID 2 - normally this device's mouse report above - instead of ID 1, using
+      // the same [id, mods, reserved, key1..key6] layout as that branch. Safe to tell apart
+      // purely by length: this device's own mouse/gyro report is always 4 or 5 bytes, never
+      // anywhere near 9.
+      handle_keyboard(data[1], &data[3], len - 3, hex_buf);
+    } else if (data[0] == 0x03 && (len == 3 || len == 4)) {
+      // Some dongles (confirmed: at least one newer remote) pad this report to 4 bytes
+      // instead of the strict 3-byte [id, usage_lo, usage_hi] this was first written
+      // against - handle_consumer() only ever reads data[1]/data[2], so the extra
+      // trailing padding byte is simply ignored. Deliberately NOT len >= 3 - a third
+      // remote's ID-3 gyro/motion report (see the fast path above) is 5 bytes with a
+      // completely different meaning, and must never reach this branch.
+      handle_consumer(data, hex_buf);
+    } else if (data[0] == 0x03 && len == 5) {
+      // The same third remote's OK button (and presumably right/middle-click, if it has
+      // them) rides this same ID-3 motion channel rather than a separate report - the fast
+      // path above only handles the "nothing pressed" case. Its buttons byte is at data[3],
+      // not data[1] like the ID-2 mouse shape handle_mouse() expects, so re-map into that
+      // field order: [id, buttons, dx, dy, wheel] = [data0, data3, data1, data2, data4].
+      uint8_t remapped[5] = {data[0], data[3], data[1], data[2], data[4]};
+      handle_mouse(remapped, 5, hex_buf);
+    } else if ((data[0] == 0x04 || data[0] == 0x05) && len == 2) {
+      // Report ID 4: confirmed on the third remote. Report ID 5: confirmed on the second -
+      // same [id, bitmask] System Control page shape, just a different ID. Sharing one
+      // handler (and its prev_sysctrl_ state) is safe since only one dongle is ever
+      // connected at a time.
+      handle_system_control(data, hex_buf);
     } else {
       // Anything we don't recognise still shows up instead of being dropped,
       // except all-zero payloads, which are just releases.
@@ -535,6 +665,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       case HID_HOST_INTERFACE_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "HID Interface detached Handle: %p", hid_device_handle);
         hid_host_device_close(hid_device_handle);
+        instance->sysctrl_synced_ = false;  // re-sync (don't fire) on the next attach
+        // Runs on the HID background task, not the main loop - defer() the light update,
+        // same reasoning as everywhere else this code touches status_light.
+        instance->defer([instance]() {
+          instance->dongle_attached_ = false;
+          instance->update_status_light();
+        });
         break;
       case HID_HOST_INTERFACE_EVENT_TRANSFER_ERROR:
         ESP_LOGW(TAG, "HID transfer error on Handle: %p", hid_device_handle);
@@ -580,6 +717,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       esp_err_t proto_err = hid_class_request_set_protocol(hid_device_handle, HID_REPORT_PROTOCOL_REPORT);
       esp_err_t idle_err = hid_class_request_set_idle(hid_device_handle, 0, 0);
       ESP_LOGI(TAG, "Handle %p: Set_Protocol(Report)=0x%x Set_Idle(0)=0x%x", hid_device_handle, proto_err, idle_err);
+
+      // Runs on the HID background task, not the main loop - defer() the light update,
+      // same reasoning as everywhere else this code touches status_light.
+      instance->defer([instance]() {
+        instance->dongle_attached_ = true;
+        instance->update_status_light();
+      });
     } else {
       ESP_LOGW(TAG, "Failed to open Handle: %p (0x%x)", hid_device_handle, err);
     }

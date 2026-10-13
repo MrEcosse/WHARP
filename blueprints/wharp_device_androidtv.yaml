@@ -1,0 +1,373 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-09 10:01
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Android TV (Android TV Remote)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_androidtv.yaml
+  description: >-
+    Turns a WHARP key name into an Android TV / Google TV remote key press
+    via Home Assistant's official `androidtv_remote` integration (LAN, no IR
+    involved). Create one of these per TV or streamer, then point a slot in
+    the WHARP AV Remote Router blueprint at the script it creates - the
+    router passes it the WHARP key name, and this script works out which
+    key to send.
+
+
+    **Before you use this mapper:** it does nothing on its own - it only
+    drives the **Android TV Remote** integration (Settings > Devices &
+    services > Add integration), which must already be set up, paired with
+    your device (you type in a code shown on the TV) and **confirmed
+    working** - try the remote entity's own buttons or a
+    `remote.send_command` action with `HOME` in Developer Tools first. This
+    is *not* the older "Android Debug Bridge" integration, and it doesn't
+    support Fire TV.
+
+
+    **Typing:** because this integration sends genuine Android key codes,
+    a keyboard's letters, space bar, backspace and Enter all work as
+    ordinary key presses - the Text entry option below simply routes
+    every a-z key straight through, with no extra setup. (Android has no
+    upper-case key code without Shift, so typed letters arrive lower-case
+    in most apps.) For typing a whole string in one go, Key overrides
+    shows how to use the integration's `text:` feature - that one needs
+    the integration's **Enable IME** option switched on.
+
+
+    Most of an Android TV remote is mapped by default - navigation,
+    playback, volume, channel, guide, the colour keys, the number keys and
+    a keyboard's editing keys. Page+ / Page- are treated as Channel+ /
+    Channel-. Plenty more is available but not mapped (input switching,
+    launching a particular app, live TV, long-press and so on) - see Key
+    overrides below for the full list and worked examples.
+
+
+    Requires Home Assistant 2024.10 or newer.
+
+
+    Build: 2026-10-09 10:01
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television-box
+      collapsed: false
+      input:
+        remote_entity:
+          name: Android TV
+          description: >-
+            The remote entity from the Android TV Remote integration for
+            this device. (Not the media player - only the remote entity can
+            send key presses.)
+          selector:
+            entity:
+              filter:
+                - integration: androidtv_remote
+                  domain: remote
+
+    text_entry_section:
+      name: Text entry
+      icon: mdi:keyboard
+      collapsed: false
+      input:
+        enable_letter_passthrough:
+          name: Send keyboard letters and space to the TV
+          description: >-
+            Only relevant if your WHARP remote has its own keyboard (on the
+            back, or a separate keyboard entirely). When on, any a-z key,
+            or the `space` key, with no Key override and no built-in
+            mapping is sent to the TV as the matching Android key press,
+            so it types into whatever text field has focus. Turning this
+            off just logs those keys and ignores them.
+          default: true
+          selector:
+            boolean:
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain Android key name, sent via `remote.send_command` to
+            the device above, same as this mapper's own built-in keys
+            (`KEYCODE_` is optional and case doesn't matter: `TV_INPUT`
+            and `keycode_tv_input` are the same). The integration accepts
+            **any** Android key name, so the full Android key list is
+            available. A prefix of `short:`, `start_long:` or `end_long:`
+            sends just that half of a press; or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the device above) and `data`, to call
+            any other service for that key.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to typing (if Text entry above is
+            on and it's a letter or space), then to being logged and
+            ignored if genuinely not recognised.
+
+            **Available but not mapped by default** (all plain key names -
+            there are over 300 in total):
+
+            - `TV_INPUT` - cycle inputs; `STB_INPUT`, `AVR_INPUT` - switch
+            to the set-top box / AV receiver input
+
+            - `TV` - live TV; `LAST_CHANNEL` - previous channel;
+            `TV_TELETEXT` - teletext; `DVR`; `MEDIA_TOP_MENU`
+
+            - `ALL_APPS` - the apps list; `APP_SWITCH` - recent apps;
+            `NOTIFICATION`
+
+            - `MEDIA_EJECT`, `MEDIA_CLOSE`, `MEDIA_SKIP_FORWARD`,
+            `MEDIA_SKIP_BACKWARD`, `MEDIA_STEP_FORWARD`
+
+            - `TV_AUDIO_DESCRIPTION`, `ZOOM_IN`, `BOOKMARK`
+
+            - `CAPS_LOCK`, `NUMPAD_0` .. `NUMPAD_9`, and the rest of a full
+            keyboard
+
+            Note the integration's own documentation says **Netflix
+            commands don't work**, and launching apps by their package ID
+            is unreliable for many apps - a web or deep link, shown below,
+            is the dependable way.
+
+            Example - input and live-TV buttons, a long press of OK (it
+            takes `hold_secs`), launching YouTube and Netflix by link, and
+            typing a whole phrase (needs **Enable IME** on in the
+            integration):
+            ```yaml
+            browser: TV_INPUT
+            player: TV
+            mail: LAST_CHANNEL
+            files:
+              action: remote.send_command
+              data:
+                command: DPAD_CENTER
+                hold_secs: 1
+            calculator:
+              action: remote.turn_on
+              data:
+                activity: https://www.youtube.com
+            forward:
+              action: remote.turn_on
+              data:
+                activity: netflix://
+            f12:
+              action: remote.send_command
+              data:
+                command: "text:the office"
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television-box
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  key_overrides: !input key_overrides
+  enable_letter_passthrough: !input enable_letter_passthrough
+
+  # This mapper's own defaults, using Android key names (the integration
+  # adds the KEYCODE_ prefix itself and ignores case). A plain string is
+  # sent via remote.send_command to remote_entity; a mapping overrides
+  # action/entity_id/data.
+  #
+  # Deliberately left out (no built-in here - add via Key overrides if
+  # your WHARP remote sends these and you want them mapped):
+  #   - power: the WHARP AV Remote Router handles the Power key itself.
+  #   - browser, mail, calculator, files, player, forward and the other
+  #     app-launcher keys: no standard Android TV equivalent - see the
+  #     app-launch example in Key overrides.
+  #   - eject, trk_plus/trk_minus and insert.
+  #
+  # menu and options both send MENU; settings sends SETTINGS. escape and
+  # esc both send BACK, which is the nearest thing an Android TV remote
+  # has to an Escape key.
+  #
+  # voice sends ASSIST (asks the TV to open its assistant). search sends
+  # SEARCH.
+  #
+  # page_up/page_down (a remote's Page+/Page- keys, if it has them instead
+  # of dedicated Channel+/Channel- buttons) default to the same thing as
+  # channel_up/channel_down - override either pair separately via Key
+  # overrides if you want them to do different things. The keyboard's
+  # page_home/page_end do the actual Home/End cursor movement.
+  #
+  # mute sends VOLUME_MUTE - the integration also accepts MUTE, which is
+  # the microphone mute key, not what's wanted here.
+  #
+  # The number keys, and a keyboard's numeric keypad, send the Android
+  # number keys 0-9 (the TV's channel-number keys).
+  #
+  # The a-z letters aren't listed here: Text entry (above) handles them
+  # all in one go.
+  builtin_commands:
+    up: DPAD_UP
+    down: DPAD_DOWN
+    left: DPAD_LEFT
+    right: DPAD_RIGHT
+    ok: DPAD_CENTER
+    back: BACK
+    home: HOME
+    menu: MENU
+    options: MENU
+    settings: SETTINGS
+    escape: BACK
+    esc: BACK
+    display: INFO
+    guide: GUIDE
+    captions: CAPTIONS
+    subtitle: CAPTIONS
+    audio: MEDIA_AUDIO_TRACK
+    search: SEARCH
+    voice: ASSIST
+    play: MEDIA_PLAY
+    pause: MEDIA_PAUSE
+    play_pause: MEDIA_PLAY_PAUSE
+    stop: MEDIA_STOP
+    record: MEDIA_RECORD
+    fast_forward: MEDIA_FAST_FORWARD
+    rewind: MEDIA_REWIND
+    next: MEDIA_NEXT
+    previous: MEDIA_PREVIOUS
+    volume_up: VOLUME_UP
+    volume_down: VOLUME_DOWN
+    mute: VOLUME_MUTE
+    channel_up: CHANNEL_UP
+    channel_down: CHANNEL_DOWN
+    page_up: CHANNEL_UP
+    page_down: CHANNEL_DOWN
+    page_home: MOVE_HOME
+    page_end: MOVE_END
+    red: PROG_RED
+    green: PROG_GREEN
+    yellow: PROG_YELLOW
+    blue: PROG_BLUE
+    enter: ENTER
+    keypad_enter: ENTER
+    backspace: DEL
+    delete: FORWARD_DEL
+    tab: TAB
+    space: SPACE
+    f1: F1
+    f2: F2
+    f3: F3
+    f4: F4
+    f5: F5
+    f6: F6
+    f7: F7
+    f8: F8
+    f9: F9
+    f10: F10
+    f11: F11
+    f12: F12
+    "0": "0"
+    "1": "1"
+    "2": "2"
+    "3": "3"
+    "4": "4"
+    "5": "5"
+    "6": "6"
+    "7": "7"
+    "8": "8"
+    "9": "9"
+    keypad_0: "0"
+    keypad_1: "1"
+    keypad_2: "2"
+    keypad_3: "3"
+    keypad_4: "4"
+    keypad_5: "5"
+    keypad_6: "6"
+    keypad_7: "7"
+    keypad_8: "8"
+    keypad_9: "9"
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise,
+  # if Text entry is on and this is a single a-z letter, that letter's own
+  # Android key name (the upper-case letter, which the integration
+  # accepts). Otherwise none, meaning "not recognised" - either can be a
+  # plain string or a mapping.
+  #
+  # key | string, in every lookup below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string - the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, `builtin_commands.get(key)` silently misses
+  # every digit entry above (a string-keyed dict looked up with an int
+  # key).
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else (builtin_commands.get(key | string)
+             if builtin_commands.get(key | string) is not none
+             else ((key | string) | upper
+                   if (enable_letter_passthrough and ((key | string) is match('^[a-z]$')))
+                   else none)) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else remote_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly, instead of this forcing an
+          # entity_id target onto a service that doesn't accept one.
+          #
+          # command_entry | string for the plain case: a number key is a
+          # bare digit that can arrive as a Python int (same re-parsing as
+          # above), and send_command wants text.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry | string)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_androidtv
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}
