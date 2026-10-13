@@ -27,7 +27,7 @@ The complete WHARP system takes this further by providing a set of Blueprints to
 
 A WHARP Router Blueprint is available to send the received remote commands to the current active source Device Mapper.
 
-Device Mapper Blueprints then take the key-presses and pass the command to the underlying Home Assistant integration.
+WHARP Device Mapper Blueprints then take the key-presses and pass the command to the underlying Home Assistant integration.
 
 To launch each activity (and turn the system off) a WHARP Activity Blueprint is provided which intelligently turns on the required devices and selects inputs.
 
