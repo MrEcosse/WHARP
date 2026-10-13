@@ -126,7 +126,7 @@ Use the [WHARP Activity Blueprint](/docs/start-activity-blueprint.md) to create 
 Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
 
 ### Step 5
-Configure the WHARP Router to pass the commands to the WHARP Mappers.
+Configure the [WHARP Router](docs/av-remote-router.md)  to pass the commands to the WHARP Mappers.
 
 
 ## Status
