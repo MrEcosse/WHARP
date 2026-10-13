@@ -8,8 +8,17 @@ blueprint:
     Z-Wave button does) to whichever AV source is currently active.
 
 
-    - **Power** starts one chosen activity when the system is Off, and runs a
-    "system off" script when it is On.
+    - **Power** sets the Activity Source Selector to one chosen activity when
+    the system is Off, and to the Off state when it is On - a "WHARP - Start
+    Activity" automation (one per activity, triggered on the selector) does
+    the actual powering on/off and input-switching.
+
+    - **Number keys while off** (optional) can each select a different
+    activity, so you can pick what to watch straight from standby.
+
+    - **Activity keys** (optional) - e.g. a remote's Internet or Media key -
+    select a chosen activity at any time, whether the system is on or off.
+    Like Power, they only change the Activity Source Selector.
 
     - **Volume up / down / mute** go to one dedicated volume control device by
     default ("punch through"), whatever the active source. You can switch this
@@ -31,7 +40,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-09 10:01
+    *Build: 2026-10-09 10:01*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -80,17 +89,19 @@ blueprint:
       collapsed: false
       input:
         source_entity:
-          name: Active source entity
+          name: Activity Source Selector
           description: >-
-            An entity whose state is the name of the active source, for
-            example an input_select. Its state must also say when the whole
-            system is off (see "Off state").
+            An input_select (or select) whose state is the name of the
+            active activity/source - the same selector your WHARP - Start
+            Activity automations trigger on. Its state must also say when
+            the whole system is off (see "Off state"). Pressing Power just
+            changes this selector's state; your Start Activity automation
+            for that activity (or for the Off state) does the actual work.
           selector:
             entity:
               domain:
                 - input_select
                 - select
-                - sensor
         off_state:
           name: Off state
           description: >-
@@ -113,32 +124,14 @@ blueprint:
       icon: mdi:power
       collapsed: false
       input:
-        power_on_script:
+        power_on_source:
           name: Activity to start when the system is off
           description: >-
-            Script started when Power is pressed while the system is off.
-            It is started without waiting for it to finish.
-          selector:
-            entity:
-              domain: script
-        power_off_script:
-          name: System off script
-          description: >-
-            Script started when Power is pressed while the system is on.
-            It is started without waiting for it to finish.
-          selector:
-            entity:
-              domain: script
-        power_on_source:
-          name: Default source (optional)
-          description: >-
-            If your startup activity script accepts a `source` field (for
-            an activity that covers more than one device, like the
-            example in docs/writing-activity-scripts.md), the value
-            entered here is passed to it as that field when Power starts
-            the system from off. Leave blank if your script doesn't use a
-            source field, or should just use its own default.
-          default: ""
+            Pressing Power while the system is off sets the Activity Source
+            Selector above to this value - must exactly match the option
+            your "WHARP - Start Activity" automation for this activity
+            triggers on. That automation (not this blueprint) does the
+            actual powering-on and input-switching.
           selector:
             text:
 
@@ -197,6 +190,227 @@ blueprint:
           selector:
             entity:
               domain: script
+
+    off_select_section:
+      name: Select an activity while off (optional)
+      icon: mdi:numeric
+      collapsed: true
+      description: >-
+        Lets the number keys choose what to start when the system is off,
+        instead of just the one activity Power starts. Each key below has
+        an Activity - type it exactly as it appears in the Activity Source
+        Selector's options (case-sensitive), the same as the "Activity to
+        start when the system is off" above. Pressing that number while
+        the system is **off** sets the Activity Source Selector to it, and
+        your "WHARP - Start Activity" automation for that activity does the
+        actual powering-on and input-switching.
+
+
+        Leave a key blank to leave it unused. A number key whose Activity
+        is blank does whatever it normally would (ignored while off, if
+        that option is on). While the system is **on**, number keys are
+        not touched by this section - they're routed to the active
+        source as normal (channel numbers, for instance). The numeric
+        keypad's keys (keypad_0 .. keypad_9) work the same as the main
+        number keys.
+      input:
+        off_number_1_activity:
+          name: "Key 1: Activity"
+          description: >-
+            Activity to select when the 1 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_2_activity:
+          name: "Key 2: Activity"
+          description: >-
+            Activity to select when the 2 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_3_activity:
+          name: "Key 3: Activity"
+          description: >-
+            Activity to select when the 3 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_4_activity:
+          name: "Key 4: Activity"
+          description: >-
+            Activity to select when the 4 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_5_activity:
+          name: "Key 5: Activity"
+          description: >-
+            Activity to select when the 5 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_6_activity:
+          name: "Key 6: Activity"
+          description: >-
+            Activity to select when the 6 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_7_activity:
+          name: "Key 7: Activity"
+          description: >-
+            Activity to select when the 7 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_8_activity:
+          name: "Key 8: Activity"
+          description: >-
+            Activity to select when the 8 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_9_activity:
+          name: "Key 9: Activity"
+          description: >-
+            Activity to select when the 9 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+        off_number_0_activity:
+          name: "Key 0: Activity"
+          description: >-
+            Activity to select when the 0 key is pressed while the system
+            is off. Leave blank to leave this key unused.
+          default: ""
+          selector:
+            text:
+
+    activity_keys_section:
+      name: Activity keys (optional)
+      icon: mdi:gesture-tap-button
+      collapsed: true
+      description: >-
+        Turns spare remote keys - such as a keyboard's Internet (`browser`)
+        or Media (`player`) key, or any function key - into one-touch
+        activity buttons that work **at any time**, whether the system is
+        on or off. Pressing one sets the Activity Source Selector to the
+        chosen activity, and your "WHARP - Start Activity" automation for
+        it does the rest. If that activity is already selected, nothing
+        happens.
+
+
+        Type the key name exactly as WHARP reports it (lowercase). Unsure
+        what a key is called? Press it with the remote's event entity open
+        in Developer Tools > States and look at its `event_type`
+        attribute. These keys are checked before anything else except
+        Power, so a key listed here no longer reaches the active source.
+      input:
+        activity_key_1_name:
+          name: "Activity key 1: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_1_activity:
+          name: "Activity key 1: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        activity_key_2_name:
+          name: "Activity key 2: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_2_activity:
+          name: "Activity key 2: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        activity_key_3_name:
+          name: "Activity key 3: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_3_activity:
+          name: "Activity key 3: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        activity_key_4_name:
+          name: "Activity key 4: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_4_activity:
+          name: "Activity key 4: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        activity_key_5_name:
+          name: "Activity key 5: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_5_activity:
+          name: "Activity key 5: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        activity_key_6_name:
+          name: "Activity key 6: Key name"
+          description: >-
+            The key name as reported by WHARP (e.g. `browser`, `player`,
+            `f5`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        activity_key_6_activity:
+          name: "Activity key 6: Activity"
+          description: >-
+            The activity to select when this key is pressed. Both fields
+            must be filled in for the slot to take effect.
+          default: ""
+          selector:
+            text:
 
     activity_section:
       name: Device Mappers
@@ -464,8 +678,6 @@ variables:
   key_vol_up: !input key_vol_up
   key_vol_down: !input key_vol_down
   key_mute: !input key_mute
-  power_on_script: !input power_on_script
-  power_off_script: !input power_off_script
   power_on_source: !input power_on_source
   volume_routing_mode: !input volume_routing_mode
   volume_entity: !input volume_entity
@@ -474,6 +686,28 @@ variables:
   mute_script: !input mute_script
   source_routes: !input source_routes
   notify_missing_route: !input notify_missing_route
+  off_number_1_activity: !input off_number_1_activity
+  off_number_2_activity: !input off_number_2_activity
+  off_number_3_activity: !input off_number_3_activity
+  off_number_4_activity: !input off_number_4_activity
+  off_number_5_activity: !input off_number_5_activity
+  off_number_6_activity: !input off_number_6_activity
+  off_number_7_activity: !input off_number_7_activity
+  off_number_8_activity: !input off_number_8_activity
+  off_number_9_activity: !input off_number_9_activity
+  off_number_0_activity: !input off_number_0_activity
+  activity_key_1_name: !input activity_key_1_name
+  activity_key_1_activity: !input activity_key_1_activity
+  activity_key_2_name: !input activity_key_2_name
+  activity_key_2_activity: !input activity_key_2_activity
+  activity_key_3_name: !input activity_key_3_name
+  activity_key_3_activity: !input activity_key_3_activity
+  activity_key_4_name: !input activity_key_4_name
+  activity_key_4_activity: !input activity_key_4_activity
+  activity_key_5_name: !input activity_key_5_name
+  activity_key_5_activity: !input activity_key_5_activity
+  activity_key_6_name: !input activity_key_6_name
+  activity_key_6_activity: !input activity_key_6_activity
   activity_device_1_name: !input activity_device_1_name
   activity_device_1_script: !input activity_device_1_script
   activity_device_2_name: !input activity_device_2_name
@@ -513,6 +747,52 @@ actions:
       active_source: "{{ states(source_entity) if source_entity else 'unknown' }}"
       system_off: "{{ active_source | lower == off_state | lower }}"
       system_on: "{{ not system_off and active_source not in ['unavailable', 'unknown'] }}"
+      # Activity keys: key name -> activity, for every slot with both fields
+      # filled in (same approach as the mapper slots further down). Key
+      # names are lower-cased and trimmed so a stray capital or space typed
+      # into the blueprint can't cause a silent mismatch.
+      activity_keys: >-
+        {% set ak = namespace(items={}) %}
+        {% for pair in [
+            (activity_key_1_name, activity_key_1_activity),
+            (activity_key_2_name, activity_key_2_activity),
+            (activity_key_3_name, activity_key_3_activity),
+            (activity_key_4_name, activity_key_4_activity),
+            (activity_key_5_name, activity_key_5_activity),
+            (activity_key_6_name, activity_key_6_activity),
+           ] %}
+          {% set n = (pair[0] | string) | trim | lower %}
+          {% set a = (pair[1] | string) | trim %}
+          {% if n != '' and a != '' %}
+            {% set ak.items = dict(ak.items, **{n: a}) %}
+          {% endif %}
+        {% endfor %}
+        {{ ak.items }}
+      # Off-state number keys: digit -> activity, blank ones left out.
+      off_number_activities: >-
+        {% set od = namespace(items={}) %}
+        {% for pair in [
+            ('1', off_number_1_activity), ('2', off_number_2_activity),
+            ('3', off_number_3_activity), ('4', off_number_4_activity),
+            ('5', off_number_5_activity), ('6', off_number_6_activity),
+            ('7', off_number_7_activity), ('8', off_number_8_activity),
+            ('9', off_number_9_activity), ('0', off_number_0_activity),
+           ] %}
+          {% set a = (pair[1] | string) | trim %}
+          {% if a != '' %}
+            {% set od.items = dict(od.items, **{pair[0]: a}) %}
+          {% endif %}
+        {% endfor %}
+        {{ od.items }}
+      # The activity this key should select, or '' for none. An activity key
+      # works whether the system is on or off; a number key only counts
+      # while the system is off (and keypad_N counts as N). key | string,
+      # because a bare digit key arrives as a Python int - Home Assistant
+      # re-parses any purely-numeric rendered template output as a number.
+      select_activity: >-
+        {{ activity_keys.get((key | string) | lower,
+             off_number_activities.get(((key | string) | replace('keypad_', '')) | string, '')
+             if system_off else '') }}
 
   - if:
       - condition: template
@@ -528,25 +808,45 @@ actions:
             value_template: "{{ key == key_power }}"
         sequence:
           - choose:
-              - alias: System is on - run the system off script
+              # Both branches just change the Activity Source Selector - the
+              # matching "WHARP - Start Activity" automation (one per
+              # activity, triggered on that selector reaching its own
+              # option) does the actual powering on/off and input-switching.
+              # This blueprint never calls a script directly for Power.
+              - alias: System is on - select the Off activity
                 conditions:
                   - condition: template
                     value_template: "{{ system_on }}"
                 sequence:
-                  - action: script.turn_on
+                  - action: "{{ source_entity.split('.')[0] }}.select_option"
                     target:
-                      entity_id: "{{ power_off_script }}"
-              - alias: System is off - start the selected activity
+                      entity_id: "{{ source_entity }}"
+                    data:
+                      option: "{{ off_state }}"
+              - alias: System is off - select the startup activity
                 conditions:
                   - condition: template
                     value_template: "{{ system_off }}"
                 sequence:
-                  - action: script.turn_on
+                  - action: "{{ source_entity.split('.')[0] }}.select_option"
                     target:
-                      entity_id: "{{ power_on_script }}"
-                    data: >-
-                      {{ {'variables': {'source': power_on_source}}
-                         if power_on_source | trim != '' else {} }}
+                      entity_id: "{{ source_entity }}"
+                    data:
+                      option: "{{ power_on_source }}"
+
+      # -------------------------- Activity keys, and number keys while off
+      # Like Power, these only change the Activity Source Selector - the
+      # matching "WHARP - Start Activity" automation does the real work.
+      - alias: Select an activity
+        conditions:
+          - condition: template
+            value_template: "{{ select_activity != '' }}"
+        sequence:
+          - action: "{{ source_entity.split('.')[0] }}.select_option"
+            target:
+              entity_id: "{{ source_entity }}"
+            data:
+              option: "{{ select_activity }}"
 
       # ------------------------------------------- Ignore keys while off
       - alias: Ignore other keys while the system is off
