@@ -32,7 +32,7 @@ Remote  ->  Router  ->  Device Mapper (script)  ->  Home Assistant integration  
 
 - **Home Assistant 2024.10 or later.**
 - **The device's integration is already set up and working in Home Assistant.** You should be able to send a command from the device's page (a navigation key, a volume change) before you try WHARP.
-- **The activity selector exists** and the Router is configured. See the [Activity Selector](activity-input-select.md) page.
+- **The activity selector exists**. See the [Activity Selector](activity-input-select.md) page.
 
 ---
 
