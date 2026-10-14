@@ -32,7 +32,9 @@ Of course if you put your boards into a case you need to make sure the IR blaste
 
 IR suport in Home Assistant is a bit odd (in my opinion) requiring devices to be baked into Home Asssistant core itself. This means native device support is currently quite limited.
 
-But don't pull your hair out - use HAIR instead! 
+We have created device mapper blueprints for the official Home Assistant Samsung and LG IR integrations.  But see the notes on these regarding limitations.
+
+My advice is don't pull your hair out - use HAIR instead! 
 
 ![Hair Logo](../assets/HAIR-readme-hero.png)
 
