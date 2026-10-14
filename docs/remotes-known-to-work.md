@@ -15,3 +15,14 @@ If you are are evaluating another remote for use with WHARP it is possible that 
 </a>
 
 If you have a remote with a key that is not recognised by WHARP create an Issue giving as much details as possible about the remote and the key that is not recognised.
+
+## How to use remotes with IR learning buttons
+
+Some of these remotes have buttons that do not send RF signals to the dongle and a reserved for transmitting learnt IR commands.
+
+The MRSVI MX3 has four coloured buttons that work in this way.  You have two choices on how to use such buttons with WHARP.
+
+The simplest method is to restrict these to controlling a single device.  In the instance of coloured buttons these may only be relevant for your TV.  If so follow the instructions that come with the remote in order to learn the specific codes to each button.
+
+If you want to use these for multiple devices or for a device that is not in line of sight then you will need to add an IR receiver in line of sight of the remote.  See the section on [using IR](/docs/using-ir.md) for more details on this.  It is advisable in this instance to teach the remote IR codes that are not used by any of your equipment natively. That way you won't accidentally mis-control any of your equipment.  
+ 
