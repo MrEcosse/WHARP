@@ -58,7 +58,8 @@ WHARP Actvities are triggered by the change of an Input Select within Home Assis
 
 If you have a touch panel in the room you can use this to select the source from.
 
-![Touchpanel](assets/touchpanel.jpg)
+![Touchpanel](assets/touchpanel.jpg)<br>
+*_4" Screen running [Tessera](https://tessera-maxgramser.on-forge.com/)_*
 
 You can also select an activity using a voice assistant.
 
