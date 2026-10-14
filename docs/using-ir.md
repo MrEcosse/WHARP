@@ -32,9 +32,13 @@ Of course if you put your boards into a case you need to make sure the IR blaste
 
 IR suport in Home Assistant is a bit odd (in my opinion) requiring devices to be baked into Home Asssistant core itself. This means native device support is currently quite limited.
 
-But don't pull your hair out - use HAIR instead!  https://github.com/DAB-LABS/HAIR
+But don't pull your hair out - use HAIR instead! 
 
-This is a great way of learning your existing remotes and then using them within Home Assistant and of course WHARP.  Go and check out the repository. Note I am not in any way associated with this project - but I do use it!
+![Hair Logo](../assets/HAIR-readme-hero.png)
+
+https://github.com/DAB-LABS/HAIR
+
+This is a great way of learning your existing remotes and then using them within Home Assistant and of course WHARP.  Go and check out the repository. <b>Note I am not in any way associated with this project - but I do use it!</b>
 
 ## Alternative IR Transmitter and Receiver
 
