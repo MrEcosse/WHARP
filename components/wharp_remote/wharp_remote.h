@@ -23,7 +23,7 @@ static const char *TAG = "wharp_remote";
 // flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
 // tracks the whole device config; this one tracks just this component's source). Logged once
 // at the top of setup() - see below.
-static const char *const WHARP_REMOTE_BUILD = "2026-10-14-10-11";
+static const char *const WHARP_REMOTE_BUILD = "2026-10-14-10-21";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -50,6 +50,10 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "enter", "esc", "backspace", "tab", "space",
     "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
     "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+    // Uppercase - Shift+letter or Caps Lock active (XOR of the two, same as a real keyboard).
+    // Matters for typing passwords on an on-screen keyboard via a WHARP Driver.
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
     "keypad_0", "keypad_1", "keypad_2", "keypad_3", "keypad_4",
@@ -272,6 +276,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // All reports arrive on the single HID background task, so no locking is needed.
   uint8_t prev_keys_[6] = {0};
   uint8_t prev_mods_{0};
+  // Toggled on every genuine Caps Lock press (0x39) - a real keyboard dongle never changes
+  // which raw usage code it sends based on Caps Lock state, it just reports the same key;
+  // tracking the on/off toggle and applying it to letters is entirely the host's job, which
+  // is us. Needed for password entry on-screen, where case matters.
+  bool caps_lock_active_{false};
   uint16_t prev_consumer_{0};
   uint8_t prev_buttons_{0};
   uint8_t prev_sysctrl_{0};
@@ -320,8 +329,13 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // the modifier byte. Confirmed from a user-captured hex/symbol mapping against remote #3's
   // keys (docs/alt-key-mapper.md): every mismatch between what's printed on a key and what
   // WHARP reported was a case where Shift was set on the wire but ignored here.
-  static std::string keyboard_name(uint8_t u, bool shift) {
-    if (u >= 0x04 && u <= 0x1D) return std::string(1, (char) ('a' + (u - 0x04)));
+  // `letters_upper` is shift XOR caps-lock-active, computed by the caller - real-keyboard
+  // semantics, where Shift temporarily inverts whatever Caps Lock currently has set.
+  static std::string keyboard_name(uint8_t u, bool shift, bool letters_upper) {
+    if (u >= 0x04 && u <= 0x1D) {
+      char c = (char) ((letters_upper ? 'A' : 'a') + (u - 0x04));
+      return std::string(1, c);
+    }
     if (u >= 0x1E && u <= 0x27) {
       if (shift) {
         // US-layout shifted digit row: 1!  2@  3#  4$  5%  6^  7&  8*  9(  0)
@@ -454,10 +468,15 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       }
       if (already_down) continue;
 
+      // Caps Lock (0x39) is a toggle key - the dongle just reports it like any other key, it's
+      // up to us to flip our own on/off state on each new press.
+      if (k == 0x39) caps_lock_active_ = !caps_lock_active_;
+
       // Left Shift (bit 0x02) or Right Shift (bit 0x20) per the HID boot-keyboard modifier
       // byte layout.
       bool shift = (mods & 0x22) != 0;
-      std::string name = keyboard_name(k, shift);
+      bool letters_upper = shift != caps_lock_active_;  // Shift temporarily inverts Caps Lock
+      std::string name = keyboard_name(k, shift, letters_upper);
       if (!name.empty()) {
         handle_keypress(name, hex);
       } else {
