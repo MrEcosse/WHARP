@@ -65,6 +65,8 @@ Test it by setting the selector to Off from the helper's page and watching the d
 
 Every section except the first is a list of actions. Use **+ Add action** and pick whatever suits the device, for example *Media player > Turn off*, *Remote > Turn off*, *Button > Press*, *Switch > Turn off* or an IR command.
 
+**Use a discrete Power Off command, not a toggle.** A remote's ordinary Power button toggles, so if the device is already off, sending it turns the device *on*. Where you can, use a discrete off action: *Media player > Turn off*, *Remote > Turn off*, *Switch > Turn off*, or a learned Power Off IR code. Many IR devices have discrete Power On and Power Off codes that the normal remote never shows, so check the manufacturer's code list or a database such as the IRDB. The LG and Samsung infrared integrations' `media_player.turn_off` already sends the TV's own discrete Off code. If a toggle is all you have, wrap it in an **If-then** with a state condition (a power monitoring sensor, a ping entity, or an `input_boolean` that your own actions keep up to date), so it is only sent when the device is on.
+
 ### Activity Source Selector
 
 | Field | What to enter |
@@ -159,6 +161,7 @@ Open **Settings > Automations & scenes**, select the automation, then **Traces**
 |---|---|
 | Nothing happens when the selector changes to Off | The trigger's **To** option doesn't match your Off option. Check the automation is turned on, and that the trigger is a **State** trigger on your selector helper. |
 | The devices turn off but the master power stays on | The run ended early with an error in one of the actions, or the selector was changed during the delay. Check the trace. Wrap anything that may fail in an **If-then**. |
+| A device switches *on* when the system is turned off | The off action is an IR toggle and the device was already off. Use a discrete Power Off code, or wrap the toggle in an **If-then** that checks the device is on first. See [Use a discrete Power Off command](#section-reference). |
 | The master power is cut too soon | Increase **Delay before cutting power**. Allow time for the slowest device to shut down. |
 | The run ends with an error | One of your actions failed. The trace shows which. Wrap it in an **If-then** if the device might not be able to answer. |
 | Lights or drapes do the wrong thing | Check the sun-up and sun-down lists haven't been swapped, and that the *sun* integration is enabled. |

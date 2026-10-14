@@ -1,5 +1,5 @@
 # WHARP - Start Activity
-# Build: 2026-10-06 15:15
+# Build: 2026-10-14 11:40
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
@@ -40,7 +40,7 @@ blueprint:
     trigger and what differs.
 
 
-    *Build: 2026-10-06 15:15*
+    *Build: 2026-10-14 11:40*
   domain: automation
   input:
 
@@ -103,6 +103,31 @@ blueprint:
           default: []
           selector:
             action: {}
+
+    # ------------------------------------------------------------ ALREADY-ON CHECK
+    power_check:
+      name: Already-on check
+      icon: mdi:power-plug-outline
+      description: >-
+        Avoids sending a power-on command to a device that is already on,
+        which matters for IR toggle commands because they switch an
+        on device off.
+      collapsed: true
+      input:
+        use_device_state:
+          name: Skip power-on if the device already reports it is on
+          description: >-
+            Optional. Applies to the Display, Source and Intermediate
+            devices that have a Device set but no Ready indicator. If that
+            device's own entity (media player, switch, remote, light,
+            input boolean or binary sensor) reads anything other than off,
+            standby, unavailable or unknown, its power-on step is skipped.
+            A Ready indicator, when set, always takes priority. Infrared
+            integrations only assume their state, so a real sensor set as
+            the Ready indicator is more reliable.
+          default: false
+          selector:
+            boolean: {}
 
     # ------------------------------------------------------------ DISPLAY
     display:
@@ -411,6 +436,7 @@ variables:
   inter2_input_action: !input inter2_input_action
 
   scene_timing: !input scene_timing
+  use_device_state: !input use_device_state
 
   # The activity this run was started for. Used to stop a run that has been
   # overtaken, e.g. Off was selected while it was still powering up.
@@ -458,9 +484,16 @@ actions:
           - variables:
               display_is_ready: >-
                 {% set e = display_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if display_ready_state == 'available'
-                   else is_state(e, display_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if display_ready_state == 'available'
+                     else is_state(e, display_ready_state) }}
+                {% elif use_device_state and display_entity != ''
+                         and display_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(display_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               display_wants_input: "{{ display_source != '' or display_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -518,9 +551,16 @@ actions:
           - variables:
               source_is_ready: >-
                 {% set e = source_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if source_ready_state == 'available'
-                   else is_state(e, source_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if source_ready_state == 'available'
+                     else is_state(e, source_ready_state) }}
+                {% elif use_device_state and source_entity != ''
+                         and source_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(source_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               source_wants_input: "{{ source_source != '' or source_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -578,9 +618,16 @@ actions:
           - variables:
               inter1_is_ready: >-
                 {% set e = inter1_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if inter1_ready_state == 'available'
-                   else is_state(e, inter1_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter1_ready_state == 'available'
+                     else is_state(e, inter1_ready_state) }}
+                {% elif use_device_state and inter1_entity != ''
+                         and inter1_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(inter1_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               inter1_wants_input: "{{ inter1_source != '' or inter1_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -638,9 +685,16 @@ actions:
           - variables:
               inter2_is_ready: >-
                 {% set e = inter2_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if inter2_ready_state == 'available'
-                   else is_state(e, inter2_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter2_ready_state == 'available'
+                     else is_state(e, inter2_ready_state) }}
+                {% elif use_device_state and inter2_entity != ''
+                         and inter2_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(inter2_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               inter2_wants_input: "{{ inter2_source != '' or inter2_input_action | count > 0 }}"
           - if:
               - condition: template

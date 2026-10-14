@@ -93,6 +93,14 @@ Use this for a master power switch or smart socket that supplies the whole syste
 
 > Pick an indicator that is **powered by the master switch**. A device that is always on your network is "available" immediately, so the blueprint wouldn't wait at all. Also leave this on *Available* rather than *On* if the indicator is something you power on later in the same activity. It would wait for the full time.
 
+### Already-on check
+
+| Field | What it does |
+|---|---|
+| **Skip power-on if the device already reports it is on** | Optional, off by default. For the Display, Source and Intermediate devices that have a **Device** but no **Ready indicator**, the device's own entity is checked. If it reads anything other than `off`, `standby`, `unavailable` or `unknown`, the power-on step is skipped. A **Ready indicator**, when set, always takes priority. |
+
+This only looks at entities whose state shows power: media players, switches, remotes, lights, input booleans and binary sensors. Other entity types (a button, for example) are ignored, so their power-on step still runs. Turn it on if two of your activities share a display or other device and you power it with an IR toggle or other command that would switch an already-on device off. Infrared integrations only *assume* their state, so a real sensor set as the **Ready indicator** is more reliable.
+
 ### Display, Source, Intermediate device 1 and Intermediate device 2
 
 These four sections have the same fields. They are for your display (TV or projector), your source (Fire TV, Blu-ray and so on) and up to two devices in between (an AV receiver, a switcher). They run **at the same time**, and each follows its own steps.
@@ -109,12 +117,18 @@ These four sections have the same fields. They are for your display (TV or proje
 
 **What each device does, in order:**
 
-1. If a ready indicator is set and it already reads ready, the device is not powered on again.
+1. If a ready indicator is set and it already reads ready, the device is not powered on again. With no indicator, and the [Already-on check](#already-on-check) turned on, the device's own state is used instead.
 2. Otherwise it is powered on (custom action if you set one, otherwise the standard turn-on for the device).
 3. If you haven't set an input source name or a custom input action, the device is finished here.
 4. It waits until the indicator is ready, or for the fixed time.
 5. If you have changed the selector in the meantime, it stops here. See [Things worth knowing](#things-worth-knowing).
 6. It selects the input (custom action if you set one, otherwise the source name).
+
+**Use a discrete power-on command, not a toggle.** Most remotes have a single Power button that *toggles*: sent when the device is already on, it switches the device off. Many devices also have separate, discrete Power On and Power Off codes that the normal remote never shows. For IR devices, look for them in the manufacturer's code list or a database such as the IRDB, and teach them to your IR blaster. Some Home Assistant integrations already use them: the LG and Samsung infrared integrations' `media_player.turn_on` and `media_player.turn_off` send the TV's own discrete On and Off codes. If a toggle is all you have:
+
+- Always set a **Ready indicator** for that device, so the power-on step is skipped when the device is already on. This matters most when two activities share a display, because moving from one to the other would otherwise send the toggle to a TV that is already on, and switch it off.
+- The indicator can be anything that reads *On* when the device is on: a power monitoring plug's sensor, a ping or `device_tracker` entity, the device's own media player, or an `input_boolean` helper that your own power actions set. An infrared integration's media player is only an assumed state, so a real sensor is more reliable.
+- With no ready indicator, the custom power-on action is sent every time the activity starts, unless you turn on the [Already-on check](#already-on-check), which uses the device's own entity state instead.
 
 **Finding a source name:** in **Developer tools > States**, find the media player and look at the `source_list` attribute. Copy the name exactly, including capital letters and spaces.
 
@@ -202,6 +216,7 @@ Open **Settings > Automations & scenes**, select the activity, then **Traces**. 
 | Problem | Likely cause and fix |
 |---|---|
 | Nothing happens when the selector changes | The trigger's **To** option doesn't match the option you selected. Check the automation is turned on, and that the trigger is a **State** trigger on your selector helper. |
+| A TV switches *off* when I change from one activity to another | The custom power-on action is an IR toggle, and the TV was already on. Use a discrete Power On code, set a **Ready indicator** that reads *On* when the TV is on, or turn on the **Already-on check**, so the power-on step is skipped. See [Use a discrete power-on command](#display-source-intermediate-device-1-and-intermediate-device-2). |
 | A device powers on but never gets its input | The device reports ready before it accepts commands. Add a **Delay** action at the start of its *Custom input action*. Also check the ready indicator and the **Ready when** state. |
 | The trace ends at a condition with a red cross | That device had nothing to do (no input set), or you changed the selector and the run stopped on purpose. |
 | The run ends with an error | One of your actions failed. The trace shows which. Wrap it in an **If-then** if the device might not be able to answer. |
