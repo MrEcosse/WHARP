@@ -23,7 +23,7 @@ static const char *TAG = "wharp_remote";
 // flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
 // tracks the whole device config; this one tracks just this component's source). Logged once
 // at the top of setup() - see below.
-static const char *const WHARP_REMOTE_BUILD = "2026-10-12-09-10";
+static const char *const WHARP_REMOTE_BUILD = "2026-10-14-10-11";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -57,6 +57,11 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "keypad_enter", "keypad_dot", "keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add",
     "minus", "equals", "left_bracket", "right_bracket", "backslash", "non_us_hash",
     "semicolon", "apostrophe", "grave", "comma", "period", "slash", "caps_lock",
+    // Shifted forms of the two blocks above (US layout) - same keys, Shift held. See
+    // keyboard_name()'s `shift` parameter.
+    "exclamation", "at", "hash", "dollar", "percent", "caret", "ampersand", "asterisk",
+    "left_paren", "right_paren", "underscore", "plus", "left_brace", "right_brace", "pipe",
+    "non_us_tilde", "colon", "quote", "tilde", "left_angle", "right_angle", "question",
 };
 
 class WharpRemoteComponent : public esphome::Component, public esphome::api::CustomAPIDevice {
@@ -308,24 +313,45 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // returns "" so the caller can fall back to a safe "unknown" event type while still showing
   // the raw hex value.
 
-  // HID Keyboard/Keypad page (0x07)
-  static std::string keyboard_name(uint8_t u) {
+  // HID Keyboard/Keypad page (0x07). `shift` is whether a Shift modifier bit was set on the
+  // same report - needed because remote #3's number/symbol row doubles as an ALT-style legend
+  // printed on each key (e.g. "!" on the S key), reachable only by holding Shift, and the raw
+  // usage code alone (0x1E etc.) doesn't distinguish "1" from "!" - that's entirely carried by
+  // the modifier byte. Confirmed from a user-captured hex/symbol mapping against remote #3's
+  // keys (docs/alt-key-mapper.md): every mismatch between what's printed on a key and what
+  // WHARP reported was a case where Shift was set on the wire but ignored here.
+  static std::string keyboard_name(uint8_t u, bool shift) {
     if (u >= 0x04 && u <= 0x1D) return std::string(1, (char) ('a' + (u - 0x04)));
-    if (u >= 0x1E && u <= 0x26) return std::string(1, (char) ('1' + (u - 0x1E)));
-    if (u == 0x27) return "0";
+    if (u >= 0x1E && u <= 0x27) {
+      if (shift) {
+        // US-layout shifted digit row: 1!  2@  3#  4$  5%  6^  7&  8*  9(  0)
+        static const char *const SHIFTED_DIGITS[] = {
+            "exclamation", "at", "hash", "dollar", "percent",
+            "caret", "ampersand", "asterisk", "left_paren", "right_paren",
+        };
+        return SHIFTED_DIGITS[u - 0x1E];
+      }
+      if (u == 0x27) return "0";
+      return std::string(1, (char) ('1' + (u - 0x1E)));
+    }
     if (u >= 0x3A && u <= 0x45) return "f" + std::to_string(u - 0x3A + 1);
     if (u >= 0x59 && u <= 0x61) return "keypad_" + std::string(1, (char) ('1' + (u - 0x59)));
     if (u == 0x62) return "keypad_0";
     if (u >= 0x2D && u <= 0x39) {
       // Punctuation/symbol block - contiguous in the HID spec, but the
       // characters aren't sequential like a-z, so a lookup table rather
-      // than arithmetic.
+      // than arithmetic. US-layout unshifted and shifted forms, same key.
       static const char *const PUNCT[] = {
           "minus", "equals", "left_bracket", "right_bracket", "backslash",
           "non_us_hash", "semicolon", "apostrophe", "grave", "comma",
           "period", "slash", "caps_lock",
       };
-      return PUNCT[u - 0x2D];
+      static const char *const PUNCT_SHIFTED[] = {
+          "underscore", "plus", "left_brace", "right_brace", "pipe",
+          "non_us_tilde", "colon", "quote", "tilde", "left_angle",
+          "right_angle", "question", "caps_lock",  // caps_lock: no shifted form
+      };
+      return (shift ? PUNCT_SHIFTED : PUNCT)[u - 0x2D];
     }
     if (u >= 0x54 && u <= 0x57) {
       static const char *const KEYPAD_OP[] = {"keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add"};
@@ -428,7 +454,10 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       }
       if (already_down) continue;
 
-      std::string name = keyboard_name(k);
+      // Left Shift (bit 0x02) or Right Shift (bit 0x20) per the HID boot-keyboard modifier
+      // byte layout.
+      bool shift = (mods & 0x22) != 0;
+      std::string name = keyboard_name(k, shift);
       if (!name.empty()) {
         handle_keypress(name, hex);
       } else {
