@@ -1,0 +1,337 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Core package: https://github.com/MrEcosse/WHARP
+#
+# Include this from your own device YAML with:
+#
+#   packages:
+#     wharp_core:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-core.yaml]
+#       refresh: 1d
+#
+# Provides the USB HID receiver itself (WharpRemoteComponent, pulled in
+# automatically from components/wharp_remote/wharp_remote.h in this same
+# repo), the sensors/event entity it publishes to, and the common
+# ESP32-S3 boilerplate: USB host framework component, logger UART, OTA,
+# captive portal, fallback AP.
+#
+# Left for YOUR OWN device YAML to supply - never put secrets in this repo:
+#   esphome: name           - your device's own name
+#   wifi: ssid / password   - your network credentials
+#   api: encryption: key    - your own encryption key
+# See examples/my-device.yaml for a minimal starting point.
+# =============================================================================
+
+text_sensor:
+  - platform: template
+    name: "Last Key Pressed"
+    id: last_key_pressed
+    icon: "mdi:keyboard"
+
+  - platform: template
+    name: "Last Key Hex"
+    id: last_key_hex
+    icon: "mdi:hexadecimal"
+
+  - platform: template
+    name: "WHARP Build"
+    id: wharp_build_sensor
+    icon: "mdi:tag-outline"
+    entity_category: diagnostic
+    # Stamped from wharp_build below each time a new version of this repo is
+    # handed over - lets you confirm from the HA UI alone whether a device
+    # actually picked up the YAML/firmware you think it did, rather than
+    # discovering a mismatch the hard way (as happened chasing the
+    # reconnect/RestoreEntity issue - the blueprint had updated but this
+    # automation hadn't re-rendered from it). Dev convenience only - drop
+    # this block (and the wharp_build substitution/on_boot line below) once
+    # you're happy with a stable release and don't need it any more.
+
+binary_sensor:
+  - platform: template
+    name: "Remote Gyro Active"
+    id: remote_gyro_active
+    icon: "mdi:cursor-move"
+
+  - platform: template
+    name: "USB HID Host Ready"
+    id: usb_hid_host_ready
+    icon: "mdi:usb-port"
+    device_class: connectivity
+    # True once the USB Host + HID Host drivers have both installed
+    # successfully - not the same as a remote dongle actually being
+    # plugged in, just that the receiver's own USB stack came up. Set
+    # once, early in setup(). If this is ever off, nothing else in this
+    # device will work regardless of what wifi/HA report.
+
+event:
+  - platform: template
+    name: "Key Pressed"
+    id: remote_key_event
+    device_class: button
+    event_types:
+      - up
+      - down
+      - left
+      - right
+      - ok
+      - back
+      - home
+      - menu
+      - escape
+      - play
+      - pause
+      - play_pause
+      - stop
+      - record
+      - eject
+      - fast_forward
+      - rewind
+      - next
+      - previous
+      - volume_up
+      - volume_down
+      - mute
+      - channel_up
+      - channel_down
+      - power
+      - voice
+      - captions
+      - guide
+      - search
+      - red
+      - green
+      - yellow
+      - blue
+      - browser
+      - mail
+      - calculator
+      - files
+      - player
+      - forward
+      - zoom_in
+      - zoom_out
+      - trk_plus
+      - trk_minus
+      # Activity buttons - fired via the IR key slots, mapped to an activity
+      # in the router Blueprint's "Activity buttons" section.
+      - activity_1
+      - activity_2
+      - activity_3
+      - activity_4
+      - activity_5
+      - activity_6
+      - activity_7
+      - activity_8
+      - page_up
+      - page_down
+      - page_home
+      - page_end
+      - insert
+      - delete
+      - enter
+      - esc
+      - backspace
+      - tab
+      - space
+      - unknown
+      # Plain keyboard - only relevant if the remote has a keyboard on the
+      # back (or a real keyboard is plugged in). Keep this block in sync
+      # with KNOWN_EVENT_TYPES[] in wharp_remote.h - anything missing here
+      # gets silently dropped rather than firing an event.
+      - a
+      - b
+      - c
+      - d
+      - e
+      - f
+      - g
+      - h
+      - i
+      - j
+      - k
+      - l
+      - m
+      - n
+      - o
+      - p
+      - q
+      - r
+      - s
+      - t
+      - u
+      - v
+      - w
+      - x
+      - y
+      - z
+      # Uppercase - Shift+letter or Caps Lock active. See keyboard_name() in wharp_remote.h.
+      - A
+      - B
+      - C
+      - D
+      - E
+      - F
+      - G
+      - H
+      - I
+      - J
+      - K
+      - L
+      - M
+      - N
+      - O
+      - P
+      - Q
+      - R
+      - S
+      - T
+      - U
+      - V
+      - W
+      - X
+      - Y
+      - Z
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+      - "9"
+      - f1
+      - f2
+      - f3
+      - f4
+      - f5
+      - f6
+      - f7
+      - f8
+      - f9
+      - f10
+      - f11
+      - f12
+      - keypad_0
+      - keypad_1
+      - keypad_2
+      - keypad_3
+      - keypad_4
+      - keypad_5
+      - keypad_6
+      - keypad_7
+      - keypad_8
+      - keypad_9
+      - keypad_enter
+      - keypad_dot
+      - keypad_divide
+      - keypad_multiply
+      - keypad_subtract
+      - keypad_add
+      - minus
+      - equals
+      - left_bracket
+      - right_bracket
+      - backslash
+      - non_us_hash
+      - semicolon
+      - apostrophe
+      - grave
+      - comma
+      - period
+      - slash
+      - caps_lock
+      # Shifted forms of the two blocks above (US layout). See keyboard_name()'s `shift`
+      # parameter in wharp_remote.h - added here after these were found missing from this
+      # list (silently dropped) despite being added to KNOWN_EVENT_TYPES earlier.
+      - exclamation
+      - at
+      - hash
+      - dollar
+      - percent
+      - caret
+      - ampersand
+      - asterisk
+      - left_paren
+      - right_paren
+      - underscore
+      - plus
+      - left_brace
+      - right_brace
+      - pipe
+      - non_us_tilde
+      - colon
+      - quote
+      - tilde
+      - left_angle
+      - right_angle
+      - question
+
+esphome:
+  friendly_name: ${wharp_friendly_name}
+  includes:
+    - ../components/wharp_remote/wharp_remote.h
+  on_boot:
+    priority: 800.0
+    then:
+      - lambda: |-
+          // A plain global pointer (not a lambda-local static) so optional packages
+          // like wharp-status-light.yaml can reach this same running instance from
+          // their own on_boot lambda - see global_wharp_remote in wharp_remote.h.
+          global_wharp_remote = new WharpRemoteComponent();
+          global_wharp_remote->last_key_sensor = id(last_key_pressed);
+          global_wharp_remote->last_key_hex_sensor = id(last_key_hex);
+          global_wharp_remote->gyro_sensor = id(remote_gyro_active);
+          global_wharp_remote->usb_hid_host_ready_sensor = id(usb_hid_host_ready);
+          global_wharp_remote->key_event = id(remote_key_event);
+          global_wharp_remote->setup();
+          id(wharp_build_sensor).publish_state("${wharp_build}");
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  framework:
+    type: esp-idf
+    components:
+      - "espressif/usb_host_hid>=1.0.0"
+
+logger:
+  hardware_uart: UART0  # Do NOT set to USB_CDC or USB_SERIAL_JTAG
+  baud_rate: 115200
+
+api:
+  homeassistant_services: true
+  # encryption: key is device-specific - set it in your own YAML, not here.
+
+ota:
+  - platform: esphome
+    encryption:
+
+# Default display name shown in Home Assistant / the ESPHome dashboard -
+# purely cosmetic, does not affect entity IDs. Override wharp_friendly_name
+# in your own substitutions: if you want something else.
+#
+# Fallback AP the device brings up if it can't join your wifi. Override
+# wharp_ap_password (and wharp_ap_ssid, if you want) in your own device
+# YAML's substitutions: block if you don't want every WHARP device using
+# this repo's default fallback password.
+substitutions:
+  wharp_friendly_name: "WHARP Remote"
+  wharp_ap_ssid: "WHARP Fallback Hotspot"
+  wharp_ap_password: "b33VybZr5kx1"
+  # Bump this on every handover so the "WHARP Build" sensor above reflects
+  # which version is actually flashed. Override wharp_build: in your own
+  # device YAML's substitutions: if you want to track your own build dates
+  # instead of this repo's.
+  wharp_build: "2026-10-15-09-12"
+
+wifi:
+  ap:
+    ssid: ${wharp_ap_ssid}
+    password: ${wharp_ap_password}
+
+captive_portal:
