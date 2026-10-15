@@ -36,7 +36,7 @@ Add the `wharp_ir_keys` package to your ESPHome YAML (it is in the example YAML,
 
 - **IR Slot 1 to 12 Key** - the WHARP key each slot fires, for example `guide`, `red` or `f1`.
 - **IR Slot 1 to 12 Teach** - sends that slot's code for the remote to learn.
-- **IR Code Set** - which of four WHARP codes to use (see below).
+- **IR Code Set** - which of five WHARP code sets to use (see below).
 
 To set up a button:
 
@@ -48,7 +48,12 @@ From then on, pressing the button fires the chosen key on the *Key Pressed* even
 
 **Activity buttons.** For a button that should start an activity, set the slot's key to `activity_1` (up to `activity_8`), then add `activity_1` and the activity to the Router's [Activity keys](av-remote-router.md#activity-keys-optional).
 
-**Code sets.** WHARP uses extended NEC codes with an address that ordinary devices don't use, so they shouldn't clash with your equipment. If one of your devices ever reacts to a Teach, switch **IR Code Set** to another set and teach the buttons again. Codes on any other address, including the ones WHARP sends to your own equipment, are ignored.
+**Code sets.** There are two kinds:
+
+- **Extended 1 and 2** (recommended) use *extended* NEC codes, with an address that ordinary devices don't use, so they are very unlikely to clash with your equipment. Use these if your remote can learn them.
+- **Basic 1, 2 and 3** use *standard* NEC codes. Every learning remote should be able to learn these, but some remotes can't learn extended codes, so the Basic sets are there for them. There is a small chance that one of your devices uses the same code, so only use them if the Extended sets won't learn.
+
+If one of your devices ever reacts to a Teach, switch **IR Code Set** to another set and teach the buttons again. Codes on any other set, including the ones WHARP sends to your own equipment, are ignored.
 
 **Where the receiver goes.** The dongle is radio, so it works from inside a cabinet, but IR needs to see the remote. If your hub is hidden away, put the receiver on an extension lead somewhere the remote is usually pointed.
 

@@ -1,7 +1,7 @@
 # =============================================================================
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: IR key slots ("learned IR buttons" -> WHARP keys).
-# Build: 2026-10-15-09-45
+# Build: 2026-10-15-14-50
 # =============================================================================
 #
 # For remotes whose extra buttons can only send *learned* IR (no RF/USB code
@@ -19,12 +19,18 @@
 # the router Blueprint, Device Mappers and the missing-route notification all
 # work unchanged. No user automation needed.
 #
-# Codes are extended NEC: a 16-bit address whose two bytes are deliberately
-# NOT complements of each other (ordinary NEC devices always use a
-# byte + its complement), so they're very unlikely to clash with real gear.
-# "IR Code Set" picks one of four such addresses - if a device in your house
-# ever reacts to a Teach burst, or the receiver logs show something else
-# already using your set, switch to another set and re-teach.
+# "IR Code Set" picks the NEC address WHARP uses, from five sets:
+#   - Extended 1-2 (recommended): extended NEC, a 16-bit address whose two
+#     bytes are deliberately NOT complements of each other. Ordinary NEC
+#     devices always use a byte + its complement, so these are very
+#     unlikely to clash with real gear. Some learning remotes can't learn
+#     extended NEC, though - if yours won't, use a Basic set.
+#   - Basic 1-3: standard NEC (address byte + its complement), which any
+#     learning remote should accept. A real device could in principle use
+#     the same address, so these are a fallback, not the default.
+# If a device in your house ever reacts to a Teach burst, or the receiver
+# logs show something else already using your set, switch to another set
+# and re-teach.
 #
 # Anything received that isn't on the selected WHARP address is ignored, so
 # codes WHARP's own transmitter sends to your AV gear never come back as
@@ -62,11 +68,15 @@ select:
     optimistic: true
     restore_value: true
     options:
-      - "Set 1 (0x4857)"
-      - "Set 2 (0x5241)"
-      - "Set 3 (0x5048)"
-      - "Set 4 (0x5749)"
-    initial_option: "Set 1 (0x4857)"
+      # Order matters: the index picks the address in the two ADDR tables
+      # below, and restore_value remembers the index. Extended sets stay
+      # first so existing setups on Set 1/2 keep their address.
+      - "Extended 1 (0x4857) - recommended"
+      - "Extended 2 (0x5241)"
+      - "Basic 1 (0x9E)"
+      - "Basic 2 (0xB3)"
+      - "Basic 3 (0xD6)"
+    initial_option: "Extended 1 (0x4857) - recommended"
 
   - platform: template
     name: "IR Slot 1 Key"
@@ -270,9 +280,9 @@ script:
       - remote_transmitter.transmit_nec:
           transmitter_id: ir_tx
           address: !lambda |-
-            static const uint16_t ADDR[] = {0x4857, 0x5241, 0x5048, 0x5749};
+            static const uint16_t ADDR[] = {0x4857, 0x5241, 0x619E, 0x4CB3, 0x29D6};  // Ext 1-2, Basic 0x9E/0xB3/0xD6 (+ complement)
             auto i = id(wharp_ir_address_set).active_index();
-            return ADDR[i.has_value() && *i < 4 ? *i : 0];
+            return ADDR[i.has_value() && *i < 5 ? *i : 0];
           # Standard NEC command layout: low byte = command, high byte = its
           # complement. Slot N uses command N.
           command: !lambda |-
@@ -388,9 +398,9 @@ remote_receiver:
           // Our own Teach burst - not a real key press.
           if ((int32_t) (now - id(wharp_ir_teach_until)) < 0) return;
 
-          static const uint16_t ADDR[] = {0x4857, 0x5241, 0x5048, 0x5749};
+          static const uint16_t ADDR[] = {0x4857, 0x5241, 0x619E, 0x4CB3, 0x29D6};  // Ext 1-2, Basic 0x9E/0xB3/0xD6 (+ complement)
           auto ai = id(wharp_ir_address_set).active_index();
-          if (x.address != ADDR[ai.has_value() && *ai < 4 ? *ai : 0]) return;  // not a WHARP code
+          if (x.address != ADDR[ai.has_value() && *ai < 5 ? *ai : 0]) return;  // not a WHARP code
 
           uint8_t c = x.command & 0xFF;
           if (((x.command >> 8) & 0xFF) != (uint8_t) ~c) return;  // corrupt frame
