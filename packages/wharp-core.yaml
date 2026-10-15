@@ -115,6 +115,16 @@ event:
       - zoom_out
       - trk_plus
       - trk_minus
+      # Activity buttons - fired via the IR key slots, mapped to an activity
+      # in the router Blueprint's "Activity keys" section.
+      - activity_1
+      - activity_2
+      - activity_3
+      - activity_4
+      - activity_5
+      - activity_6
+      - activity_7
+      - activity_8
       - page_up
       - page_down
       - page_home
@@ -317,7 +327,7 @@ substitutions:
   # which version is actually flashed. Override wharp_build: in your own
   # device YAML's substitutions: if you want to track your own build dates
   # instead of this repo's.
-  wharp_build: "2026-10-05-09-22"
+  wharp_build: "2026-10-15-09-45"
 
 wifi:
   ap:

@@ -10,7 +10,7 @@ If your hub is close to the device(s) to be controlled by IR you should be able 
 
 ![TX-RX](../assets/ir-rx-tx.png) 
 
-The receiver board is only required if you need to learn IR codes (so you might disconnect it once you have learnt all the codes you need)
+The receiver board is only required if you need to learn IR codes (so you might disconnect it once you have learnt all the codes you need) or if you use the [IR key slots](#ir-key-slots-learned-ir-buttons) below, in which case it needs to stay connected.
 
 If you need the signals to travel longer distances then a device like this will work better as it is amplified. 
 
@@ -27,6 +27,32 @@ If you haven't done so already, uncomment the code that enables these to be used
 The IR Test Blip sends a IR signal to the transmitter board that you should be able to see with your camera phone.
 
 Of course if you put your boards into a case you need to make sure the IR blasters and Receivers can see the outside world!
+
+## IR key slots (learned-IR buttons)
+
+Some remotes have buttons that only send IR codes they have learned. They have no code of their own, so the WHARP dongle never sees them. With both the transmitter and receiver connected, WHARP can give those buttons a code to learn and turn them back into normal WHARP keys. No extra automations are needed.
+
+Add the `wharp_ir_keys` package to your ESPHome YAML (it is in the example YAML, commented out, under the two IR packages) and upload. In the WHARP device's **Configuration** section in Home Assistant you will then see:
+
+- **IR Slot 1 to 12 Key** - the WHARP key each slot fires, for example `guide`, `red` or `f1`.
+- **IR Slot 1 to 12 Teach** - sends that slot's code for the remote to learn.
+- **IR Code Set** - which of four WHARP codes to use (see below).
+
+To set up a button:
+
+1. Choose the slot's **Key**.
+2. Put your remote into learn mode for that button and point it at the WHARP transmitter.
+3. Press the slot's **Teach** button. WHARP sends the code about ten times over five seconds.
+
+From then on, pressing the button fires the chosen key on the *Key Pressed* event, exactly as if the dongle had sent it, so the Router and your Device Mappers handle it as normal. You can change a slot's key later without re-teaching the remote.
+
+**Activity buttons.** For a button that should start an activity, set the slot's key to `activity_1` (up to `activity_8`), then add `activity_1` and the activity to the Router's [Activity keys](av-remote-router.md#activity-keys-optional).
+
+**Code sets.** WHARP uses extended NEC codes with an address that ordinary devices don't use, so they shouldn't clash with your equipment. If one of your devices ever reacts to a Teach, switch **IR Code Set** to another set and teach the buttons again. Codes on any other address, including the ones WHARP sends to your own equipment, are ignored.
+
+**Where the receiver goes.** The dongle is radio, so it works from inside a cabinet, but IR needs to see the remote. If your hub is hidden away, put the receiver on an extension lead somewhere the remote is usually pointed.
+
+Holding a learned button down fires it once. It doesn't repeat like the dongle's volume keys.
 
 ### Creating your own IR Integrations
 

@@ -1,7 +1,7 @@
 # =============================================================================
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: IR key slots ("learned IR buttons" -> WHARP keys).
-# Build: 2026-10-15-09-10
+# Build: 2026-10-15-09-45
 # =============================================================================
 #
 # For remotes whose extra buttons can only send *learned* IR (no RF/USB code
@@ -16,7 +16,7 @@
 #
 # When the IR receiver then sees a slot's code, it fires the mapped key on
 # the normal "Key Pressed" event - exactly as if the dongle had sent it - so
-# the router Blueprint, WHARP Drivers and the missing-route notification all
+# the router Blueprint, Device Mappers and the missing-route notification all
 # work unchanged. No user automation needed.
 #
 # Codes are extended NEC: a 16-bit address whose two bytes are deliberately
@@ -123,6 +123,14 @@ select:
       - "zoom_out"
       - "trk_plus"
       - "trk_minus"
+      - "activity_1"
+      - "activity_2"
+      - "activity_3"
+      - "activity_4"
+      - "activity_5"
+      - "activity_6"
+      - "activity_7"
+      - "activity_8"
       - "page_up"
       - "page_down"
       - "page_home"

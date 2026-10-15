@@ -34,7 +34,7 @@ packages:
   #   files: [packages/wharp-ir-receiver.yaml]
   #   refresh: 1d
   # Needs BOTH IR packages above. Adds 12 "learned IR button" slots - see
-  # README "IR key slots":
+  # docs/using-ir.md "IR key slots":
   # wharp_ir_keys:
   #   url: https://github.com/MrEcosse/WHARP
   #   ref: main

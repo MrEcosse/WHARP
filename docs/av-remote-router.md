@@ -122,6 +122,8 @@ Turns spare keys into one-touch activity buttons that work **at any time**, on o
 - A key listed here is no longer passed to the active Device Mapper.
 - Selecting the activity that is already running does nothing.
 
+**Buttons that can only learn IR.** Some remotes have activity-style buttons that send no code of their own until they learn an IR code. With WHARP's [IR key slots](using-ir.md#ir-key-slots-learned-ir-buttons) set up, set a slot's key to `activity_1` (up to `activity_8`), teach that slot to the button, then enter `activity_1` here as the **Key name** with the activity it should start. These key names exist only for this purpose, so they never clash with a real key.
+
 ### Device Mappers
 
 This is the main section. There are **10 slots**, each a pair:
@@ -229,5 +231,6 @@ Press Power from standby and *Watch TV* starts. Press 2 and *Watch Fire TV* star
 | Keys do nothing, and a "no route for key" notification appears. | The active activity has no Device Mapper and no table entry. Add a Device Mapper for it, matching the name exactly. |
 | A key works for one activity but not another. | Each activity needs its own Device Mapper slot. Check the **Source** name for the one that doesn't work. |
 | A key that should go to the device does something else. | It is probably listed under *Activity keys* or *Select an activity while off*. Remove it there. |
+| A learned-IR activity button does nothing. | Check the WHARP log shows `IR ... slot N` when you press it. If it says no key is assigned, set the slot's key on the WHARP device page. If the key is `activity_N`, check it is entered under *Activity keys* with an activity. |
 | Keys arrive late or are skipped. | Presses are queued, up to 10. A slow device integration will lag behind quick presses. |
 | A key fires once when Home Assistant restarts. | Expected. The Router ignores it. |
