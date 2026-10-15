@@ -33,6 +33,13 @@ packages:
   #   ref: main
   #   files: [packages/wharp-ir-receiver.yaml]
   #   refresh: 1d
+  # Needs BOTH IR packages above. Adds 12 "learned IR button" slots - see
+  # README "IR key slots":
+  # wharp_ir_keys:
+  #   url: https://github.com/MrEcosse/WHARP
+  #   ref: main
+  #   files: [packages/wharp-ir-keys.yaml]
+  #   refresh: 1d
 
   # Uncomment once you've confirmed which GPIO drives your board's onboard
   # RGB LED (see README "Status LED" section) - defaults to GPIO48; override

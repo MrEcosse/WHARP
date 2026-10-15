@@ -38,6 +38,7 @@ packages:
   wharp_core: !include WHARP/packages/wharp-core.yaml
   wharp_ir_tx: !include WHARP/packages/wharp-ir-transmitter.yaml
   wharp_ir_rx: !include WHARP/packages/wharp-ir-receiver.yaml
+  wharp_ir_keys: !include WHARP/packages/wharp-ir-keys.yaml
 
 esphome:
   name: ${name}
