@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-09 10:01
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - Hisense VIDAA TV (HACS integration)
@@ -51,7 +51,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-09 10:01
+    Build: 2026-10-15 10:05
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -127,7 +127,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain value, sent to the TV via `hisense_vidaa.send_key`,
             same as this mapper's own built-in keys. That integration

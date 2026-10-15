@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-09 10:01
+# Build: 2026-10-15 10:05
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -40,7 +40,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-09 10:01*
+    *Build: 2026-10-15 10:05*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -64,21 +64,33 @@ blueprint:
                 - domain: event
         key_power:
           name: Power key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Power. The default
+            matches WHARP, so you normally leave it alone.
           default: power
           selector:
             text:
         key_vol_up:
           name: Volume up key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Volume up. The default
+            matches WHARP, so you normally leave it alone.
           default: volume_up
           selector:
             text:
         key_vol_down:
           name: Volume down key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Volume down. The default
+            matches WHARP, so you normally leave it alone.
           default: volume_down
           selector:
             text:
         key_mute:
           name: Mute key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Mute. The default
+            matches WHARP, so you normally leave it alone.
           default: mute
           selector:
             text:
@@ -309,7 +321,8 @@ blueprint:
         happens.
 
 
-        Type the key name exactly as WHARP reports it (lowercase). Unsure
+        Type the key name exactly as WHARP reports it - see the
+        [list of WHARP key names](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md). Unsure
         what a key is called? Press it with the remote's event entity open
         in Developer Tools > States and look at its `event_type`
         attribute. These keys are checked before anything else except
@@ -318,7 +331,7 @@ blueprint:
         activity_key_1_name:
           name: "Activity key 1: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -334,7 +347,7 @@ blueprint:
         activity_key_2_name:
           name: "Activity key 2: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -350,7 +363,7 @@ blueprint:
         activity_key_3_name:
           name: "Activity key 3: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -366,7 +379,7 @@ blueprint:
         activity_key_4_name:
           name: "Activity key 4: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -382,7 +395,7 @@ blueprint:
         activity_key_5_name:
           name: "Activity key 5: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -398,7 +411,7 @@ blueprint:
         activity_key_6_name:
           name: "Activity key 6: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -572,7 +585,7 @@ blueprint:
             - `command_field`: name of the service data field that carries the
               command (default `command`)
             - `data`: extra service data added to every call (optional)
-            - `commands`: key name -> command. A plain value is sent in
+            - `commands`: [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> command. A plain value is sent in
               `command_field`. A mapping can override `action`, `entity_id` and
               `data` for that key only.
             - `passthrough_keys`: optional, default off. If a device accepts

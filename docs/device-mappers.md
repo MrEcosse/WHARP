@@ -161,7 +161,7 @@ Key names are the names the WHARP receiver publishes. The main ones are:
 | Other | `power`, `voice`, `captions`, `guide`, `search`, `red`, `green`, `blue`, `yellow`, `page_up`, `page_down` |
 | Keyboard | `a` to `z`, `f1` to `f12`, `space`, `enter`, `tab`, `backspace`... |
 
-The full list is `KNOWN_EVENT_TYPES` in [`components/wharp_remote/wharp_remote.h`](../components/wharp_remote/wharp_remote.h). Which keys your remote actually sends depends on the remote. The *last key* sensor on the WHARP device shows the name of whatever you just pressed.
+The full list, with what each key is, is on the [WHARP Key Names](key-names.md) page. Which keys your remote actually sends depends on the remote. The *last key* sensor on the WHARP device shows the name of whatever you just pressed.
 
 ---
 

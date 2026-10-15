@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-09 10:01
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - WiiM (Official integration)
@@ -45,7 +45,7 @@ blueprint:
     integration already set up for this device.
 
 
-    Build: 2026-10-09 10:01
+    Build: 2026-10-15 10:05
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -72,7 +72,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain value, played on the device above via
             `media_player.play_media`, exactly like this mapper's own

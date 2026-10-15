@@ -151,6 +151,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
+| `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
 
 Other files: `assets/` holds the images used in the docs, and `WHARP-alt-key-mapping.xlsx` is a worksheet for recording how a remote with a keyboard reports its ALT-key combinations.

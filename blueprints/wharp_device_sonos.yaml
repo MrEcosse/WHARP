@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-12 09:35
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - Sonos
@@ -50,7 +50,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    Build: 2026-10-12 09:35
+    Build: 2026-10-15 10:05
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -201,7 +201,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain value, played on the speaker above exactly like the
             Number keys boxes - a favourite's name, an `FV:` ID,

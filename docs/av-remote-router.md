@@ -117,7 +117,7 @@ Lets the number keys choose an activity from standby. For each of **Key 1** to *
 
 Turns spare keys into one-touch activity buttons that work **at any time**, on or off. You can set up to six. Each needs both the **Key name** and the **Activity**.
 
-- Key names are lower case, as WHARP reports them, for example `browser`, `player` or `f5`.
+- Key names are lower case, as WHARP reports them, for example `browser`, `player` or `f5`. See [WHARP Key Names](key-names.md) for the full list.
 - Not sure what a key is called? Press it, then open the remote's event entity in **Developer tools > States** and read its `event_type` attribute.
 - A key listed here is no longer passed to the active Device Mapper.
 - Selecting the activity that is already running does nothing.
@@ -215,7 +215,7 @@ Press Power from standby and *Watch TV* starts. Press 2 and *Watch Fire TV* star
 - **The Router never turns anything on.** If pressing Power changes the selector but nothing happens, the problem is in the *WHARP - Start Activity* automation for that option.
 - **Keys reach the new device early.** The selector changes as soon as an activity is chosen, so keys are routed to the new activity's Device Mapper while its equipment is still starting up.
 - **One Router per remote.** Each copy is tied to its own event entity.
-- **Key names come from the receiver.** The full list is `KNOWN_EVENT_TYPES` in [`wharp_remote.h`](../components/wharp_remote/wharp_remote.h). Which ones your remote sends depends on the remote.
+- **Key names come from the receiver.** The full list is on the [WHARP Key Names](key-names.md) page. Which ones your remote sends depends on the remote.
 
 ---
 

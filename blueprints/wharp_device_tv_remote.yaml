@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-14 11:58
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - TV (Remote entity)
@@ -64,7 +64,7 @@ blueprint:
     already has the commands you want to use set up on it.
 
 
-    Build: 2026-10-14 11:58
+    Build: 2026-10-15 10:05
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -443,7 +443,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain learned command name, sent via `remote.send_command`
             to the device above, same as the named fields above - use this

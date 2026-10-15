@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-14 11:58
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - Disc Player (Remote entity)
@@ -54,7 +54,7 @@ blueprint:
     already has the commands you want to use set up on it.
 
 
-    Build: 2026-10-14 11:58
+    Build: 2026-10-15 10:05
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_discplayer_remote.yaml
   domain: script
   homeassistant:
@@ -335,7 +335,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain learned command name, sent via `remote.send_command`
             to the device above, same as the named fields above - use this
