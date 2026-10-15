@@ -72,14 +72,6 @@ its own and turn them back into normal key presses:
 
 You can change a slot's key later without re-teaching the remote.
 
-For buttons that should start an activity (like Harmony's activity
-buttons), set the slot's key to `activity_1` ... `activity_8`. Then, in the
-router Blueprint's **Activity buttons** section, pair that key with the
-Activity Source Selector option it should select. It works from Off too,
-and your "WHARP - Start Activity" automation does the rest. Any other key
-name can be paired the same way (e.g. `red` → "Watch TV"). A paired key is
-then used only to pick its activity, not routed to the active source.
-
 The codes are extended NEC with a WHARP-specific address, picked with
 **IR Code Set** (four sets). If a device of yours ever reacts to a Teach
 burst, or the receiver's logs show something else already using that

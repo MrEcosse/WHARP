@@ -1,7 +1,7 @@
 # =============================================================================
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: IR key slots ("learned IR buttons" -> WHARP keys).
-# Build: 2026-10-15-09-12
+# Build: 2026-10-15-09-10
 # =============================================================================
 #
 # For remotes whose extra buttons can only send *learned* IR (no RF/USB code
@@ -123,14 +123,6 @@ select:
       - "zoom_out"
       - "trk_plus"
       - "trk_minus"
-      - "activity_1"
-      - "activity_2"
-      - "activity_3"
-      - "activity_4"
-      - "activity_5"
-      - "activity_6"
-      - "activity_7"
-      - "activity_8"
       - "page_up"
       - "page_down"
       - "page_home"
