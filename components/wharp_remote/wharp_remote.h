@@ -23,7 +23,7 @@ static const char *TAG = "wharp_remote";
 // flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
 // tracks the whole device config; this one tracks just this component's source). Logged once
 // at the top of setup() - see below.
-static const char *const WHARP_REMOTE_BUILD = "2026-10-14-10-21";
+static const char *const WHARP_REMOTE_BUILD = "2026-10-15-09-12";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -44,6 +44,10 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "zoom_in", "zoom_out",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
+    // Activity buttons - no HID code of their own; fired via the IR key slots
+    // (wharp-ir-keys.yaml) and mapped to an activity in the router Blueprint.
+    "activity_1", "activity_2", "activity_3", "activity_4",
+    "activity_5", "activity_6", "activity_7", "activity_8",
     // Paging (keyboard page)
     "page_up", "page_down", "page_home", "page_end", "insert", "delete",
     // Plain keyboard (only relevant if a real keyboard is ever plugged in)
