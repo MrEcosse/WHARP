@@ -3,9 +3,9 @@
 
 | Remote | Derscription |
 |---|---|
-| ![Remote 01](../assets/air-remote-01.png)  | **Model Number Unknown**<br>This remote has Bluetooth and IR learning capapbilities, but we use it in 'out of the box' mode with its dongle. Do a web image search to find on your favoured shopping site. |
-|![Remote 02](../assets/air-remote-02.png) | **MRSVI MX3**<br>This remote has a full keyboard on the rear which can be used with media players to help search.  This requires that the Home Assistant integration for the device supports text entry.   |
-|![Remote 03](../assets/G20S-PRO.png) | **G20S PRO**<br>The non-Bluetooth version as we only use the communication via the dongle|
+| ![Remote 01](../assets/air-remote-01.png)  | **Model Number Unknown**<br>This remote has Bluetooth and IR learning capapbilities, but we use it in 'out of the box' mode with its dongle. Do a web image search to find on your favoured shopping site. Pros: Feels nice in the hand and DPad easy to use. Enough keys for simple setups.  Cons: Slightly odd volume control arrangement not immediately obvious. No spare keys for activity switching.|
+|![Remote 02](../assets/air-remote-02.png) | **MRSVI MX3**<br>This remote has a full keyboard on the rear which can be used with media players to help search.  This requires that the Home Assistant integration for the device supports text entry.  Pros: Has a keyboard if useful for your set up. Has some spare keys for activity selection. Cons: Feels a bit cheap, DPad not recessed. Coloured buttons are IR only. |
+|![Remote 03](../assets/G20S-PRO.png) | **G20S PRO**<br>The non-Bluetooth version as we only use the communication via the dongle. Pros: Good allround remote, easy in the hand and good DPad.  Page keys are used for Channel changing and are opposite to what you might expect.|
 
 If you are are evaluating another remote for use with WHARP it is possible that it will be supported if not you may need to Buy Me a Coffee so I can get one in to test myself!
 
