@@ -124,6 +124,15 @@ Turns spare keys into one-touch activity buttons that work **at any time**, on o
 
 **Buttons that can only learn IR.** Some remotes have activity-style buttons that send no code of their own until they learn an IR code. With WHARP's [IR key slots](using-ir.md#ir-key-slots-learned-ir-buttons) set up, set a slot's key to `activity_1` (up to `activity_8`), teach that slot to the button, then enter `activity_1` here as the **Key name** with the activity it should start. These key names exist only for this purpose, so they never clash with a real key.
 
+### Keys that run a script (optional)
+
+Hands a key to a script instead of the active device, **at any time**, on or off. You can set up to four. Each needs both the **Key name** and the **Script**.
+
+- The usual use is the `voice` key with the [WHARP Voice Assist](voice-assist.md) script, so you can choose an activity by speaking to a voice device.
+- The script is started with the variables `key`, `active_source` and `system_off`.
+- A key listed here is **not** passed to the active Device Mapper, so (for example) a TV's own voice assistant doesn't open as well. Leave a key out if you want the device to receive it.
+- These keys are checked straight after Power, so they work while the system is off.
+
 ### Device Mappers
 
 This is the main section. There are **10 slots**, each a pair:
@@ -184,10 +193,11 @@ For each press, the Router goes through these steps and stops at the first one t
 
 1. **Reconnect check.** If the remote has only just come back online (after a reboot or Wi-Fi drop), Home Assistant replays its last key. That is ignored.
 2. **Power.** Changes the Activity Source Selector: to the Off state if the system is on, to your chosen activity if it is off.
-3. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
-4. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
-5. **Volume and mute** (punch through only). Sent to the volume script or volume device.
-6. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
+3. **Keys that run a script.** Starts the chosen script, for example Voice Assist.
+4. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
+5. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
+6. **Volume and mute** (punch through only). Sent to the volume script or volume device.
+7. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
 
 The automation runs in **queued** mode, up to 10 presses at a time. Any beyond that are silently dropped.
 

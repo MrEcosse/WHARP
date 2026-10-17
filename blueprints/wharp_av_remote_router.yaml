@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-15 10:05
+# Build: 2026-10-17 09:33
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -19,6 +19,11 @@ blueprint:
     - **Activity keys** (optional) - e.g. a remote's Internet or Media key -
     select a chosen activity at any time, whether the system is on or off.
     Like Power, they only change the Activity Source Selector.
+
+    - **Keys that run a script** (optional) hand a chosen key - such as the
+    `voice` key, which can start the *WHARP - Voice Assist* script - to a
+    script of your choice at any time. The key is handled by Home
+    Assistant and is not passed on to the active device.
 
     - **Volume up / down / mute** go to one dedicated volume control device by
     default ("punch through"), whatever the active source. You can switch this
@@ -40,7 +45,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-15 10:05*
+    *Build: 2026-10-17 09:33*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -425,6 +430,89 @@ blueprint:
           selector:
             text:
 
+    key_scripts_section:
+      name: Keys that run a script (optional)
+      icon: mdi:script-text-play
+      collapsed: true
+      description: >-
+        Hands a remote key to a script instead of the active device, at any
+        time, whether the system is on or off. The usual use is the
+        **voice** key and the *WHARP - Voice Assist* script, so pressing it
+        lets you pick an activity by speaking to your Assist satellite.
+        The script is started with the variables `key`, `active_source` and
+        `system_off`. A key listed here is **not** passed to the active
+        device (so a TV's own voice assistant doesn't open as well), and it
+        is checked straight after Power, ahead of the activity keys.
+      input:
+        key_script_1_name:
+          name: "Script key 1: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_1_script:
+          name: "Script key 1: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_2_name:
+          name: "Script key 2: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_2_script:
+          name: "Script key 2: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_3_name:
+          name: "Script key 3: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_3_script:
+          name: "Script key 3: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_4_name:
+          name: "Script key 4: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_4_script:
+          name: "Script key 4: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+
     activity_section:
       name: Device Mappers
       icon: mdi:script-text
@@ -721,6 +809,14 @@ variables:
   activity_key_5_activity: !input activity_key_5_activity
   activity_key_6_name: !input activity_key_6_name
   activity_key_6_activity: !input activity_key_6_activity
+  key_script_1_name: !input key_script_1_name
+  key_script_1_script: !input key_script_1_script
+  key_script_2_name: !input key_script_2_name
+  key_script_2_script: !input key_script_2_script
+  key_script_3_name: !input key_script_3_name
+  key_script_3_script: !input key_script_3_script
+  key_script_4_name: !input key_script_4_name
+  key_script_4_script: !input key_script_4_script
   activity_device_1_name: !input activity_device_1_name
   activity_device_1_script: !input activity_device_1_script
   activity_device_2_name: !input activity_device_2_name
@@ -781,6 +877,25 @@ actions:
           {% endif %}
         {% endfor %}
         {{ ak.items }}
+      # Script keys: key name -> script entity, for every slot with both
+      # fields filled in. Names are lower-cased and trimmed, as for the
+      # activity keys above.
+      key_scripts: >-
+        {% set ks = namespace(items={}) %}
+        {% for pair in [
+            (key_script_1_name, key_script_1_script),
+            (key_script_2_name, key_script_2_script),
+            (key_script_3_name, key_script_3_script),
+            (key_script_4_name, key_script_4_script),
+           ] %}
+          {% set n = (pair[0] | string) | trim | lower %}
+          {% set sc = (pair[1] | string) | trim %}
+          {% if n != '' and sc != '' %}
+            {% set ks.items = dict(ks.items, **{n: sc}) %}
+          {% endif %}
+        {% endfor %}
+        {{ ks.items }}
+      key_script: "{{ key_scripts.get((key | string) | lower, '') }}"
       # Off-state number keys: digit -> activity, blank ones left out.
       off_number_activities: >-
         {% set od = namespace(items={}) %}
@@ -846,6 +961,23 @@ actions:
                       entity_id: "{{ source_entity }}"
                     data:
                       option: "{{ power_on_source }}"
+
+      # ------------------------------------------- Keys that run a script
+      # Handled before the "ignore keys while off" step so they work while
+      # the system is off, and never passed on to the active device.
+      - alias: Run a script for this key
+        conditions:
+          - condition: template
+            value_template: "{{ key_script != '' }}"
+        sequence:
+          - action: script.turn_on
+            target:
+              entity_id: "{{ key_script }}"
+            data:
+              variables:
+                key: "{{ key }}"
+                active_source: "{{ active_source }}"
+                system_off: "{{ system_off }}"
 
       # -------------------------- Activity keys, and number keys while off
       # Like Power, these only change the Activity Source Selector - the

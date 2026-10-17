@@ -61,7 +61,7 @@ If you have a touch panel in the room you can use this to select the source from
 ![Touchpanel](assets/touchpanel.jpg)<br>
 *_4" Screen running [Tessera](https://tessera-maxgramser.on-forge.com/)_*
 
-You can also select an activity using a voice assistant.
+You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md).
 
 And of course from the Home Assistant companion phone app.  Just create a simple dashboard to select the Activity.
 
@@ -69,7 +69,7 @@ The main aim of the remote is the convenience of simple control such as channel 
 
 ###  Microphone and Mouse Control
 
-On the subject of voice control, the remotes’ microphone cannot currently communicate with Home Assistant, and future support is uncertain. However, you can use the remote’s microphone button to wake your voice assistant.
+On the subject of voice control, the remotes’ microphone cannot currently communicate with Home Assistant, and future support is uncertain. However, you can use the remote’s microphone button to wake your voice assistant and choose an activity by speaking. See [Voice Assist](/docs/voice-assist.md).
 
 Although these remotes are often called Air Mice, WHARP ignores their gyroscopic movement.
 
@@ -149,6 +149,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/off-activity-blueprint.md` | Installing and configuring the Off Activity blueprint. |
 | `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
+| `docs/voice-assist.md` | Choosing an activity by voice, using the remote's microphone key and an Assist satellite. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
