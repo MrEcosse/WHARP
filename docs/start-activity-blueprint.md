@@ -157,6 +157,28 @@ Sets the room for this activity.
 
 The *always* actions run first, then the sun-up or sun-down actions. A scene or script can be run with **Scene > Turn on** or **Script > Turn on**.
 
+### When leaving this activity
+
+Tidies up after this activity when the selector moves away from it, to another activity or to Off. Without it, a streamer that was playing a show carries on in the background, perhaps through several episodes, after you have switched to something else.
+
+| Field | What it does |
+|---|---|
+| **Leaving actions** | Use *+ Add action* for whatever suits each device this activity used. |
+
+Pick the action that suits the device:
+
+- **Media player > Pause** for most streamers and media players.
+- **Home**, sent with *Remote > Send command* or the device's own action, where pause is a toggle. On a Roku, for example, pausing something that is already paused would start it playing again.
+- **Media player > Stop** for a CD or disc player, if you'd rather it stopped than paused.
+
+Points to know:
+
+- There is nothing else to set up. The blueprint reads the selector and this activity's option from the **Start when** trigger, so that trigger must be a **State** trigger with **To** set.
+- The leaving actions run at the same time as the next activity starts.
+- If the next activity uses the same device, that device receives the leaving actions too. Moving from Netflix to Prime Video on the same Fire TV, a pause on the way out doesn't matter. Choose actions that are harmless in that case.
+- When you leave to Off, these actions run alongside the [Off Activity](off-activity-blueprint.md) automation.
+- If you leave this section empty, nothing extra happens. The automation still shows a short run in its traces each time you leave the activity, which you can ignore.
+
 ---
 
 ## How a run works
@@ -164,8 +186,9 @@ The *always* actions run first, then the sun-up or sun-down actions. A scene or 
 1. **System power.** If a master switch is set and off, it is turned on and the blueprint waits for the ready indicator or the fixed time.
 2. **Devices, in parallel.** The display, source, both intermediate devices, the *Other devices* actions and (if you chose *Straight away*) the lights and drapes actions all start together. Each device powers on, waits for its own ready state and then selects its input.
 3. **Lights and drapes.** If you chose *At the end*, they run once the steps above have finished.
+4. **Leaving.** Later, when the selector moves away from this activity, the *When leaving this activity* actions run. Nothing else in the blueprint runs at that point.
 
-The automation uses **restart** mode. If the same activity is selected again while it is still running, the run starts over.
+The automation uses **restart** mode. If the same activity is selected again while it is still running, the run starts over. Leaving the activity while it is still starting also stops the start run, and the leaving actions run instead.
 
 ---
 
@@ -182,6 +205,7 @@ An example for a cinema room where a TV is shown through an AV receiver. Your en
 | Intermediate device 1 | Device and ready indicator: the AV receiver, ready when *On*. Custom input action: select the receiver's TV audio source. |
 | Other devices | Turn on the subwoofer sockets. Turn off the projector only if its status reads *on* (an **If-then** block). |
 | Lights and drapes | Always run: run the *lounge in cinema* script. When the sun is up: open the drapes. |
+| When leaving this activity | Not needed: live TV doesn't need pausing. In a *Watch Fire TV* activity you would add *Media player > Pause* on the Fire TV. |
 
 ---
 
@@ -205,6 +229,7 @@ To switch off the system, use the companion [WHARP - Off Activity](off-activity-
 - **An action that fails stops the run.** If one action gives an error, for example a projector that doesn't answer, the automation shows the error in its trace. Wrap actions that may fail in an **If-then**.
 - **Empty devices are skipped.** A device with no input source and no custom input action is powered on, then left alone. Blank sections do nothing.
 - **Key presses go to the new device straight away.** Because the selector changes first, the WHARP remote router may send keys to the new source while it is still powering up.
+- **Tidying up is done by the activity you leave.** Each activity pauses or stops its own devices in *When leaving this activity*, so you don't need to add "pause everything else" to every activity.
 - **Several rooms.** Use a separate selector helper for each room, and choose that room's helper in each activity's trigger.
 
 ---
@@ -223,4 +248,6 @@ Open **Settings > Automations & scenes**, select the activity, then **Traces**. 
 | The master step doesn't wait | The ready indicator is always available, even without power. Choose a device that is powered by the master switch. |
 | The master step waits for the full time | You chose *On* for a device that isn't turned on until later in the run. Choose *Available*, or a different indicator. |
 | Source name doesn't work | The name must match `source_list` exactly and the device must be a media player. For anything else, use a *Custom input action*. |
+| The leaving actions don't run | The section only works when the **Start when** trigger is a **State** trigger on the selector with **To** set to this activity's option. Check the trace of this activity's automation after leaving it. |
+| A device starts playing again when I leave | Its pause command is a toggle, and it was already paused. Use a **Home** or **Stop** command instead. |
 | An old scene stopped running | Scene and script drop-downs were replaced by action lists. Add **Script > Turn on** or **Scene > Turn on** to the lights and drapes section instead. |
