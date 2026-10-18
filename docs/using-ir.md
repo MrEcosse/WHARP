@@ -32,6 +32,8 @@ Of course if you put your boards into a case you need to make sure the IR blaste
 
 Some remotes have buttons that only send IR codes they have learned. They have no code of their own, so the WHARP dongle never sees them. With both the transmitter and receiver connected, WHARP can give those buttons a code to learn and turn them back into normal WHARP keys. No extra automations are needed.
 
+> **All three IR packages are required.** `wharp_ir_keys` only works alongside **both** `wharp_ir_transmitter` and `wharp_ir_receiver`: it sends its teach codes through the transmitter and listens for them on the receiver. If either is missing, ESPHome stops with a config error (about a missing `ir_tx` or `ir_rx`) and nothing compiles. If you don't need learned-IR buttons, leave `wharp_ir_keys` out; the two hardware packages work fine on their own.
+
 Add the `wharp_ir_keys` package to your ESPHome YAML (it is in the example YAML, commented out, under the two IR packages) and upload. In the WHARP device's **Configuration** section in Home Assistant you will then see:
 
 - **IR Slot 1 to 12 Key** - the WHARP key each slot fires, for example `guide`, `red` or `f1`.

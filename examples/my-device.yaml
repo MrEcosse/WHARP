@@ -33,7 +33,8 @@ packages:
   #   ref: main
   #   files: [packages/wharp-ir-receiver.yaml]
   #   refresh: 1d
-  # Needs BOTH IR packages above. Adds 12 "learned IR button" slots - see
+  # Needs BOTH IR packages above (wharp_ir_tx AND wharp_ir_rx) enabled, or
+  # ESPHome will fail to compile. Adds 12 "learned IR button" slots - see
   # docs/using-ir.md "IR key slots":
   # wharp_ir_keys:
   #   url: https://github.com/MrEcosse/WHARP

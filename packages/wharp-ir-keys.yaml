@@ -1,7 +1,7 @@
 # =============================================================================
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: IR key slots ("learned IR buttons" -> WHARP keys).
-# Build: 2026-10-15-14-50
+# Build: 2026-10-18-09-10
 # =============================================================================
 #
 # For remotes whose extra buttons can only send *learned* IR (no RF/USB code
@@ -36,8 +36,10 @@
 # codes WHARP's own transmitter sends to your AV gear never come back as
 # key presses. Codes received during a Teach burst are ignored too.
 #
-# REQUIRES wharp-core.yaml, wharp-ir-transmitter.yaml and
-# wharp-ir-receiver.yaml (this package uses their ir_tx / ir_rx ids).
+# REQUIRES wharp-core.yaml AND BOTH IR packages, wharp-ir-transmitter.yaml
+# and wharp-ir-receiver.yaml (this package uses their ir_tx / ir_rx ids).
+# If either IR package is missing, the config will NOT compile (ESPHome
+# reports a missing ir_tx / ir_rx id). Include all three together.
 #
 # Include from your own device YAML with:
 #   packages:
