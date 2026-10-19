@@ -13,9 +13,11 @@ WHARP changes that. It works with inexpensive ‘Air Mouse’ remotes, keeps all
 
 A wide range of airmouse remotes are available, so you should be able to find one that suits your needs. We have some recommendations that have been tested as working.
 
+WHARP extends well beyond the physical remote.  There are Blueprints to help you create an intelligent AV control system with multiple devices and activities, all within Home Assistant.
+
 
 ##  How it works
-WHARP uses Home Assistant to turn an inexpensive, basic airmouse remotes into a smart controller.
+WHARP uses Home Assistant and ESPHome to turn an inexpensive, basic airmouse remotes into a smart controllers.
 
 The remote communicates with its dongle, while the ESP32 board captures each key press and sends it to Home Assistant. Home Assistant can then use those inputs to trigger any action in your home.
 
@@ -61,7 +63,7 @@ If you have a touch panel in the room you can use this to select the source from
 ![Touchpanel](assets/touchpanel.jpg)<br>
 *_4" Screen running [Tessera](https://tessera-maxgramser.on-forge.com/)_*
 
-You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md).
+You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md). Home Assistant Voice works best for this.
 
 And of course from the Home Assistant companion phone app.  Just create a simple dashboard to select the Activity.
 
