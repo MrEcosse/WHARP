@@ -79,6 +79,26 @@ Everything is optional except the remote and the Activity Selector.
 | **Remote** | The remote's *Key Pressed* event entity. Choosing it also tells this automation which physical remote to listen to. |
 | **Power / Volume up / Volume down / Mute key name** | The key names the Router treats as those functions. The defaults (`power`, `volume_up`, `volume_down`, `mute`) match WHARP, so you normally leave them alone. |
 
+### Key translations (optional)
+
+Changes one key the remote sends into a different key, before anything else in the Router looks at it. You can set up to eight. Each needs both **Key the remote sends** and **Key to pass on**.
+
+Use it to make a remote's keys match the names your Device Mappers already expect. For example, the G23 Pro's coloured buttons send `f1` to `f4`. Translate them like this and every Device Mapper treats them as the coloured keys:
+
+| Translation | Key the remote sends | Key to pass on |
+|---|---|---|
+| 1 | `f1` | `red` |
+| 2 | `f2` | `green` |
+| 3 | `f3` | `yellow` |
+| 4 | `f4` | `blue` |
+
+- The translated key is what **everything else** sees: Power, volume, number keys, Activity keys, script keys and the Device Mappers. You can even translate a key into `power`.
+- Translations apply to **this remote only**. Another remote's Router has its own set, so each remote can differ.
+- A key is translated once. `f1` to `f2` and `f2` to `red` does not turn `f1` into `red`.
+- Single letters are case-sensitive, so `a` and `A` are different keys. Other names ignore capitals.
+- A slot with only one field filled in does nothing.
+- See [WHARP Key Names](key-names.md) for the names you can use.
+
 ### System and source state
 
 | Field | What to enter |
@@ -193,12 +213,13 @@ Listen to Kodi:
 For each press, the Router goes through these steps and stops at the first one that applies.
 
 1. **Reconnect check.** If the remote has only just come back online (after a reboot or Wi-Fi drop), Home Assistant replays its last key. That is ignored.
-2. **Power.** Changes the Activity Source Selector: to the Off state if the system is on, to your chosen activity if it is off.
-3. **Keys that run a script.** Starts the chosen script, for example Voice Assist.
-4. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
-5. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
-6. **Volume and mute** (punch through only). Sent to the volume script or volume device.
-7. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
+2. **Key translations.** If the key matches a translation, it is replaced by the key you chose. Every step below sees the translated key.
+3. **Power.** Changes the Activity Source Selector: to the Off state if the system is on, to your chosen activity if it is off.
+4. **Keys that run a script.** Starts the chosen script, for example Voice Assist.
+5. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
+6. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
+7. **Volume and mute** (punch through only). Sent to the volume script or volume device.
+8. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
 
 The automation runs in **queued** mode, up to 10 presses at a time. Any beyond that are silently dropped.
 
@@ -212,6 +233,7 @@ The automation runs in **queued** mode, up to 10 presses at a time. Any beyond t
 | System and source state | Selector: *Cinema Source Selected*. Off state: `Off`. Ignore keys while off: on |
 | Power key | Activity to start: `Watch TV` |
 | Volume and mute | Punch through, volume control device: the AV receiver |
+| Key translations | `f1`: `red`, `f2`: `green`, `f3`: `yellow`, `f4`: `blue` (for a remote whose coloured buttons send F1 to F4) |
 | Select an activity while off | Key 1: `Watch TV`. Key 2: `Watch Fire TV`. Key 3: `Watch Bluray` |
 | Activity keys | `browser`: `Watch Fire TV`. `player`: `Watch Bluray` |
 | Device Mappers | Source 1: `Watch TV`, mapper: the LG TV script. Source 2: `Watch Fire TV`, mapper: the Fire TV script. Source 3: `Watch Bluray`, mapper: the disc player script |
@@ -243,5 +265,6 @@ Press Power from standby and *Watch TV* starts. Press 2 and *Watch Fire TV* star
 | A key works for one activity but not another. | Each activity needs its own Device Mapper slot. Check the **Source** name for the one that doesn't work. |
 | A key that should go to the device does something else. | It is probably listed under *Activity keys* or *Select an activity while off*. Remove it there. |
 | A learned-IR activity button does nothing. | Check the WHARP log shows `IR ... slot N` when you press it. If it says no key is assigned, set the slot's key on the WHARP device page. If the key is `activity_N`, check it is entered under *Activity keys* with an activity. |
+| A translated key does nothing, or does the original thing. | Check both fields of the slot are filled in and the names match what WHARP reports. A key is translated once only, so chains such as `f1` to `f2` to `red` don't work. Single letters are case-sensitive. |
 | Keys arrive late or are skipped. | Presses are queued, up to 10. A slow device integration will lag behind quick presses. |
 | A key fires once when Home Assistant restarts. | Expected. The Router ignores it. |

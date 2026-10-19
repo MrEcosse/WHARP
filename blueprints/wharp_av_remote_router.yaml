@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-17 09:33
+# Build: 2026-10-19 14:30
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -7,6 +7,10 @@ blueprint:
     ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or
     Z-Wave button does) to whichever AV source is currently active.
 
+
+    - **Key translations** (optional) change one received key into another
+    before anything else happens, e.g. a remote's F1 to F4 buttons into
+    `red`, `green`, `yellow` and `blue`. They apply to this remote only.
 
     - **Power** sets the Activity Source Selector to one chosen activity when
     the system is Off, and to the Off state when it is On - a "WHARP - Start
@@ -45,7 +49,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-17 09:33*
+    *Build: 2026-10-19 14:30*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -97,6 +101,161 @@ blueprint:
             The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Mute. The default
             matches WHARP, so you normally leave it alone.
           default: mute
+          selector:
+            text:
+
+    key_translation_section:
+      name: Key translations (optional)
+      icon: mdi:swap-horizontal
+      collapsed: true
+      description: >-
+        Changes one key the remote sends into a different key, **before**
+        anything else in this automation looks at it. Power, volume, number
+        keys, Activity keys, script keys and the Device Mappers all see the
+        translated key, as if the remote had sent it. Use it to make a
+        remote's keys match the names your Device Mappers expect, for
+        example translating a remote's `f1`, `f2`, `f3` and `f4` buttons
+        into `red`, `green`, `yellow` and `blue`.
+
+
+        Each translation has two fields: the key the remote **sends**, and
+        the key to **pass on instead**. Both must be filled in. Type the
+        names as WHARP reports them - see the
+        [list of WHARP key names](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md).
+        Single letters are case-sensitive (`a` and `A` are different keys);
+        other names are not. A key is translated once only, so translations
+        cannot be chained.
+
+
+        Translations apply to this remote only. If you use several remotes,
+        each automation has its own set.
+      input:
+        key_translation_1_from:
+          name: "Translation 1: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_1_to:
+          name: "Translation 1: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_2_from:
+          name: "Translation 2: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_2_to:
+          name: "Translation 2: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_3_from:
+          name: "Translation 3: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_3_to:
+          name: "Translation 3: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_4_from:
+          name: "Translation 4: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_4_to:
+          name: "Translation 4: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_5_from:
+          name: "Translation 5: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_5_to:
+          name: "Translation 5: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_6_from:
+          name: "Translation 6: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_6_to:
+          name: "Translation 6: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_7_from:
+          name: "Translation 7: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_7_to:
+          name: "Translation 7: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_8_from:
+          name: "Translation 8: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_8_to:
+          name: "Translation 8: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
           selector:
             text:
 
@@ -779,6 +938,22 @@ variables:
   key_vol_up: !input key_vol_up
   key_vol_down: !input key_vol_down
   key_mute: !input key_mute
+  key_translation_1_from: !input key_translation_1_from
+  key_translation_1_to: !input key_translation_1_to
+  key_translation_2_from: !input key_translation_2_from
+  key_translation_2_to: !input key_translation_2_to
+  key_translation_3_from: !input key_translation_3_from
+  key_translation_3_to: !input key_translation_3_to
+  key_translation_4_from: !input key_translation_4_from
+  key_translation_4_to: !input key_translation_4_to
+  key_translation_5_from: !input key_translation_5_from
+  key_translation_5_to: !input key_translation_5_to
+  key_translation_6_from: !input key_translation_6_from
+  key_translation_6_to: !input key_translation_6_to
+  key_translation_7_from: !input key_translation_7_from
+  key_translation_7_to: !input key_translation_7_to
+  key_translation_8_from: !input key_translation_8_from
+  key_translation_8_to: !input key_translation_8_to
   power_on_source: !input power_on_source
   volume_routing_mode: !input volume_routing_mode
   volume_entity: !input volume_entity
@@ -852,7 +1027,49 @@ actions:
          trigger.from_state.state not in ['unavailable', 'unknown'] }}
 
   - variables:
-      key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
+      # The key exactly as the remote's event entity reported it.
+      raw_key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
+      # Key translations: received key -> key to pass on, for every slot with
+      # both fields filled in. Names are trimmed. exact_translations is matched
+      # exactly (so "a" and "A" stay different keys); the lower-cased copy is a
+      # fallback for multi-character names only, so a stray capital typed into
+      # the blueprint (e.g. "F1") can't cause a silent mismatch.
+      key_translations: >-
+        {% set kt = namespace(items={}) %}
+        {% for pair in [
+            (key_translation_1_from, key_translation_1_to),
+            (key_translation_2_from, key_translation_2_to),
+            (key_translation_3_from, key_translation_3_to),
+            (key_translation_4_from, key_translation_4_to),
+            (key_translation_5_from, key_translation_5_to),
+            (key_translation_6_from, key_translation_6_to),
+            (key_translation_7_from, key_translation_7_to),
+            (key_translation_8_from, key_translation_8_to),
+           ] %}
+          {% set f = (pair[0] | string) | trim %}
+          {% set o = (pair[1] | string) | trim %}
+          {% if f != '' and o != '' %}
+            {% set kt.items = dict(kt.items, **{f: o}) %}
+          {% endif %}
+        {% endfor %}
+        {{ kt.items }}
+      # The key every later step works with: translated if a slot matches,
+      # otherwise exactly what the remote sent.
+      key: >-
+        {% set rk = raw_key | string %}
+        {% if rk in key_translations %}
+          {{ key_translations[rk] }}
+        {% else %}
+          {% set ns = namespace(found='') %}
+          {% if rk | length > 1 %}
+            {% for f, o in key_translations.items() %}
+              {% if f | length > 1 and f | lower == rk | lower %}
+                {% set ns.found = o %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.found if ns.found != '' else rk }}
+        {% endif %}
       active_source: "{{ states(source_entity) if source_entity else 'unknown' }}"
       system_off: "{{ active_source | lower == off_state | lower }}"
       system_on: "{{ not system_off and active_source not in ['unavailable', 'unknown'] }}"
