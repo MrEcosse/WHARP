@@ -118,6 +118,7 @@ Lets the number keys choose an activity from standby. For each of **Key 1** to *
 Turns spare keys into one-touch activity buttons that work **at any time**, on or off. You can set up to six. Each needs both the **Key name** and the **Activity**.
 
 - Key names are lower case, as WHARP reports them, for example `browser`, `player` or `f5`. See [WHARP Key Names](key-names.md) for the full list.
+- Letter keys, `tab` and the other keys of a remote's keyboard work here too, so a remote whose spare buttons send `a`, `b`, `c` or `tab` can use them as activity buttons. Remember that key names are case-sensitive.
 - Not sure what a key is called? Press it, then open the remote's event entity in **Developer tools > States** and read its `event_type` attribute.
 - A key listed here is no longer passed to the active Device Mapper.
 - Selecting the activity that is already running does nothing.

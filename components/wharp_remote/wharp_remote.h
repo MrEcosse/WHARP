@@ -23,7 +23,7 @@ static const char *TAG = "wharp_remote";
 // flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
 // tracks the whole device config; this one tracks just this component's source). Logged once
 // at the top of setup() - see below.
-static const char *const WHARP_REMOTE_BUILD = "2026-10-15-09-45";
+static const char *const WHARP_REMOTE_BUILD = "2026-10-19-14-20";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -44,6 +44,8 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "zoom_in", "zoom_out",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
+    // Middle mouse button in gyro (air mouse) mode - left/right clicks report as ok/back
+    "mouse_middle",
     // Activity buttons - no HID code of their own; fired via the IR key slots
     // (wharp-ir-keys.yaml) and paired with an activity in the router Blueprint's "Activity keys".
     "activity_1", "activity_2", "activity_3", "activity_4",
@@ -541,11 +543,12 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     uint8_t newly_pressed = buttons & (uint8_t) ~prev_buttons_;
     prev_buttons_ = buttons;
 
-    // In gyro mode this remote sends its OK and Back buttons as a left/right click; report
-    // them as "ok"/"back" so automations see the same events as in keyboard mode.
+    // In gyro mode these remotes send their OK and Back buttons as a left/right click; report
+    // them as "ok"/"back" so automations see the same events as in keyboard mode. The middle
+    // button has no keyboard-mode equivalent, so it keeps its own name (remote #4, G23 Pro).
     if (newly_pressed & 0x01) handle_keypress("ok", hex);
     if (newly_pressed & 0x02) handle_keypress("back", hex);
-    if (newly_pressed & 0x04) handle_keypress("unknown", "mouse_middle", hex);
+    if (newly_pressed & 0x04) handle_keypress("mouse_middle", hex);
 
     if (len == 5) {
       int8_t wheel = (int8_t) data[4];

@@ -54,6 +54,7 @@ Key names are **case-sensitive**. Almost all are lower case. The only upper-case
 | `volume_up` `volume_down` `mute` | Volume. Holding volume up or down repeats, speeding up the longer it is held. |
 | `channel_up` `channel_down` | Channel / Page up and down |
 | `trk_plus` `trk_minus` | The scroll wheel or scroll buttons on some air-mouse remotes |
+| `mouse_middle` | The middle mouse button on remotes that have one, in gyro (air mouse) mode. Left and right clicks report as `ok` and `back`. |
 
 ## Power, colour and shortcut keys
 
