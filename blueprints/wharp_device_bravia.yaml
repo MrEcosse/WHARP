@@ -1,0 +1,311 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-19 09:37
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Sony Bravia TV (braviatv)
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_bravia.yaml
+  description: >-
+    Turns a WHARP key name into a Sony Bravia TV remote command via Home
+    Assistant's official `braviatv` integration (LAN, no IR involved).
+    Create one of these per TV, then point a slot in the WHARP AV Remote
+    Router blueprint at the script it creates - the router passes it the
+    WHARP key name, and this script works out which command to send.
+
+
+    **Before you use this mapper:** it does nothing on its own - it only
+    drives the **Sony Bravia TV** integration (Settings > Devices &
+    services > Add integration), which must already be set up and
+    **confirmed working**. Try the media player's volume buttons, and a
+    `remote.send_command` action with `Home` in Developer Tools, before
+    you try WHARP. The integration offers two ways to pair: a PIN, or a
+    Pre-Shared Key set on the TV under Settings > Network > Home Network
+    Setup > IP Control, which its documentation describes as the more
+    reliable choice.
+
+
+    **How it works.** Most keys are sent as the TV's own remote-control
+    command names (`Up`, `Confirm`, `Return`, `Num1` and so on) with
+    `remote.send_command` on the remote entity. Volume, mute and power go
+    through the media player entity instead. Power On and Power Off are
+    **discrete** commands, so they are safe to repeat; the `power` key
+    toggles according to the TV's real state, which the integration polls.
+
+
+    **The list of commands depends on your TV model.** Names the TV doesn't
+    know are not an error here - Home Assistant just writes a line to its
+    log listing every command your TV *does* accept. To see that list on
+    purpose, send a made-up command such as `Test` from Developer Tools,
+    then read the log. The names used below are the common ones, and
+    the less common ones (Guide, Options, Display and so on) may be
+    called something slightly different on your TV; fix any of those with
+    Key overrides.
+
+
+    Not mapped by default, but available through Key overrides: direct
+    HDMI selection (`Hdmi1` - `Hdmi4`, or `media_player.select_source`),
+    `Netflix` and the other app buttons, launching an app or channel with
+    `media_player.play_media`, `Teletext`, `Help`, `Wide` and more. See
+    Key overrides below.
+
+
+    Requires Home Assistant 2024.10 or newer and the `braviatv`
+    integration already set up for this TV.
+
+
+    Build: 2026-10-19 09:37
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television
+      collapsed: false
+      input:
+        remote_entity:
+          name: TV remote
+          description: >-
+            The remote entity from the Sony Bravia TV integration for this
+            TV. Most keys are sent through it.
+          selector:
+            entity:
+              filter:
+                - integration: braviatv
+                  domain: remote
+        media_player_entity:
+          name: TV media player
+          description: >-
+            The media player entity from the same TV. Used for volume,
+            mute and power.
+          selector:
+            entity:
+              filter:
+                - integration: braviatv
+                  domain: media_player
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain command name as your TV reports it (case matters),
+            sent via `remote.send_command` to the TV remote above, same as
+            this mapper's own built-in keys. Common extras: `Hdmi1` -
+            `Hdmi4`, `Netflix`, `Teletext`, `Help`, `Wide`, `Audio`,
+            `Favorites`; or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` and `data`, to call any other action for that key.
+            If `entity_id` is left out, an action starting `media_player.`
+            goes to the TV media player and anything else to the TV
+            remote; set `entity_id` to `""` for an action that takes no
+            entity.
+
+            Anything listed here is used instead of this mapper's own
+            built-in mapping for that key; anything not listed falls back
+            to the built-in mapping, then to being logged and ignored.
+
+            Example:
+            ```yaml
+            guide: EPG
+            play_pause: Play
+            blue: Hdmi1
+            internet:
+              action: media_player.select_source
+              data:
+                source: HDMI 2
+            player:
+              action: media_player.play_media
+              data:
+                media_content_type: app
+                media_content_id: Netflix
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  remote_entity: !input remote_entity
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+
+  # This mapper's own defaults. A plain string is the TV's own command
+  # name, sent with remote.send_command to the TV remote. A mapping gives
+  # an action (and optionally entity_id/data); a media_player.* action with
+  # no entity_id goes to the TV media player.
+  #
+  # Command names the Bravia documentation lists: Up, Down, Left, Right,
+  # Confirm, Return, Home, Exit, Rewind, Forward, ActionMenu, SyncMenu,
+  # Num0 - Num9. Play, Pause, Stop, Next, Prev, ChannelUp and ChannelDown
+  # are the names the integration itself sends. The rest (Display, Options,
+  # EPG, Red/Green/Yellow/Blue, SubTitle, Audio, Input) are the common Sony
+  # names but depend on the TV model, so check your TV's list if one does
+  # nothing.
+  #
+  # ok / enter / keypad_enter send Confirm.
+  # back sends Return; menu sends ActionMenu (the quick-settings menu).
+  # guide sends EPG - some models call it GGuide.
+  # display and info both send Display.
+  # play_pause sends Pause: the TV's playing / paused state isn't
+  # available, so there's no real toggle. Override it to Play if you
+  # prefer.
+  # power_on / power_off call the media player's turn_on / turn_off, which
+  # are discrete (turn_on also sends Wake-on-LAN). power toggles using the
+  # TV's real state.
+  # mute: the TV only has a mute toggle; Home Assistant needs an
+  # is_volume_muted value, so true is sent and the TV toggles regardless.
+  # page_up / page_down are treated as Channel+ / Channel-.
+  builtin_commands:
+    up: Up
+    down: Down
+    left: Left
+    right: Right
+    ok: Confirm
+    enter: Confirm
+    keypad_enter: Confirm
+    back: Return
+    home: Home
+    menu: ActionMenu
+    exit: Exit
+    escape: Exit
+    esc: Exit
+    guide: EPG
+    display: Display
+    info: Display
+    options: Options
+    input: Input
+    source: Input
+    red: Red
+    green: Green
+    yellow: Yellow
+    blue: Blue
+    subtitle: SubTitle
+    captions: SubTitle
+    audio: Audio
+    play: Play
+    pause: Pause
+    play_pause: Pause
+    stop: Stop
+    fast_forward: Forward
+    rewind: Rewind
+    next: Next
+    previous: Prev
+    channel_up: ChannelUp
+    channel_down: ChannelDown
+    page_up: ChannelUp
+    page_down: ChannelDown
+    power: {action: media_player.toggle}
+    power_on: {action: media_player.turn_on}
+    power_off: {action: media_player.turn_off}
+    volume_up: {action: media_player.volume_up}
+    volume_down: {action: media_player.volume_down}
+    mute: {action: media_player.volume_mute, data: {is_volume_muted: true}}
+    "0": Num0
+    "1": Num1
+    "2": Num2
+    "3": Num3
+    "4": Num4
+    "5": Num5
+    "6": Num6
+    "7": Num7
+    "8": Num8
+    "9": Num9
+    keypad_0: Num0
+    keypad_1: Num1
+    keypad_2: Num2
+    keypad_3: Num3
+    keypad_4: Num4
+    keypad_5: Num5
+    keypad_6: Num6
+    keypad_7: Num7
+    keypad_8: Num8
+    keypad_9: Num9
+
+  # key_overrides always wins. Otherwise the built-in default. Otherwise
+  # none, meaning "not recognised" - either can be a plain string or a
+  # mapping.
+  #
+  # key | string, both places below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string, because the WHARP AV
+  # Remote Router's own `key` variable goes through a template, and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number. Without this, every number key would silently miss its entry
+  # (a string-keyed dict looked up with an int key).
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else builtin_commands.get(key | string) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'remote.send_command' }}
+          # An explicit entity_id (even "") wins. Otherwise a media_player.*
+          # action goes to the TV media player, anything else to the TV
+          # remote.
+          call_entity: >-
+            {% if command_entry is mapping and command_entry.entity_id is defined %}
+              {{ command_entry.entity_id }}
+            {% elif command_entry is mapping and (command_entry.action | string).startswith('media_player.') %}
+              {{ media_player_entity }}
+            {% else %}
+              {{ remote_entity }}
+            {% endif %}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data rather than a separate target:
+          # block, and only when call_entity is non-empty - lets a Key
+          # overrides mapping call a service with no entity at all by
+          # setting entity_id: "" explicitly.
+          #
+          # command_entry | string for the plain case: a command name that
+          # is all digits would otherwise arrive as an int.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping else [('command', command_entry | string)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_bravia
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ remote_entity }}
