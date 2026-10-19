@@ -81,9 +81,9 @@ Although these remotes are often called Air Mice, WHARP ignores their gyroscopic
 
 | Image | Description |
 |---|---|
-| ![S3 Board](assets/ESP32-S3.avif) | **S3 Development Board**<br>The expansion board is not necessary, and cases are also available for the board.<br>US $10 |
-| ![Remote 01](assets/air-remote-01.png) ![Remote 02](assets/air-remote-02.png) | **Air Mouse Remote Control**<br>There are many models available, and the ones that have been tested are listed in [supported remotes](/docs/remotes-known-to-work.md). You need one with a dongle, not just Bluetooth or infrared.<br>Approx. US $9.50 |
-| ![OTG](assets/otg-dongle.png) | **OTG Adapter**<br>Converts the USB output on the board to USB-A for the dongle. You can also use an OTG lead if you are powering your ESP32 board via USB.<br>US $1 |
+| ![S3 Board](assets/ESP32-S3.avif) ![Cased 01](assets/wharp-cased-01.jpg) ![Cased 02](assets/wharp-cased-02.jpg)| **S3 Development Board**<br>You need the board with two USB ports as shown.  Whilst 8MB is fine, 16MB gives the headroom for further expansion. Cases are available which give a more finished look.<br>US $10 |
+| ![Remotes](assets/wharp-remotes-2.png)  | **Air Mouse Remote Control**<br>There are many models available, and the ones that have been tested are listed in [supported remotes](/docs/remotes-known-to-work.md). You need one with a dongle, not just Bluetooth or infrared.<br>Approx. US $9.50 |
+| ![OTG](assets/otg-dongle.png) | **OTG Adapter**<br>Converts the USB output on the board to USB-A for the dongle. You can also use an OTG lead if you are powering your ESP32 board via USB as shown above.<br>From US $1 |
 | ![TX-RX](assets/ir-rx-tx.png) ![IR Blaster](assets/ir-blaster-board.png)| **Optional IR Receiver and Transmitter**<br>You may need these if you have equipment that must be controlled by IR.<br>US $2.25 |
 
 ### Total cost from under US $25!
