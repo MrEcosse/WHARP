@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-15 10:05
+# Build: 2026-10-20 15:36
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - Samsung Infrared TV
@@ -31,11 +31,20 @@ blueprint:
 
 
     The integration gives one **button** entity per remote key plus one
-    **media player**. Volume, mute, channel up/down and play/pause/stop are
-    sent through the media player (selected below). Everything else is a
-    button: pick the button entity for each key you want in the sections
-    below, and leave a picker empty to ignore that key. Channel up/down
-    also answer to a remote's Page+/Page- keys.
+    **media player**. You only need to choose the media player: the
+    buttons that belong to the same TV are found automatically, so Up,
+    Down, OK, the number keys and the rest work without being picked one
+    by one. Volume, mute, channel up/down and play/pause/stop are sent
+    through the media player. Channel up/down also answer to a remote's
+    Page+/Page- keys. To change what a key does, or add one that isn't
+    mapped, use Key overrides.
+
+
+    The buttons are recognised by their entity ids (for example
+    `button.samsung_tv_number_1`), which Home Assistant builds from the
+    English button names. If you have renamed a button, or created the
+    integration with Home Assistant set to another language, a key may not
+    be found - add it under Key overrides.
 
 
     **Power:** `power_on` and `power_off` use the TV media player's turn
@@ -43,17 +52,18 @@ blueprint:
     own discrete On and Off codes, so they are safe to repeat and can't
     leave the TV the wrong way round. Older Home Assistant releases may
     have sent a single toggle code for both - if turning on twice switches
-    the TV off, update Home Assistant. A plain `power` key still presses
-    the Power (toggle) button below, if you pick one.
+    the TV off, update Home Assistant. The plain `power` key is not mapped, because
+    a toggle can't be trusted with an assumed state; map it under Key
+    overrides if you want it.
 
 
-        **Keys the Samsung integration cannot send:** Guide, Menu (see Tools/Settings above), and channel-number entry beyond the digits. Browser, E-Manual and Tools have no WHARP key; use Key overrides. Source selection by name is available through the media player: the example below sends HDMI 1 with `media_player.select_source`.
+    **Keys the Samsung integration cannot send:** Guide, and channel-number entry beyond the digits. The `menu` key presses Settings and `options` presses Tools; point `menu` at Tools instead with Key overrides if you prefer. Browser and E-Manual have no WHARP key; use Key overrides. Source selection by name is available through the media player: the example below sends HDMI 1 with `media_player.select_source`.
 
 
     Requires Home Assistant 2026.6 or newer.
 
 
-    Build: 2026-10-15 10:05
+    Build: 2026-10-20 15:36
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_samsung_infrared.yaml
   domain: script
   homeassistant:
@@ -75,290 +85,6 @@ blueprint:
                 - integration: samsung_infrared
                   domain: media_player
 
-    navigation_section:
-      name: Navigation
-      icon: mdi:arrow-all
-      collapsed: false
-      input:
-        btn_up:
-          name: Up
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_down:
-          name: Down
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_left:
-          name: Left
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_right:
-          name: Right
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_ok:
-          name: OK
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_return:
-          name: Return / Back
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_home:
-          name: Home
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_menu:
-          name: Menu (Tools or Settings)
-          description: >-
-            Samsung has no Menu button - pick Tools or Settings here, or leave empty.
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_exit:
-          name: Exit
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-
-    tv_section:
-      name: TV functions
-      icon: mdi:television-guide
-      collapsed: true
-      input:
-        btn_power:
-          name: Power (toggle)
-          description: >-
-            Sends the TV's toggle code. Prefer the power_on / power_off keys, which use the media player.
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_source:
-          name: Source
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_info:
-          name: Info
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_settings:
-          name: Settings
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_previous_channel:
-          name: Previous channel
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_record:
-          name: Record
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-
-    colour_section:
-      name: Colour and playback buttons
-      icon: mdi:palette
-      collapsed: true
-      input:
-        btn_fast_forward:
-          name: Fast forward
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_rewind:
-          name: Rewind
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_red:
-          name: Red
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_green:
-          name: Green
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_yellow:
-          name: Yellow
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_blue:
-          name: Blue
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_ad_subtitle:
-          name: Subtitle / audio description
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-
-    digits_section:
-      name: Number keys
-      icon: mdi:numeric
-      collapsed: true
-      input:
-        btn_num_0:
-          name: Number 0
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_1:
-          name: Number 1
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_2:
-          name: Number 2
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_3:
-          name: Number 3
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_4:
-          name: Number 4
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_5:
-          name: Number 5
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_6:
-          name: Number 6
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_7:
-          name: Number 7
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_8:
-          name: Number 8
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-        btn_num_9:
-          name: Number 9
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: samsung_infrared
-                  domain: button
-
     overrides_section:
       name: Extra or overridden keys (optional)
       icon: mdi:tune
@@ -367,18 +93,19 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
+            Optional. WHARP key name -> either:
 
             - a plain **button entity id**, pressed with `button.press` -
-            use this for any button not given its own picker above (Browser, E-Manual, Tools); or
+            use this to change which button a key presses, or for a button
+            with no WHARP key (Browser, E-Manual); or
 
             - a mapping giving `action` (required), and optionally
             `entity_id` (defaults to the TV media player above; set it to
             `""` for an action that takes no entity) and `data`, to call
             any other action for that key.
 
-            Anything listed here is used instead of the pickers and the
-            built-in media player keys for that key.
+            Anything listed here is used instead of the automatic button
+            match and the built-in media player keys for that key.
 
             Example:
             ```yaml
@@ -416,60 +143,68 @@ variables:
   media_player_entity: !input media_player_entity
   key_overrides: !input key_overrides
 
-  # WHARP key name -> the button entity picked above. Blank = not set up.
-  # Quoted digit keys: the router's key can arrive as an int, so every
-  # lookup below uses `key | string`.
-  named_buttons:
-    "up": !input btn_up
-    "down": !input btn_down
-    "left": !input btn_left
-    "right": !input btn_right
-    "ok": !input btn_ok
-    "enter": !input btn_ok
-    "keypad_enter": !input btn_ok
-    "back": !input btn_return
-    "home": !input btn_home
-    "menu": !input btn_menu
-    "exit": !input btn_exit
-    "escape": !input btn_exit
-    "esc": !input btn_exit
-    "power": !input btn_power
-    "input": !input btn_source
-    "source": !input btn_source
-    "info": !input btn_info
-    "display": !input btn_info
-    "settings": !input btn_settings
-    "last": !input btn_previous_channel
-    "previous_channel": !input btn_previous_channel
-    "record": !input btn_record
-    "fast_forward": !input btn_fast_forward
-    "rewind": !input btn_rewind
-    "red": !input btn_red
-    "green": !input btn_green
-    "yellow": !input btn_yellow
-    "blue": !input btn_blue
-    "subtitle": !input btn_ad_subtitle
-    "captions": !input btn_ad_subtitle
-    "0": !input btn_num_0
-    "keypad_0": !input btn_num_0
-    "1": !input btn_num_1
-    "keypad_1": !input btn_num_1
-    "2": !input btn_num_2
-    "keypad_2": !input btn_num_2
-    "3": !input btn_num_3
-    "keypad_3": !input btn_num_3
-    "4": !input btn_num_4
-    "keypad_4": !input btn_num_4
-    "5": !input btn_num_5
-    "keypad_5": !input btn_num_5
-    "6": !input btn_num_6
-    "keypad_6": !input btn_num_6
-    "7": !input btn_num_7
-    "keypad_7": !input btn_num_7
-    "8": !input btn_num_8
-    "keypad_8": !input btn_num_8
-    "9": !input btn_num_9
-    "keypad_9": !input btn_num_9
+  # WHARP key name -> the end of its button's entity id (the translated
+  # button name, lower case with underscores). Quoted digit keys: the
+  # router's key can arrive as an int, so every lookup below uses
+  # `key | string`.
+  button_names:
+    "up": up
+    "down": down
+    "left": left
+    "right": right
+    "ok": ok
+    "enter": ok
+    "keypad_enter": ok
+    "back": return
+    "home": home
+    "exit": exit
+    "escape": exit
+    "esc": exit
+    "input": source
+    "source": source
+    "info": info
+    "display": info
+    "settings": settings
+    "menu": settings
+    "tools": tools
+    "options": tools
+    "last": previous_channel
+    "previous_channel": previous_channel
+    "record": record
+    "fast_forward": fast_forward
+    "rewind": rewind
+    "red": red
+    "green": green
+    "yellow": yellow
+    "blue": blue
+    "subtitle": ad_subtitle
+    "captions": ad_subtitle
+    "0": number_0
+    "keypad_0": number_0
+    "1": number_1
+    "keypad_1": number_1
+    "2": number_2
+    "keypad_2": number_2
+    "3": number_3
+    "keypad_3": number_3
+    "4": number_4
+    "keypad_4": number_4
+    "5": number_5
+    "keypad_5": number_5
+    "6": number_6
+    "keypad_6": number_6
+    "7": number_7
+    "keypad_7": number_7
+    "8": number_8
+    "keypad_8": number_8
+    "9": number_9
+    "keypad_9": number_9
+
+  # Every button entity on the same device as the media player, so a
+  # second TV, or an air conditioner, is never mixed up with this one.
+  device_buttons: >-
+    {% set d = device_id(media_player_entity) %}
+    {{ (device_entities(d) | select('match', 'button[.]') | list) if d else [] }}
 
   # Keys sent through the media player. Entries have no entity_id, so the
   # call defaults to media_player_entity.
@@ -491,17 +226,26 @@ variables:
     page_down: {action: media_player.media_previous_track}
 
   # key_overrides always wins (a plain string is a button entity id), then
-  # the button picker for this key, then the media player built-ins, else
-  # none = not recognised. key | string because a digit key can arrive as
-  # a Python int; the button id is trimmed so a blank picker is skipped.
+  # the device's own button for this key, then the media player built-ins,
+  # else none = not recognised. key | string because a digit key can arrive
+  # as a Python int. A button matches when its entity id ends with
+  # _<name>, e.g. button.<tv>_number_1.
   command_entry: >-
     {% set k = key | string %}
     {% set o = key_overrides.get(k) %}
-    {% set b = (named_buttons.get(k, '') | string) | trim %}
+    {% set slug = button_names.get(k, '') | string %}
+    {% set ns = namespace(b='') %}
+    {% if slug != '' %}
+      {% for e in device_buttons %}
+        {% if ns.b == '' and e.endswith('_' ~ slug) %}
+          {% set ns.b = e %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
     {% if o is not none %}
       {{ o if o is mapping else {'action': 'button.press', 'entity_id': (o | string)} }}
-    {% elif b != '' %}
-      {{ {'action': 'button.press', 'entity_id': b} }}
+    {% elif ns.b != '' %}
+      {{ {'action': 'button.press', 'entity_id': ns.b} }}
     {% else %}
       {{ builtin_commands.get(k) }}
     {% endif %}
