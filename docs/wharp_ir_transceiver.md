@@ -3,8 +3,10 @@
 # WHARP IR Transceiver
 
 A low-cost ESP32 infrared transmitter/receiver board that gives Home Assistant an IR blaster. Use it when you can't (or don't want to) attach IR hardware to your WHARP ESP32, for example when the equipment you want to control is in another room.
+![IR Transceiver](../assets/ir-transceiver.png)
 
-This guide lives in the `docs` folder. The ESPHome configuration it describes is `wharp_ir_transceiver.yaml`, kept alongside the other WHARP config files in the repository (not in `docs`).
+
+The ESPHome configuration it describes is `wharp_ir_transceiver.yaml` which is in the ``stand-alone-ir-transceiver`` folder under ``packages`` in the repo.
 
 ## What it does and doesn't do
 
@@ -15,7 +17,7 @@ This guide lives in the `docs` folder. The ESPHome configuration it describes is
 
 **It does not:**
 
-- **Receive from the WHARP remote.** The WHARP remote is a wireless remote that talks to a USB dongle plugged into the WHARP receiver (an ESP32-S3 acting as a USB host). It isn't an IR remote, so this board's IR receiver never sees it. This board's USB-C port is power only, so the dongle can't be plugged into it either. WHARP key presses always reach Home Assistant through the WHARP receiver; this board is an output (and code-learning) device that Home Assistant then drives.
+- **Receive from the WHARP remote.** The WHARP remote is a wireless remote that talks to a USB dongle plugged into the WHARP receiver (an ESP32-S3 acting as a USB host). If a WHARP remote sends some IR commands then the IR receiver **MUST** be attached to the same board as the dongle. This board's USB-C port is power only, so the dongle can't be plugged into it either. WHARP key presses (RF or IR) always reach Home Assistant through the WHARP receiver; this board is an output (and code-learning) device that Home Assistant then drives.
 
 ## Hardware
 

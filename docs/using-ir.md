@@ -77,9 +77,9 @@ This is a great way of learning your existing remotes and then using them within
 
 ## Alternative IR Transmitter and Receiver
 
-If wiring the IR hardware to your ESP32 WHARP board is inconvenient you can use any piece of hardware compatible with the Home Assistant.
+If wiring the IR hardware to your ESP32 WHARP board is inconvenient (because your equipment is in another room or central rack) you can use any piece of hardware compatible with the Home Assistant.
 
-Code for a standalone ESPHome device is <i>coming soon</i>.
+See [this guide](wharp_ir_transceiver.md) for a low cost stand alone IR transceiver.
 
 
 
