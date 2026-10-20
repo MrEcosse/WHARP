@@ -1,0 +1,145 @@
+# Build: 2026-10-20 09:44
+#
+# WHARP IR Transceiver
+# ESPHome config for the generic "ESP32E-N4 Infrared Transmitter Receiver" board
+# (ESP32-WROOM-32E, PCB marked ESP32_IR_TR_WIFI_V1.1).
+#
+# Gives Home Assistant an IR blaster/receiver for equipment that is out of range
+# of the WHARP receiver (e.g. in another room). See wharp_ir_transceiver.md for
+# the first-flash procedure - the stock firmware needs the OTA .bin, not the
+# factory image.
+
+substitutions:
+  name: wharp-ir-transceiver
+  friendly_name: WHARP IR Transceiver
+  # Pinout for this board (the PCB silkscreen is not reliable)
+  ir_rx_pin: GPIO14      # TSOP receiver, inverted
+  ir_tx_pin: GPIO4       # IR LED driver
+  ir_power_pin: GPIO21   # must be HIGH to power the IR parts
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name}-fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# Powers the IR LED and receiver. Internal so it can't be turned off from HA.
+switch:
+  - platform: gpio
+    pin: ${ir_power_pin}
+    id: ir_power
+    restore_mode: ALWAYS_ON
+    internal: true
+
+remote_transmitter:
+  id: ir_tx
+  pin: ${ir_tx_pin}
+  carrier_duty_percent: 50%
+  rmt_symbols: 256
+
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: ${ir_rx_pin}
+    inverted: true
+  rmt_symbols: 256
+  dump: all
+  tolerance: 25%
+  filter: 50us
+  idle: 25ms
+  # Decoded known protocols -> "Last IR Received" diagnostic sensor
+  on_nec:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "NEC addr=0x%04X cmd=0x%04X", (unsigned) x.address, (unsigned) x.command);
+            return std::string(buf);
+  on_samsung:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "Samsung data=0x%08X", (unsigned) x.data);
+            return std::string(buf);
+  on_sony:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "Sony data=0x%08X bits=%u", (unsigned) x.data, (unsigned) x.nbits);
+            return std::string(buf);
+  on_lg:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "LG data=0x%08X bits=%u", (unsigned) x.data, (unsigned) x.nbits);
+            return std::string(buf);
+  on_rc5:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "RC5 addr=0x%02X cmd=0x%02X", (unsigned) x.address, (unsigned) x.command);
+            return std::string(buf);
+  on_panasonic:
+    then:
+      - text_sensor.template.publish:
+          id: last_received
+          state: !lambda |-
+            char buf[48];
+            snprintf(buf, sizeof(buf), "Panasonic addr=0x%04X cmd=0x%08X", (unsigned) x.address, (unsigned) x.command);
+            return std::string(buf);
+
+text_sensor:
+  - platform: template
+    id: last_received
+    name: "Last IR Received"
+    entity_category: diagnostic
+
+# Exposes the transmitter/receiver to Home Assistant's native infrared platform
+infrared:
+  - platform: ir_rf_proxy
+    name: "IR Proxy Transmitter"
+    id: ir_proxy_tx
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: "IR Proxy Receiver"
+    id: ir_proxy_rx
+    remote_receiver_id: ir_rx
+
+button:
+  - platform: template
+    name: "Test IR Send"
+    entity_category: diagnostic
+    on_press:
+      - remote_transmitter.transmit_samsung:
+          data: 0xE0E040BF
+          repeat:
+            times: 5
+            wait_time: 40ms
