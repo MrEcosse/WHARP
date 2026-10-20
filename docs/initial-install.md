@@ -45,6 +45,22 @@ Ensure the power is disconnected from the board.  Now plug in the Remote's dongl
 
 With the dongle connected **power up** the ESP32 again.
 
+### Powering the board
+
+Once the USB-OTG pads are bridged, the dongle is powered from the board's 5V supply, so that supply has to come from somewhere reliable. How the two USB ports and the 5V pins are wired together varies between boards, so **do not assume** that powering the board through the COM port also puts 5V on the board's 5V pin.
+
+On the board we tested, the 5V and GND pins were only live when power came in through the **USB** port (the one the dongle uses), and **not** when it came in through the COM port. COM still ran the ESP32, but nothing wired to the 5V pin, such as an IR board, got power from it. Check your own board with a multimeter (5V pin to GND) before you wire anything to it.
+
+The options, from simplest to neatest:
+
+1. **Power the 5V and GND pins from a small 5V supply.** The board, the dongle (through the bridged USB port) and any IR boards all run from it. Keep COM for flashing and viewing logs only.
+2. **Power through the USB port itself** using an OTG adapter that has a power input ("OTG with charging" or "host and charge"). The dongle plugs into the adapter and the power lead goes into its other socket. Use a power supply or charger, never a computer's USB port (see the warning above), and unplug COM from your computer when you do.
+3. **Check your board's schematic.** Some boards connect the COM port to the 5V pin through a diode or a second jumper. If yours does, powering through COM alone is enough.
+
+If you add the [IR boards](using-ir.md), allow for them: an amplified IR blaster draws noticeable current in short bursts, so use a supply rated at 1 A or more. If the board resets whenever it transmits IR, the supply is the first thing to check.
+
+Because of this, a build with a dongle and IR boards in one box needs a little more than "two USB leads": plan for one of the options above.
+
 ## Finalising the ESPHome YAML Code
 
 Now add the following code you your WHARP remote YAML by clicking on the `Edit` button from within ESPHome Builder.
