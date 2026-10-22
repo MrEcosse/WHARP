@@ -47,12 +47,12 @@ With the dongle connected **power up** the ESP32 again.
 
 ### Powering the board
 
-How you power the board depends on whether you are adding [IR boards](using-ir.md). The board has two solder pads that matter (both on the underside):
+How you power the board depends on whether you are adding [IR boards](using-ir.md). The board has two solder pads that matter (one on the underside one on the topside):
 
 | Pad | What it does | Default |
 |---|---|---|
-| **USB-OTG** | Ties the 5V of the two USB-C sockets together, so the dongle in the USB socket is powered from whatever is powering the board. | Open |
-| **IN-OUT** | Connects the USB 5V to the board's **5V pin**. Left open, the pin does not carry the USB power and an IR board wired to it gets nothing. | Open |
+| **USB-OTG** | Ties the 5V of the two USB-C sockets together, so the dongle in the USB socket is powered from whatever is powering the board. This is on the underside. | Open |
+| **IN-OUT** | Connects the USB 5V to the board's **5V pin**. Left open, the pin does not carry the USB power and an IR board wired to it gets nothing. This is on the topside.| Open |
 
 Choose the row that matches your build:
 
