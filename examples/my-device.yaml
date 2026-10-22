@@ -41,6 +41,19 @@ packages:
   #   ref: main
   #   files: [packages/wharp-ir-keys.yaml]
   #   refresh: 1d
+    # RF (433 MHz) for blinds, drapes and screens. Needs a CC1101 module - see
+  # docs/using-rf.md. wharp_rf_dooya also needs wharp_rf above it.
+  # wharp_rf:
+  #   url: https://github.com/MrEcosse/WHARP
+  #   ref: main
+  #   files: [packages/wharp-rf.yaml]
+  #   refresh: 1d
+  # wharp_rf_dooya:
+  #   url: https://github.com/MrEcosse/WHARP
+  #   ref: main
+  #   files: [packages/wharp-rf-dooya.yaml]
+  #   refresh: 1d
+
 
   # Uncomment once you've confirmed which GPIO drives your board's onboard
   # RGB LED (see README "Status LED" section) - defaults to GPIO48; override

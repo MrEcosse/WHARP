@@ -1,0 +1,154 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: RF (433 MHz) radio, using a CC1101 module.
+# Build: 2026-10-21-12-00
+# =============================================================================
+#
+# Adds a CC1101 sub-GHz radio so Home Assistant can SEND and RECEIVE 433 MHz
+# fixed-code signals: roller blinds, drapes, a projector screen, simple
+# remote sockets and similar. It does not handle rolling-code systems (for
+# example Somfy RTS) - those need their own package.
+#
+# What you get in Home Assistant:
+#   - "Last RF Code" - a text sensor showing the last fixed-code (RC-switch
+#     style) signal heard, e.g. "rc_switch protocol=1 code=5592405". Press
+#     a button on the original remote near the radio to LEARN its code.
+#   - A "Wharp Rf Send Rc Switch" action (code, protocol, bits, repeats) so a
+#     script or cover can send a learned code.
+#   - A radio_frequency entity pair (transmitter + receiver) for tools that
+#     use Home Assistant's native RF support.
+#
+# For Dooya blinds also add wharp-rf-dooya.yaml. This package must be
+# included for that to work (it provides rf_tx / rf_rx / wharp_cc1101).
+#
+# HARDWARE - ESP32-S3 DevKitC-1. The CC1101 module is 3.3 V ONLY (never 5 V).
+# Default pins avoid the USB data pins (GPIO19/20), the IR pins (4, 5), the
+# status LED (38, 48), the boot/strapping pins and the flash/PSRAM pins:
+#
+#   CC1101 module   ->  ESP32-S3
+#   VCC             ->  3V3
+#   GND             ->  GND
+#   CSN             ->  GPIO10   (rf_cs_pin)
+#   SCK             ->  GPIO12   (rf_sck_pin)
+#   MOSI (SI)       ->  GPIO11   (rf_mosi_pin)
+#   MISO (SO)       ->  GPIO13   (rf_miso_pin)
+#   GDO0            ->  GPIO6    (rf_tx_pin)   - transmit data
+#   GDO2            ->  GPIO7    (rf_rx_pin)   - receive data
+#
+# Override any of them in your own substitutions: block. Many modules (for
+# example the green E07) have the VCC and GND pins swapped between
+# versions - check your module's silkscreen, not just the pin order.
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_rf:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-rf.yaml]
+#       refresh: 1d
+#
+# Needs ESPHome 2026.5 or newer (native cc1101 + radio_frequency support).
+# =============================================================================
+
+substitutions:
+  rf_cs_pin: GPIO10
+  rf_sck_pin: GPIO12
+  rf_mosi_pin: GPIO11
+  rf_miso_pin: GPIO13
+  rf_tx_pin: GPIO6        # CC1101 GDO0
+  rf_rx_pin: GPIO7        # CC1101 GDO2
+  rf_frequency: 433.92MHz
+  rf_output_power: "10"   # dBm, -30 to 11
+
+spi:
+  clk_pin: ${rf_sck_pin}
+  mosi_pin: ${rf_mosi_pin}
+  miso_pin: ${rf_miso_pin}
+
+cc1101:
+  id: wharp_cc1101
+  cs_pin: ${rf_cs_pin}
+  frequency: ${rf_frequency}
+  modulation_type: ASK/OOK
+  output_power: ${rf_output_power}
+
+remote_transmitter:
+  - id: rf_tx
+    pin: ${rf_tx_pin}
+    carrier_duty_percent: 100%
+    # The CC1101 must be switched to transmit while sending and back to
+    # receive afterwards, so the radio keeps listening the rest of the time.
+    on_transmit:
+      then:
+        - cc1101.begin_tx: wharp_cc1101
+    on_complete:
+      then:
+        - cc1101.begin_rx: wharp_cc1101
+
+remote_receiver:
+  - id: rf_rx
+    pin: ${rf_rx_pin}
+    # Logs every fixed-code (RC-switch) signal heard; handy while learning.
+    # To see signals no protocol recognises, temporarily change this to
+    # `dump: all` (or add `raw`) and read the log - noisy, so put it back.
+    dump:
+      - rc_switch
+    # Some blind and screen remotes repeat their frame with gaps; a slightly
+    # longer idle time keeps one button press as one code.
+    idle: 6ms
+    buffer_size: 10000
+    on_rc_switch:
+      then:
+        - lambda: |-
+            char buf[96];
+            snprintf(buf, sizeof(buf), "rc_switch protocol=%u code=%llu",
+                     (unsigned) x.protocol, (unsigned long long) x.code);
+            id(wharp_last_rf_code).publish_state(buf);
+
+text_sensor:
+  - platform: template
+    name: "Last RF Code"
+    id: wharp_last_rf_code
+    icon: "mdi:radio-tower"
+
+# Sends a learned fixed-code signal. In Home Assistant this appears as the
+# action "Wharp Rf Send Rc Switch". Copy the values straight from Last RF Code:
+#   code      the number after "code=" (decimal), written in quotes
+#   protocol  1-8, as shown after "protocol="
+#   bits      the code length; 24 for the common EV1527 / PT2262 remotes
+#   repeats   how many times to send it (5 is typical)
+api:
+  actions:
+    - action: wharp_rf_send_rc_switch
+      variables:
+        code: string
+        protocol: int
+        bits: int
+        repeats: int
+      then:
+        - remote_transmitter.transmit_rc_switch_raw:
+            transmitter_id: rf_tx
+            code: !lambda |-
+              uint64_t v = strtoull(code.c_str(), nullptr, 10);
+              int n = (bits > 0 && bits <= 64) ? bits : 24;
+              std::string s;
+              for (int i = n - 1; i >= 0; i--) s += ((v >> i) & 1ULL) ? '1' : '0';
+              return s;
+            protocol: !lambda |-
+              int p = protocol;
+              if (p < 1 || p > 8) p = 1;
+              return esphome::remote_base::RC_SWITCH_PROTOCOLS[p];
+            repeat:
+              times: !lambda 'return repeats > 0 ? repeats : 5;'
+
+# Registers the radio on Home Assistant's native radio-frequency platform,
+# as the IR packages do for infrared. Experimental upstream.
+radio_frequency:
+  - platform: ir_rf_proxy
+    name: "RF Transmitter"
+    frequency: ${rf_frequency}
+    remote_transmitter_id: rf_tx
+  - platform: ir_rf_proxy
+    name: "RF Receiver"
+    frequency: ${rf_frequency}
+    remote_receiver_id: rf_rx

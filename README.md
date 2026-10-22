@@ -96,6 +96,9 @@ As already mentioned, WHARP does not control devices directly. It needs a workin
 
 The same IR hardware also rescues remote buttons that can only send *learned* IR codes. WHARP can teach those buttons a code of its own and turn them into normal WHARP keys, or into one-touch activity buttons. See [IR key slots](/docs/using-ir.md#ir-key-slots-learned-ir-buttons).
 
+## Using RF Control with WHARP
+Although not usually used for AV equipment you may have RF controlled blinds or an RF projector screen as part of your set up.  It is possible to add an additional RF board to the ESP32 S3 board to control these.  See [Using RF](/docs/using-rf.md) for more details.
+
 ## Installation Process
 
 ### Step 1
@@ -134,6 +137,8 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `packages/wharp-status-light.yaml` | Optional. Drives the board's onboard addressable RGB LED to show boot/wifi/HA-connection status at a glance, plus an instant flash on every key press. |
 | `examples/my-device.yaml` | A minimal starting point for your own device config. |
 | `examples/my-device-local-test.yaml` | The same example, pointing at a local copy of this repo instead of GitHub. Handy for testing before the repository is public. |
+| `packages/wharp-rf.yaml` | Optional. A CC1101 433 MHz radio: learn and send fixed-code RF signals for blinds, drapes and screens. |
+| `packages/wharp-rf-dooya.yaml` | Optional (needs wharp-rf.yaml). Dooya blind support for the community Dooya RF Covers integration. |
 
 ### Home Assistant blueprints
 
@@ -156,6 +161,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
 | `docs/voice-assist.md` | Choosing an activity by voice, using the remote's microphone key and an Assist satellite. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
+| `docs/using-rf.md` | Adding a CC1101 for 433 MHz blinds, drapes and screens. |
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |

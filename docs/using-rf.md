@@ -1,0 +1,109 @@
+# Using RF (433 MHz)
+
+Many blinds, drapes, projector screens and simple remote sockets are controlled by a 433 MHz radio remote. With a **CC1101** radio module on your WHARP board, Home Assistant can listen to those remotes and send the same signals itself. A blind or screen then becomes an ordinary Home Assistant cover, so your [Start Activity](start-activity-blueprint.md) automations can open the drapes or lower the screen for you.
+
+> **Status: new and untested on hardware.** The RF packages validate in ESPHome but have not yet been run against a real CC1101 module. Treat the first reports from owners as the real test. Please open an issue with what you find.
+
+## What it can and cannot do
+
+| Works | Does not work |
+|---|---|
+| **Fixed-code** remotes. Each button always sends the same code. This is most cheap blind, screen and socket remotes. | **Rolling-code** systems, such as Somfy RTS. Copying a button press does not work because the code changes every time. These need a dedicated package. |
+| **Dooya** one-way (DC series) blind motors and their rebrands (Zemismart, AM43, Cherub, Raex), through the community Dooya integration. | **Two-way** motors, such as Dooya DD series and Motionblinds CMD-02-P. |
+| 433.92 MHz, the most common frequency. | Other frequencies need the `rf_frequency` setting changed, and not every remote uses a standard protocol. |
+
+Blind positions are **estimates**: a one-way motor never reports where it is.
+
+## What you need
+
+- The WHARP S3 board, set up as in [initial install](initial-install.md).
+- A **CC1101** 433 MHz module. Boards such as the green E07 are common. They run at **3.3 V only**; never connect one to 5V.
+- Dupont wires. For better range, replace the coil antenna with a straight 17.3 cm wire.
+
+## Wiring
+
+The default pins avoid the USB pins (GPIO19 and 20), the IR pins (4 and 5), the status LED, and the strapping and flash pins.
+
+| CC1101 pin | ESP32-S3 | Setting |
+|---|---|---|
+| VCC | 3V3 | |
+| GND | GND | |
+| CSN | GPIO10 | `rf_cs_pin` |
+| SCK | GPIO12 | `rf_sck_pin` |
+| MOSI (SI) | GPIO11 | `rf_mosi_pin` |
+| MISO (SO) | GPIO13 | `rf_miso_pin` |
+| GDO0 | GPIO6 | `rf_tx_pin` (transmit) |
+| GDO2 | GPIO7 | `rf_rx_pin` (receive) |
+
+Check your module's silkscreen before you connect power. On some modules the VCC and GND pins are the other way round, and the PCB colour is not a reliable guide. Override any pin in your own `substitutions:` block.
+
+## Adding the packages
+
+Add this to your ESPHome YAML (it is also in the example YAML, commented out):
+
+```yaml
+packages:
+  wharp_rf:
+    url: https://github.com/MrEcosse/WHARP
+    ref: main
+    files: [packages/wharp-rf.yaml]
+    refresh: 1d
+```
+
+This needs **ESPHome 2026.5 or newer**. If the board is also used for [IR](using-ir.md), both can be installed together.
+
+## Learning a remote's code
+
+1. Hold the original remote close to the CC1101 and press a button.
+2. In Home Assistant, read the **Last RF Code** sensor on the WHARP device. It looks like `rc_switch protocol=1 code=5592405`.
+3. Note the **protocol** and **code** for each button you want, such as up, down and stop.
+
+If nothing appears, change `dump:` in `wharp-rf.yaml` to `all` temporarily and read the ESPHome log. It shows signals that no protocol recognises. Put it back afterwards, since it is noisy.
+
+## Sending a code
+
+The device offers a **Wharp Rf Send Rc Switch** action that scripts and covers can call. It takes:
+
+| Field | What to enter |
+|---|---|
+| `code` | The number after `code=`, in quotes. |
+| `protocol` | The number after `protocol=` (1 to 8). |
+| `bits` | The code length. Use 24 for the common EV1527 and PT2262 remotes. |
+| `repeats` | How many times to send it. 5 is typical. |
+
+For example, a **template cover** in Home Assistant can call it from its open, close and stop actions, using the codes you learned.
+
+## Dooya blinds
+
+For Dooya motors, add the Dooya package as well. **It requires the base RF package, so include both** or the config will not compile.
+
+```yaml
+packages:
+  wharp_rf:
+    url: https://github.com/MrEcosse/WHARP
+    ref: main
+    files: [packages/wharp-rf.yaml]
+    refresh: 1d
+  wharp_rf_dooya:
+    url: https://github.com/MrEcosse/WHARP
+    ref: main
+    files: [packages/wharp-rf-dooya.yaml]
+    refresh: 1d
+```
+
+This provides the `transmit_dooya` action and the `esphome.dooya_received` event that the community [Dooya RF Covers](https://community.home-assistant.io/t/custom-integration-dooya-rf-covers-rf433-blinds-and-covers-via-esphome-cc1101/984671) integration expects. Install that integration with HACS (as a custom repository), add each blind to it, and point it at this device. It learns a blind's ID when you press **Up** on the original remote near the CC1101. I am not associated with that project.
+
+## Tips
+
+- **Range.** A radio in a metal cabinet will not reach far. If a blind is out of reach, consider a second small ESPHome node with a CC1101 near it.
+- **One frequency at a time.** The radio listens on a single frequency. Devices on other frequencies would need a different `rf_frequency`.
+- **Repeats.** A blind that sometimes ignores a command usually needs more repeats.
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| Config will not compile and mentions `rf_tx`, `rf_rx` or `wharp_cc1101`. | The Dooya package was added without the base RF package. Include both. |
+| Last RF Code never changes. | Check the 3.3 V supply, the wiring, and the VCC and GND pins on your module. Make sure the remote's frequency matches `rf_frequency`. |
+| Codes are received but nothing happens when sent. | Some ESPHome versions have reported transmit problems with the CC1101. Update ESPHome, and try building from the Home Assistant add-on rather than the command line. |
+| A blind responds sometimes. | Increase the repeats, move the antenna, or add a closer node. |
