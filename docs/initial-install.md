@@ -47,19 +47,27 @@ With the dongle connected **power up** the ESP32 again.
 
 ### Powering the board
 
-Once the USB-OTG pads are bridged, the dongle is powered from the board's 5V supply, so that supply has to come from somewhere reliable. How the two USB ports and the 5V pins are wired together varies between boards, so **do not assume** that powering the board through the COM port also puts 5V on the board's 5V pin.
+How you power the board depends on whether you are adding [IR boards](using-ir.md). The board has two solder pads that matter (both on the underside):
 
-On the board we tested, the 5V and GND pins were only live when power came in through the **USB** port (the one the dongle uses), and **not** when it came in through the COM port. COM still ran the ESP32, but nothing wired to the 5V pin, such as an IR board, got power from it. Check your own board with a multimeter (5V pin to GND) before you wire anything to it.
+| Pad | What it does | Default |
+|---|---|---|
+| **USB-OTG** | Ties the 5V of the two USB-C sockets together, so the dongle in the USB socket is powered from whatever is powering the board. | Open |
+| **IN-OUT** | Connects the USB 5V to the board's **5V pin**. Left open, the pin does not carry the USB power and an IR board wired to it gets nothing. | Open |
 
-The options, from simplest to neatest:
+Choose the row that matches your build:
 
-1. **Power the 5V and GND pins from a small 5V supply.** The board, the dongle (through the bridged USB port) and any IR boards all run from it. Keep COM for flashing and viewing logs only.
-2. **Power through the USB port itself** using an OTG adapter that has a power input ("OTG with charging" or "host and charge"). The dongle plugs into the adapter and the power lead goes into its other socket. Use a power supply or charger, never a computer's USB port (see the warning above), and unplug COM from your computer when you do.
-3. **Check your board's schematic.** Some boards connect the COM port to the 5V pin through a diode or a second jumper. If yours does, powering through COM alone is enough.
+| Your build | Bridge | Power the board from |
+|---|---|---|
+| **Dongle only** (no IR boards) | USB-OTG | The **COM** port, with a USB charger or any 5V USB supply. |
+| **Dongle and IR boards, one lead** | USB-OTG **and** IN-OUT | The **COM** port, with a USB charger. Wire the IR boards to the 5V and GND pins. |
+| **Dongle and IR boards, separate supply** | USB-OTG only | A 5V supply connected to the **5V and GND pins**. Leave IN-OUT open and do not plug in a USB charger at the same time. |
 
-If you add the [IR boards](using-ir.md), allow for them: an amplified IR blaster draws noticeable current in short bursts, so use a supply rated at 1 A or more. If the board resets whenever it transmits IR, the supply is the first thing to check.
+Whichever you choose:
 
-Because of this, a build with a dongle and IR boards in one box needs a little more than "two USB leads": plan for one of the options above.
+- **Use one power source at a time.** Bridging IN-OUT while also feeding the 5V pin from an external supply sets two supplies against each other and can push power back into the USB charger or computer. After USB-OTG is bridged, never connect a computer to the USB socket, and do not connect a computer to COM and the USB socket together.
+- **Bridging IN-OUT removes a diode** that protects the USB supply. Check your IR wiring before you power the board, and measure the 5V pin to GND with a multimeter (set to DC volts) before connecting an IR board for the first time.
+- **Use a decent supply.** An amplified IR blaster draws noticeable current in short bursts, so use a charger or supply rated at 1 A or more. If the board resets whenever it sends IR, check the supply first.
+- **Board variations.** These pads are on the ESP32-S3 DevKitC-1 style boards used for WHARP. Other boards may name them differently or wire them differently, so check with a multimeter before assuming anything.
 
 ## Finalising the ESPHome YAML Code
 

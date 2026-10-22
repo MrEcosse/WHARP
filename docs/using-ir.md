@@ -18,7 +18,7 @@ If you need the signals to travel longer distances then a device like this will 
 
 This is capable of blasting IR signals over longer distances and through 360 degrees.
 
-To use these devices you need to connect the GND and VCC to a the 5V and Ground Pin on the S3 board.  Depending on the board(s) you use Connect the REC or OUT pin from the Receiver to GPIO5 on the ESP32-S3 board, and the SND or DAT pin from the Transmitter to GPIO4 on the S3 board. You can use Dupont wires for this to avoid soldering.
+To use these devices you need to connect the GND and VCC to a the 5V and Ground Pin on the S3 board.  If you power the board over USB, the 5V pin has no power until you bridge the board's IN-OUT pads - see [Powering the board](initial-install.md#powering-the-board).  Depending on the board(s) you use Connect the REC or OUT pin from the Receiver to GPIO5 on the ESP32-S3 board, and the SND or DAT pin from the Transmitter to GPIO4 on the S3 board. You can use Dupont wires for this to avoid soldering.
 
 If you haven't done so already, uncomment the code that enables these to be used in the ESPHome Builder YAML. Then once compiled and uploaded you will see the Receiver and Transmitter in Home Assistant.
 
