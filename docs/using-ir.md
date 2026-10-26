@@ -2,6 +2,8 @@
 
 The most reliable device control is over IP control and fortunately many devices are supported by Home Assistant.  But there are still many devices that require IR control from Disc Players through to Air Conditioning units.
 
+You can use any standalone IR transmitter hardware that is compatible with Home Assistant.  You can also add IR boards to the same ESP32 that runs WHARP if that's more convenient.
+
 Home Assistant has recently updated how IR is integrated and WHARP supports this latest methodology.
 
 If adding IR to your WHARP hub you need to consider if the IR signals need to travel across the room or if the emitter will be placed close to the device.  
@@ -30,7 +32,7 @@ Of course if you put your boards into a case you need to make sure the IR blaste
 
 ## IR key slots (learned-IR buttons)
 
-Some remotes have buttons that only send IR codes they have learned. They have no code of their own, so the WHARP dongle never sees them. With both the transmitter and receiver connected, WHARP can give those buttons a code to learn and turn them back into normal WHARP keys. No extra automations are needed.
+Some remotes have buttons that only send IR codes they have learned. They have no code of their own, so the WHARP dongle never sees them. With both the transmitter and receiver connected, WHARP can give those buttons a code to learn and turn them back into normal WHARP keys. No extra automations are needed.  **This REQUIRES that the IR receiver board is connected to the same ESP32 running WHARP.**
 
 > **All three IR packages are required.** `wharp_ir_keys` only works alongside **both** `wharp_ir_transmitter` and `wharp_ir_receiver`: it sends its teach codes through the transmitter and listens for them on the receiver. If either is missing, ESPHome stops with a config error (about a missing `ir_tx` or `ir_rx`) and nothing compiles. If you don't need learned-IR buttons, leave `wharp_ir_keys` out; the two hardware packages work fine on their own.
 
@@ -67,13 +69,13 @@ IR suport in Home Assistant is a bit odd (in my opinion) requiring devices to be
 
 We have created device mapper blueprints for the official Home Assistant Samsung and LG IR integrations.  But see the notes on these regarding limitations.
 
-My advice is don't pull your hair out - use HAIR instead! 
+If you need to create IR driver for other equipment, don't pull your hair out - use HAIR instead! 
 
 ![Hair Logo](../assets/HAIR-readme-hero.png)
 
 https://github.com/DAB-LABS/HAIR
 
-This is a great way of learning your existing remotes and then using them within Home Assistant and of course WHARP.  Go and check out the repository. <b>Note I am not in any way associated with this project - but I do use it!</b>
+This is a great way of learning your existing remotes and then using them within Home Assistant and of course WHARP.  Go and check out the repository. **Note I am not in any way associated with this project - but I do use it!**
 
 ## Alternative IR Transmitter and Receiver
 
