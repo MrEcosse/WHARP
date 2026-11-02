@@ -1,7 +1,7 @@
 # =============================================================================
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: RF (433 MHz) radio, using a CC1101 module.
-# Build: 2026-11-02-16-00
+# Build: 2026-11-02-17-00
 # =============================================================================
 #
 # Adds a CC1101 sub-GHz radio so Home Assistant can SEND and RECEIVE 433 MHz
@@ -124,7 +124,25 @@ remote_receiver:
               snprintf(buf, sizeof(buf), "rc_switch protocol=%u code=%llu",
                        (unsigned) x.protocol, (unsigned long long) x.code);
               id(wharp_last_rf_code).publish_state(buf);
+              // Let other packages react to the confirmed code (see
+              // wharp_rf_code_heard below).
+              id(wharp_rf_code_heard)->execute(std::to_string((unsigned long long) x.code), (int) x.protocol);
             }
+
+# Hook: called with every confirmed code (the same value heard twice in a
+# row). It does nothing by itself; other packages, such as
+# wharp-rf-covers.yaml, extend it to learn and follow codes.
+script:
+  - id: wharp_rf_code_heard
+    mode: queued
+    parameters:
+      code: string
+      protocol: int
+    then:
+      - logger.log:
+          level: VERBOSE
+          format: "RF code heard: protocol=%d code=%s"
+          args: ["protocol", "code.c_str()"]
 
 text_sensor:
   - platform: template

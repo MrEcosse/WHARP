@@ -93,6 +93,43 @@ packages:
 
 This provides the `transmit_dooya` action and the `esphome.dooya_received` event that the community [Dooya RF Covers](https://community.home-assistant.io/t/custom-integration-dooya-rf-covers-rf433-blinds-and-covers-via-esphome-cc1101/984671) integration expects. Install that integration with HACS (as a custom repository), add each blind to it, and point it at this device. It learns a blind's ID when you press **Up** on the original remote near the CC1101. I am not associated with that project.
 
+## Learnable devices: a projector screen and a window covering
+
+For two ordinary fixed-code devices, add `wharp-rf-covers.yaml` as well. **It requires the base RF package, so include both.**
+
+```yaml
+packages:
+  wharp_rf:
+    url: https://github.com/MrEcosse/WHARP
+    ref: main
+    files: [packages/wharp-rf.yaml]
+    refresh: 1d
+  wharp_rf_covers:
+    url: https://github.com/MrEcosse/WHARP
+    ref: main
+    files: [packages/wharp-rf-covers.yaml]
+    refresh: 1d
+```
+
+This gives you two covers in Home Assistant, **Projector Screen** and **Window Covering**, each with Open, Close and an optional Stop. Close means the window covering is covered, or the screen is down. Because they are normal covers, you can use them in any automation or script. To rename them, set `rf_dev1_name` / `rf_dev2_name` (and `rf_dev1_class` / `rf_dev2_class`) in your `substitutions:`.
+
+**Teaching a code**
+
+1. Press **Learn Projector Screen Open** in Home Assistant. **RF Learn Status** says it is listening, for 15 seconds.
+2. Hold the original remote near the CC1101 and press its Open button until the status shows the code was stored.
+3. Repeat for **Close** and, if the remote has one, **Stop**. Do the same for the second device.
+
+The codes are stored on the board and survive a restart. The **... Code** diagnostic sensors show what is stored for each button. A button that was never learned does nothing (a warning appears in the ESPHome log).
+
+**Settings**
+
+- **RF Learn Bits** (default 24) is the code length used when sending. Most EV1527 / PT2262 remotes are 24 bits. Set it before you learn.
+- **RF Send Protocol** (default 0, "as learned"). The same signal can be decoded as more than one protocol, for example 1 and 4. If a learned code does not move the device, try the other numbers.
+
+**Staying in step.** If you press a learned button on the original remote, the cover in Home Assistant follows it. These covers do not know the real position (the remotes give no feedback), so the state is assumed.
+
+**Limits.** Fixed codes of up to 32 bits only. Rolling-code remotes cannot be learned. Learning is shared between both devices, so only one button can be learned at a time.
+
 ## Tips
 
 - **Range.** A radio in a metal cabinet will not reach far. If a blind is out of reach, consider a second small ESPHome node with a CC1101 near it.

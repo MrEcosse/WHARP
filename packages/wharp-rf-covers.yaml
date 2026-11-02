@@ -1,0 +1,486 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: two learnable RF devices (e.g. a projector screen and a
+# window covering) that appear in Home Assistant as covers.
+# Build: 2026-11-02-17-00
+# =============================================================================
+#
+# For devices controlled by a fixed-code 433 MHz remote. Each of the two
+# devices has three codes: Open, Close and an optional Stop. You teach them
+# from the ORIGINAL remote:
+#
+#   1. Press "Learn <device> Open" in Home Assistant (or Close / Stop).
+#   2. Within 15 seconds, hold the original remote near the CC1101 and press
+#      the matching button. "RF Learn Status" confirms it.
+#   3. Repeat for the other buttons.
+#
+# The codes are stored in the board's flash and survive reboots. Each device
+# then shows up as a normal Home Assistant cover with open, close and stop,
+# so any automation (including the WHARP Start Activity blueprint) can use
+# it. Close means the covering is closed / the screen is down. The position
+# is not known (one-way devices), so the state is an estimate; it follows
+# the original remote too, when the radio hears it.
+#
+# Rename the two devices in your own substitutions: block:
+#   rf_dev1_name: "Projector Screen"     rf_dev1_class: shade
+#   rf_dev2_name: "Window Covering"      rf_dev2_class: blind
+#
+# Limits: codes up to 32 bits are stored. Set "RF Learn Bits" to the code
+# length before learning (24 for most EV1527 / PT2262 remotes). If a learned
+# code does nothing when sent, try "RF Send Protocol" 1, 4 and so on (0 uses
+# the protocol heard while learning).
+#
+# REQUIRES wharp-rf.yaml (this uses its rf_tx radio and its
+# wharp_rf_code_heard hook). Include both packages together or the config
+# will not compile.
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_rf:        { url: https://github.com/MrEcosse/WHARP, ref: main, files: [packages/wharp-rf.yaml], refresh: 1d }
+#     wharp_rf_covers: { url: https://github.com/MrEcosse/WHARP, ref: main, files: [packages/wharp-rf-covers.yaml], refresh: 1d }
+# =============================================================================
+
+substitutions:
+  rf_dev1_name: "Projector Screen"
+  rf_dev1_class: shade
+  rf_dev2_name: "Window Covering"
+  rf_dev2_class: blind
+  rf_send_repeats: "8"
+
+globals:
+  - id: wharp_rf_learn_slot       # 0 = not learning, 1..6 = slot being learned
+    type: int
+    initial_value: "0"
+  - id: wharp_rf_learn_until      # millis() deadline for the learn window
+    type: uint32_t
+    initial_value: "0"
+
+  - id: rf_s1_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s1_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s1_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+  - id: rf_s2_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s2_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s2_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+  - id: rf_s3_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s3_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s3_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+  - id: rf_s4_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s4_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s4_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+  - id: rf_s5_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s5_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s5_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+  - id: rf_s6_code
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+  - id: rf_s6_proto
+    type: uint8_t
+    restore_value: true
+    initial_value: "1"
+  - id: rf_s6_bits
+    type: uint8_t
+    restore_value: true
+    initial_value: "24"
+
+number:
+  - platform: template
+    name: "RF Learn Bits"
+    id: wharp_rf_learn_bits
+    icon: "mdi:numeric"
+    entity_category: config
+    min_value: 8
+    max_value: 32
+    step: 1
+    initial_value: 24
+    restore_value: true
+    optimistic: true
+  - platform: template
+    name: "RF Send Protocol"
+    id: wharp_rf_send_protocol
+    icon: "mdi:swap-horizontal"
+    entity_category: config
+    min_value: 0
+    max_value: 8
+    step: 1
+    initial_value: 0
+    restore_value: true
+    optimistic: true
+
+
+button:
+  - platform: template
+    name: "Learn ${rf_dev1_name} Open"
+    id: rf_learn_1
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 1;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev1_name} Open - press the button on the original remote..."
+
+  - platform: template
+    name: "Learn ${rf_dev1_name} Close"
+    id: rf_learn_2
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 2;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev1_name} Close - press the button on the original remote..."
+
+  - platform: template
+    name: "Learn ${rf_dev1_name} Stop"
+    id: rf_learn_3
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 3;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev1_name} Stop - press the button on the original remote..."
+
+  - platform: template
+    name: "Learn ${rf_dev2_name} Open"
+    id: rf_learn_4
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 4;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev2_name} Open - press the button on the original remote..."
+
+  - platform: template
+    name: "Learn ${rf_dev2_name} Close"
+    id: rf_learn_5
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 5;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev2_name} Close - press the button on the original remote..."
+
+  - platform: template
+    name: "Learn ${rf_dev2_name} Stop"
+    id: rf_learn_6
+    icon: "mdi:school"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(wharp_rf_learn_slot) = 6;
+          id(wharp_rf_learn_until) = millis() + 15000;
+      - text_sensor.template.publish:
+          id: wharp_rf_learn_status
+          state: "Waiting for ${rf_dev2_name} Stop - press the button on the original remote..."
+
+
+text_sensor:
+  - platform: template
+    name: "RF Learn Status"
+    id: wharp_rf_learn_status
+    icon: "mdi:school"
+    entity_category: diagnostic
+
+  - platform: template
+    name: "${rf_dev1_name} Open Code"
+    id: rf_code_text_1
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s1_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s1_proto), (unsigned) id(rf_s1_bits), (unsigned long) id(rf_s1_code));
+      return std::string(b);
+
+  - platform: template
+    name: "${rf_dev1_name} Close Code"
+    id: rf_code_text_2
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s2_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s2_proto), (unsigned) id(rf_s2_bits), (unsigned long) id(rf_s2_code));
+      return std::string(b);
+
+  - platform: template
+    name: "${rf_dev1_name} Stop Code"
+    id: rf_code_text_3
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s3_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s3_proto), (unsigned) id(rf_s3_bits), (unsigned long) id(rf_s3_code));
+      return std::string(b);
+
+  - platform: template
+    name: "${rf_dev2_name} Open Code"
+    id: rf_code_text_4
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s4_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s4_proto), (unsigned) id(rf_s4_bits), (unsigned long) id(rf_s4_code));
+      return std::string(b);
+
+  - platform: template
+    name: "${rf_dev2_name} Close Code"
+    id: rf_code_text_5
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s5_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s5_proto), (unsigned) id(rf_s5_bits), (unsigned long) id(rf_s5_code));
+      return std::string(b);
+
+  - platform: template
+    name: "${rf_dev2_name} Stop Code"
+    id: rf_code_text_6
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(rf_s6_code) == 0) return std::string("(not learned)");
+      char b[64];
+      snprintf(b, sizeof(b), "protocol=%u bits=%u code=%lu",
+               (unsigned) id(rf_s6_proto), (unsigned) id(rf_s6_bits), (unsigned long) id(rf_s6_code));
+      return std::string(b);
+
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(wharp_rf_learn_slot) > 0 && (int32_t)(millis() - id(wharp_rf_learn_until)) >= 0;'
+          then:
+            - lambda: 'id(wharp_rf_learn_slot) = 0;'
+            - text_sensor.template.publish:
+                id: wharp_rf_learn_status
+                state: "Learning timed out - press a Learn button and try again"
+
+
+script:
+  # Sends one learned slot (1-6). Does nothing, with a log line, if it has
+  # not been learned yet.
+  - id: wharp_rf_send_slot
+    mode: queued
+    parameters:
+      slot: int
+    then:
+      - if:
+          condition:
+            lambda: |-
+              auto code_of = [&](int s) -> uint32_t {
+                switch (s) {
+                case 1: return id(rf_s1_code);
+                case 2: return id(rf_s2_code);
+                case 3: return id(rf_s3_code);
+                case 4: return id(rf_s4_code);
+                case 5: return id(rf_s5_code);
+                case 6: return id(rf_s6_code);
+                  default: return 0;
+                }
+              };
+              return code_of(slot) != 0;
+          then:
+            - remote_transmitter.transmit_rc_switch_raw:
+                transmitter_id: rf_tx
+                code: !lambda |-
+                  uint32_t v = 0; int n = 24;
+                  switch (slot) {
+                    case 1: v = id(rf_s1_code); n = id(rf_s1_bits); break;
+                    case 2: v = id(rf_s2_code); n = id(rf_s2_bits); break;
+                    case 3: v = id(rf_s3_code); n = id(rf_s3_bits); break;
+                    case 4: v = id(rf_s4_code); n = id(rf_s4_bits); break;
+                    case 5: v = id(rf_s5_code); n = id(rf_s5_bits); break;
+                    case 6: v = id(rf_s6_code); n = id(rf_s6_bits); break;
+                    default: break;
+                  }
+                  if (n < 1 || n > 32) n = 24;
+                  std::string s;
+                  for (int i = n - 1; i >= 0; i--) s += ((v >> i) & 1U) ? '1' : '0';
+                  return s;
+                protocol: !lambda |-
+                  int p = 1;
+                  switch (slot) {
+                    case 1: p = id(rf_s1_proto); break;
+                    case 2: p = id(rf_s2_proto); break;
+                    case 3: p = id(rf_s3_proto); break;
+                    case 4: p = id(rf_s4_proto); break;
+                    case 5: p = id(rf_s5_proto); break;
+                    case 6: p = id(rf_s6_proto); break;
+                    default: break;
+                  }
+                  int o = (int) id(wharp_rf_send_protocol).state;
+                  if (o >= 1 && o <= 8) p = o;
+                  if (p < 1 || p > 8) p = 1;
+                  return esphome::remote_base::RC_SWITCH_PROTOCOLS[p];
+                repeat:
+                  times: ${rf_send_repeats}
+          else:
+            - logger.log:
+                level: WARN
+                format: "RF slot %d has not been learned yet"
+                args: ["slot"]
+
+  # Extends the hook in wharp-rf.yaml: called with every confirmed code.
+  # While a Learn button is active the code is stored; otherwise, if it
+  # matches a learned button, the matching cover's state is updated, so the
+  # original remote and Home Assistant stay roughly in step.
+  - id: !extend wharp_rf_code_heard
+    then:
+      - lambda: |-
+          uint64_t v = strtoull(code.c_str(), nullptr, 10);
+          int slot = id(wharp_rf_learn_slot);
+          bool learning = slot > 0 && (int32_t)(millis() - id(wharp_rf_learn_until)) < 0;
+          if (learning) {
+            if (v == 0 || v > 0xFFFFFFFFULL) {
+              ESP_LOGW("wharp_rf", "Heard a code that does not fit (value %s) - not stored", code.c_str());
+              return;
+            }
+            uint8_t bits = (uint8_t) id(wharp_rf_learn_bits).state;
+            switch (slot) {
+              case 1: id(rf_s1_code) = (uint32_t) v; id(rf_s1_proto) = (uint8_t) protocol; id(rf_s1_bits) = bits; id(rf_code_text_1).update(); break;
+              case 2: id(rf_s2_code) = (uint32_t) v; id(rf_s2_proto) = (uint8_t) protocol; id(rf_s2_bits) = bits; id(rf_code_text_2).update(); break;
+              case 3: id(rf_s3_code) = (uint32_t) v; id(rf_s3_proto) = (uint8_t) protocol; id(rf_s3_bits) = bits; id(rf_code_text_3).update(); break;
+              case 4: id(rf_s4_code) = (uint32_t) v; id(rf_s4_proto) = (uint8_t) protocol; id(rf_s4_bits) = bits; id(rf_code_text_4).update(); break;
+              case 5: id(rf_s5_code) = (uint32_t) v; id(rf_s5_proto) = (uint8_t) protocol; id(rf_s5_bits) = bits; id(rf_code_text_5).update(); break;
+              case 6: id(rf_s6_code) = (uint32_t) v; id(rf_s6_proto) = (uint8_t) protocol; id(rf_s6_bits) = bits; id(rf_code_text_6).update(); break;
+              default: break;
+            }
+            id(wharp_rf_learn_slot) = 0;
+            char b[96];
+            snprintf(b, sizeof(b), "Learned slot %d: protocol=%u bits=%u code=%lu", slot, (unsigned) protocol, (unsigned) bits, (unsigned long) v);
+            id(wharp_rf_learn_status).publish_state(b);
+            return;
+          }
+          // Not learning: follow the original remote.
+          auto follow = [&](esphome::cover::Cover *c, uint32_t open_c, uint32_t close_c, uint32_t stop_c) {
+            if (v == 0) return;
+            if (open_c != 0 && v == open_c) {
+              c->position = esphome::cover::COVER_OPEN;
+              c->current_operation = esphome::cover::COVER_OPERATION_IDLE;
+              c->publish_state();
+            } else if (close_c != 0 && v == close_c) {
+              c->position = esphome::cover::COVER_CLOSED;
+              c->current_operation = esphome::cover::COVER_OPERATION_IDLE;
+              c->publish_state();
+            } else if (stop_c != 0 && v == stop_c) {
+              c->current_operation = esphome::cover::COVER_OPERATION_IDLE;
+              c->publish_state();
+            }
+          };
+          follow(id(rf_cover_1), id(rf_s1_code), id(rf_s2_code), id(rf_s3_code));
+          follow(id(rf_cover_2), id(rf_s4_code), id(rf_s5_code), id(rf_s6_code));
+
+
+cover:
+  - platform: template
+    name: "${rf_dev1_name}"
+    id: rf_cover_1
+    device_class: ${rf_dev1_class}
+    assumed_state: true
+    optimistic: true
+    open_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 1
+    close_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 2
+    stop_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 3
+
+  - platform: template
+    name: "${rf_dev2_name}"
+    id: rf_cover_2
+    device_class: ${rf_dev2_class}
+    assumed_state: true
+    optimistic: true
+    open_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 4
+    close_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 5
+    stop_action:
+      - script.execute:
+          id: wharp_rf_send_slot
+          slot: 6

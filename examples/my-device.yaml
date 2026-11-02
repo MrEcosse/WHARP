@@ -42,7 +42,7 @@ packages:
   #   files: [packages/wharp-ir-keys.yaml]
   #   refresh: 1d
     # RF (433 MHz) for blinds, drapes and screens. Needs a CC1101 module - see
-  # docs/using-rf.md. wharp_rf_dooya also needs wharp_rf above it.
+  # docs/using-rf.md. wharp_rf_dooya and wharp_rf_covers also need wharp_rf above them.
   # wharp_rf:
   #   url: https://github.com/MrEcosse/WHARP
   #   ref: main
@@ -52,6 +52,11 @@ packages:
   #   url: https://github.com/MrEcosse/WHARP
   #   ref: main
   #   files: [packages/wharp-rf-dooya.yaml]
+  #   refresh: 1d
+  # wharp_rf_covers:
+  #   url: https://github.com/MrEcosse/WHARP
+  #   ref: main
+  #   files: [packages/wharp-rf-covers.yaml]
   #   refresh: 1d
 
 

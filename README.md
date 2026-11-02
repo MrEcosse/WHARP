@@ -139,6 +139,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `examples/my-device-local-test.yaml` | The same example, pointing at a local copy of this repo instead of GitHub. Handy for testing before the repository is public. |
 | `packages/wharp-rf.yaml` | Optional. A CC1101 433 MHz radio: learn and send fixed-code RF signals for blinds, drapes and screens. |
 | `packages/wharp-rf-dooya.yaml` | Optional (needs wharp-rf.yaml). Dooya blind support for the community Dooya RF Covers integration. |
+| `packages/wharp-rf-covers.yaml` | Optional (needs wharp-rf.yaml). Two learnable RF covers, such as a projector screen and a window covering, with Open, Close and Stop. |
 
 ### Home Assistant blueprints
 
