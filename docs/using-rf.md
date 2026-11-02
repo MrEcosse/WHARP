@@ -2,7 +2,7 @@
 
 Many blinds, drapes, projector screens and simple remote sockets are controlled by a 433 MHz radio remote. With a **CC1101** radio module on your WHARP board, Home Assistant can listen to those remotes and send the same signals itself. A blind or screen then becomes an ordinary Home Assistant cover, so your [Start Activity](start-activity-blueprint.md) automations can open the drapes or lower the screen for you.
 
-> **Status: new and untested on hardware.** The RF packages validate in ESPHome but have not yet been run against a real CC1101 module. Treat the first reports from owners as the real test. Please open an issue with what you find.
+> **Status: tested on real hardware.** Receiving, learning and sending fixed-code remotes, and Dooya blinds, have been confirmed working with a CC1101 on an ESP32-S3. Results will vary with the device and its remote, and Somfy and other rolling-code systems are not supported. Please open an issue with what you find.
 
 ## What it can and cannot do
 
