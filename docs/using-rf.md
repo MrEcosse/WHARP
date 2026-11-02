@@ -37,6 +37,38 @@ The default pins avoid the USB pins (GPIO19 and 20), the IR pins (4 and 5), the 
 
 Check your module's silkscreen before you connect power. On some modules the VCC and GND pins are the other way round, and the PCB colour is not a reliable guide. Override any pin in your own `substitutions:` block.
 
+### Connecting the module with Cat5 cable
+
+If the CC1101 sits away from the board, an ordinary Cat5 patch or network cable has exactly the eight wires needed. The colours are only labels, so use any mapping you like as long as both ends match. This one keeps the signals sensibly paired (T568B colours):
+
+| Pair | Wire | CC1101 signal |
+|---|---|---|
+| Brown | solid | VCC (3V3) |
+| Brown | white/brown | GND |
+| Blue | solid | SCK |
+| Blue | white/blue | GDO2 (receive) |
+| Orange | solid | MOSI |
+| Orange | white/orange | MISO |
+| Green | solid | CSN |
+| Green | white/green | GDO0 (transmit) |
+
+Why this arrangement:
+
+- **Power pair.** VCC and GND share a twisted pair, which keeps the supply loop small. Fit a 10 uF and a 100 nF capacitor across VCC and GND at the CC1101 end.
+- **SCK with GDO2.** SCK is the fast, noisy line. GDO0 and GDO2 are slow here, so they tolerate crosstalk, and the SPI bus is mostly idle once the board has started.
+
+Avoid:
+
+- Splitting VCC and GND across different pairs.
+- Pairing SCK with MISO or CSN, because a glitch on those corrupts SPI transfers.
+- 5 V. The CC1101 is 3.3 V only.
+
+Practical points:
+
+- There is no spare ground wire, so keep the cable short. Up to about 1 to 2 m is fine at the default SPI speed; 5 m or more is not recommended.
+- Use screw-terminal breakouts or terminate the cable yourself. Never plug it into a network switch or router, as some ports carry PoE voltage.
+- Keep the CC1101 antenna in the open, away from the cable and any metal box.
+
 ## Adding the packages
 
 Add this to your ESPHome YAML (it is also in the example YAML, commented out):
