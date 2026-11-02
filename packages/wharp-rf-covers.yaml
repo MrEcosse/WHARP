@@ -2,7 +2,7 @@
 # WHARP - Wireless Home Assistant Remote Project
 # Optional package: two learnable RF devices (e.g. a projector screen and a
 # window covering) that appear in Home Assistant as covers.
-# Build: 2026-11-02-17-00
+# Build: 2026-11-02-18-00
 # =============================================================================
 #
 # For devices controlled by a fixed-code 433 MHz remote. Each of the two
@@ -238,6 +238,18 @@ button:
           state: "Waiting for ${rf_dev2_name} Stop - press the button on the original remote..."
 
 
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          id(rf_code_text_1).update();
+          id(rf_code_text_2).update();
+          id(rf_code_text_3).update();
+          id(rf_code_text_4).update();
+          id(rf_code_text_5).update();
+          id(rf_code_text_6).update();
+
 text_sensor:
   - platform: template
     name: "RF Learn Status"
@@ -249,7 +261,7 @@ text_sensor:
     name: "${rf_dev1_name} Open Code"
     id: rf_code_text_1
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s1_code) == 0) return std::string("(not learned)");
       char b[64];
@@ -261,7 +273,7 @@ text_sensor:
     name: "${rf_dev1_name} Close Code"
     id: rf_code_text_2
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s2_code) == 0) return std::string("(not learned)");
       char b[64];
@@ -273,7 +285,7 @@ text_sensor:
     name: "${rf_dev1_name} Stop Code"
     id: rf_code_text_3
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s3_code) == 0) return std::string("(not learned)");
       char b[64];
@@ -285,7 +297,7 @@ text_sensor:
     name: "${rf_dev2_name} Open Code"
     id: rf_code_text_4
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s4_code) == 0) return std::string("(not learned)");
       char b[64];
@@ -297,7 +309,7 @@ text_sensor:
     name: "${rf_dev2_name} Close Code"
     id: rf_code_text_5
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s5_code) == 0) return std::string("(not learned)");
       char b[64];
@@ -309,7 +321,7 @@ text_sensor:
     name: "${rf_dev2_name} Stop Code"
     id: rf_code_text_6
     entity_category: diagnostic
-    update_interval: 10s
+    update_interval: never   # refreshed on boot and when a code is learned
     lambda: |-
       if (id(rf_s6_code) == 0) return std::string("(not learned)");
       char b[64];
