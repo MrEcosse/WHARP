@@ -123,7 +123,7 @@ packages:
     refresh: 1d
 ```
 
-This provides the `transmit_dooya` action and the `esphome.dooya_received` event that the community [Dooya RF Covers](https://community.home-assistant.io/t/custom-integration-dooya-rf-covers-rf433-blinds-and-covers-via-esphome-cc1101/984671) integration expects. Install that integration with HACS (as a custom repository), add each blind to it, and point it at this device. It learns a blind's ID when you press **Up** on the original remote near the CC1101. I am not associated with that project.
+This provides the `transmit_dooya` action and the `esphome.dooya_received` event that the community [Dooya RF Covers](https://github.com/dasimon135/ha-dooya) integration expects. Install that integration with HACS (as a custom repository), add each blind to it, and point it at this device. It learns a blind's ID when you press **Up** on the original remote near the CC1101. I am not associated with that project.
 
 ## Learnable devices: a projector screen and a window covering
 
