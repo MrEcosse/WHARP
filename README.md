@@ -1,5 +1,5 @@
 
-<p align="center"><img src="assets/WHARP-logo-medium.png" alt="WHARP logo"> </p>
+<p align="center"><img src="assets/wharp-logo-square-btv-on-light.png" alt="WHARP logo"> </p>
 
 # WHARP - Wireless Home Assistant Remote Project
 
