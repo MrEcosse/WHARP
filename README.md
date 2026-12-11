@@ -148,6 +148,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `blueprints/wharp_activity.yaml` | **WHARP - Start Activity.** An automation blueprint, one per activity, that starts when the Activity Selector changes to that activity. Powers on and readies your equipment, selects inputs, and sets the lights and drapes. |
 | `blueprints/wharp_off_activity.yaml` | **WHARP - Off Activity.** The counterpart that runs when the Activity Selector changes to Off. Turns equipment off, sets the room, then cuts master power after a delay. |
 | `blueprints/wharp_av_remote_router.yaml` | **WHARP AV Remote Router.** An automation blueprint, one per remote, that turns Power and activity keys into Activity Selector changes, handles volume, and sends every other key to the Device Mapper for the running activity. |
+| `blueprints/wharp_send_key.yaml` | **WHARP - Send Key.** A script blueprint that presses a WHARP key from software (a dashboard button, an automation or a touch screen), handled by the Router as if it came from the remote. |
 | `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
 
 ### Documentation
@@ -160,6 +161,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/off-activity-blueprint.md` | Installing and configuring the Off Activity blueprint. |
 | `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
+| `docs/software-remote.md` | Pressing keys from dashboards, automations and touch screens with the Send Key script. |
 | `docs/voice-assist.md` | Choosing an activity by voice, using the remote's microphone key and an Assist satellite. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
 | `docs/using-rf.md` | Adding a CC1101 for 433 MHz blinds, drapes and screens. |

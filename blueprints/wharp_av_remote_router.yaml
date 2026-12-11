@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-19 14:30
+# Build: 2026-12-11 18:00
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -46,10 +46,17 @@ blueprint:
     automation, each pointing at its own entity.
 
 
+    - **Software remote** (optional) lets something other than a physical
+    remote press keys too - a dashboard button, an automation, or a touch
+    screen such as MASS - through the *WHARP - Send Key* script. Give it a
+    name here, and those key presses are handled exactly like this remote's
+    own, translations and all.
+
+
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-19 14:30*
+    *Build: 2026-12-11 18:00*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -71,6 +78,18 @@ blueprint:
             entity:
               filter:
                 - domain: event
+        software_remote_name:
+          name: Software remote name (optional)
+          description: >-
+            Also accept key presses sent by the *WHARP - Send Key* script
+            with this remote name (for example `Lounge display`), as if they
+            came from the remote above. Use it for dashboard buttons,
+            automations, or a touch screen in the room. Matched without
+            regard to upper/lower case. Leave blank to listen to the
+            physical remote only.
+          default: ""
+          selector:
+            text:
         key_power:
           name: Power key name
           description: >-
@@ -917,6 +936,7 @@ max_exceeded: silent
 
 triggers:
   - trigger: state
+    id: remote
     entity_id: !input remote_event_entity
     # Deliberately NOT "attribute: event_type" here, even though that looks like the
     # obvious way to scope this to real key presses - tried it, and it silently breaks
@@ -928,9 +948,16 @@ triggers:
     # "trigger: state" fires on every genuine new press regardless of repeated key names,
     # since the timestamp always changes; the reconnect-replay problem below is filtered
     # out separately, by the condition on trigger.from_state.
+  # Key presses from software (dashboards, automations, a touch screen), sent by the
+  # "WHARP - Send Key" script as a wharp_key event. Only events naming this automation's
+  # Software remote name are let through, by the conditions below.
+  - trigger: event
+    id: software
+    event_type: wharp_key
 
 variables:
   remote_event_entity: !input remote_event_entity
+  software_remote_name: !input software_remote_name
   source_entity: !input source_entity
   off_state: !input off_state
   ignore_when_off: !input ignore_when_off
@@ -1013,6 +1040,16 @@ variables:
   activity_device_10_name: !input activity_device_10_name
   activity_device_10_script: !input activity_device_10_script
 
+conditions:
+  # A software key press is only for this automation if it names this Software remote
+  # (case-insensitive), and only if one is set. Physical remote presses always pass.
+  - condition: template
+    value_template: >-
+      {{ trigger is not defined or trigger.id | default('') != 'software' or (
+           (software_remote_name | string | trim) != '' and
+           (trigger.event.data.remote | default('', true) | string | trim | lower)
+             == (software_remote_name | string | trim | lower)) }}
+
 actions:
   - condition: template
     # Reject any run whose previous state was unavailable/unknown - this is the device
@@ -1027,8 +1064,12 @@ actions:
          trigger.from_state.state not in ['unavailable', 'unknown'] }}
 
   - variables:
-      # The key exactly as the remote's event entity reported it.
-      raw_key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
+      # The key exactly as the remote's event entity reported it, or as the
+      # WHARP - Send Key script sent it for a software key press.
+      raw_key: >-
+        {{ (trigger.event.data.key | default('', true) | string | trim)
+           if (trigger is defined and trigger.id | default('') == 'software')
+           else (state_attr(remote_event_entity, 'event_type') | default('')) }}
       # Key translations: received key -> key to pass on, for every slot with
       # both fields filled in. Names are trimmed. exact_translations is matched
       # exactly (so "a" and "A" stay different keys); the lower-cased copy is a

@@ -1,0 +1,101 @@
+# WHARP - Send Key
+# Build: 2026-12-11 18:00
+blueprint:
+  name: WHARP - Send Key
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_send_key.yaml
+  description: >-
+    Presses a WHARP key from software, as if it came from a remote: a
+    dashboard button, an automation, a voice command, or a touch screen in
+    the room such as MASS. It sends the key to the *WHARP AV Remote Router*
+    whose **Software remote name** matches, and that Router handles it
+    exactly like a press on its physical remote - key translations, Power,
+    activity keys, volume and the Device Mappers all apply.
+
+
+    Create one script from this blueprint (one is enough for the whole
+    house). Call it with a `key` (a WHARP key name such as `ok`,
+    `volume_up` or `play_pause`) and a `remote` (the Router's Software
+    remote name, for example `Lounge display`). Set a **Default remote**
+    below and you can leave `remote` out.
+
+
+    It fires a `wharp_key` event, which a Router listens for. Running a
+    script needs no administrator rights, so a non-admin user (or a token
+    belonging to one) can press keys this way.
+
+
+    Requires Home Assistant 2024.10 or newer.
+
+
+    *Build: 2026-12-11 18:00*
+  domain: script
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    defaults_section:
+      name: Default remote
+      icon: mdi:remote
+      collapsed: false
+      input:
+        default_remote:
+          name: Default remote name (optional)
+          description: >-
+            The Router's Software remote name to use when the caller doesn't
+            give a `remote`, for example `Lounge display`. Handy when all
+            your dashboard buttons are for one room. Leave blank to make
+            every caller name the remote.
+          default: ""
+          selector:
+            text:
+
+icon: mdi:remote
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to press, for example `ok`, `up`, `volume_up` or
+      `play_pause`. See the WHARP key names list.
+    required: true
+    example: ok
+    selector:
+      text:
+  remote:
+    name: Remote
+    description: >-
+      The Software remote name set in the Router to send it to, for example
+      `Lounge display`. Leave blank to use the Default remote name.
+    required: false
+    example: Lounge display
+    selector:
+      text:
+
+variables:
+  default_remote: !input default_remote
+  # key | string: a single-digit key can arrive as a number.
+  send_key: "{{ key | default('', true) | string | trim }}"
+  send_remote: >-
+    {{ (remote | default('', true) | string | trim) or (default_remote | string | trim) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ send_key == '' or send_remote == '' }}"
+    then:
+      - action: system_log.write
+        data:
+          logger: wharp_send_key
+          level: warning
+          message: >-
+            WHARP Send Key needs both a key and a remote (got key
+            '{{ send_key }}', remote '{{ send_remote }}'): nothing sent.
+      - stop: A key and a remote are both needed
+  - event: wharp_key
+    event_data:
+      remote: "{{ send_remote }}"
+      key: "{{ send_key }}"
