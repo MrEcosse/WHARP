@@ -77,6 +77,7 @@ Everything is optional except the remote and the Activity Selector.
 | Field | What to enter |
 |---|---|
 | **Remote** | The remote's *Key Pressed* event entity. Choosing it also tells this automation which physical remote to listen to. |
+| **Software remote name** | Optional. Also accept key presses sent by the [WHARP - Send Key](software-remote.md) script with this name, for example `Lounge display`, as if this remote sent them. Use it for dashboard buttons, automations or a touch screen in the room. Leave blank for the physical remote only. |
 | **Power / Volume up / Volume down / Mute key name** | The key names the Router treats as those functions. The defaults (`power`, `volume_up`, `volume_down`, `mute`) match WHARP, so you normally leave them alone. |
 
 ### Key translations (optional)
@@ -212,14 +213,15 @@ Listen to Kodi:
 
 For each press, the Router goes through these steps and stops at the first one that applies.
 
-1. **Reconnect check.** If the remote has only just come back online (after a reboot or Wi-Fi drop), Home Assistant replays its last key. That is ignored.
-2. **Key translations.** If the key matches a translation, it is replaced by the key you chose. Every step below sees the translated key.
-3. **Power.** Changes the Activity Source Selector: to the Off state if the system is on, to your chosen activity if it is off.
-4. **Keys that run a script.** Starts the chosen script, for example Voice Assist.
-5. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
-6. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
-7. **Volume and mute** (punch through only). Sent to the volume script or volume device.
-8. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
+1. **Which remote.** A key sent by the [Send Key](software-remote.md) script is only taken if it names this Router's **Software remote name**. From here on it is handled exactly like a key from the remote.
+2. **Reconnect check.** If the remote has only just come back online (after a reboot or Wi-Fi drop), Home Assistant replays its last key. That is ignored.
+3. **Key translations.** If the key matches a translation, it is replaced by the key you chose. Every step below sees the translated key.
+4. **Power.** Changes the Activity Source Selector: to the Off state if the system is on, to your chosen activity if it is off.
+5. **Keys that run a script.** Starts the chosen script, for example Voice Assist.
+6. **Activity keys, and number keys while off.** Changes the selector to the chosen activity.
+7. **Ignore while off.** If the system is off and *Ignore keys while off* is on, the key is dropped.
+8. **Volume and mute** (punch through only). Sent to the volume script or volume device.
+9. **Everything else.** Sent to the active activity's Device Mapper. If there isn't one, the Routing table is tried. If that has no entry either, the miss is logged and (if enabled) a notification is raised.
 
 The automation runs in **queued** mode, up to 10 presses at a time. Any beyond that are silently dropped.
 
@@ -247,7 +249,7 @@ Press Power from standby and *Watch TV* starts. Press 2 and *Watch Fire TV* star
 - **Names must match.** Activity names in the Router are compared exactly with the selector's options. The Off state is the one exception and ignores case.
 - **The Router never turns anything on.** If pressing Power changes the selector but nothing happens, the problem is in the *WHARP - Start Activity* automation for that option.
 - **Keys reach the new device early.** The selector changes as soon as an activity is chosen, so keys are routed to the new activity's Device Mapper while its equipment is still starting up.
-- **One Router per remote.** Each copy is tied to its own event entity.
+- **One Router per remote.** Each copy is tied to its own event entity, and optionally to a software remote name for [key presses from software](software-remote.md).
 - **Key names come from the receiver.** The full list is on the [WHARP Key Names](key-names.md) page. Which ones your remote sends depends on the remote.
 
 ---
@@ -267,4 +269,5 @@ Press Power from standby and *Watch TV* starts. Press 2 and *Watch Fire TV* star
 | A learned-IR activity button does nothing. | Check the WHARP log shows `IR ... slot N` when you press it. If it says no key is assigned, set the slot's key on the WHARP device page. If the key is `activity_N`, check it is entered under *Activity keys* with an activity. |
 | A translated key does nothing, or does the original thing. | Check both fields of the slot are filled in and the names match what WHARP reports. A key is translated once only, so chains such as `f1` to `f2` to `red` don't work. Single letters are case-sensitive. |
 | Keys arrive late or are skipped. | Presses are queued, up to 10. A slow device integration will lag behind quick presses. |
+| A key sent with the Send Key script does nothing. | The Router's **Software remote name** is empty or spelt differently. See [Send Key](software-remote.md#troubleshooting). |
 | A key fires once when Home Assistant restarts. | Expected. The Router ignores it. |
