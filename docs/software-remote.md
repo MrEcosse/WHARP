@@ -20,8 +20,9 @@ The Router treats the key exactly like a press on its own remote. Key translatio
 2. [Set it up](#set-it-up)
 3. [Pressing a key](#pressing-a-key)
 4. [Examples](#examples)
-5. [Things worth knowing](#things-worth-knowing)
-6. [Troubleshooting](#troubleshooting)
+5. [Tessera wall panels](#tessera-wall-panels)
+6. [Things worth knowing](#things-worth-knowing)
+7. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -98,6 +99,75 @@ actions:
 ### Choosing an activity
 
 The Router's **Activity keys** work for software keys too. If `activity_1` starts *Watch Fire TV* on the remote, sending `activity_1` does the same. You can also set the Activity Source Selector directly. Both end in the same place.
+
+---
+
+## Tessera wall panels
+
+[Tessera](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) screens with the **AV wall panel controls** plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
+
+### Set up
+
+1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
+2. Make sure the screen may perform Home Assistant actions. Tessera turns this on for a screen it added; for one added by hand, tick **Allow the device to perform Home Assistant actions** in the ESPHome integration's options for that device.
+3. Place the tiles and type the keys below. Each key's text is `script.wharp_send_key key=` followed by a [WHARP key name](key-names.md).
+
+The examples use `script.wharp_send_key`. If you named your script differently, use its name instead.
+
+### Transport controls
+
+| Key | Key text |
+|---|---|
+| Skip back | `script.wharp_send_key key=previous` |
+| Stop | `script.wharp_send_key key=stop` |
+| Play | `script.wharp_send_key key=play` |
+| Pause | `script.wharp_send_key key=pause` |
+| Play/pause | `script.wharp_send_key key=play_pause` |
+| Skip forward | `script.wharp_send_key key=next` |
+| Eject | `script.wharp_send_key key=eject` |
+
+### D-pad
+
+| Key | Key text |
+|---|---|
+| Up / Down / Left / Right | `script.wharp_send_key key=up` (and `down`, `left`, `right`) |
+| OK | `script.wharp_send_key key=ok` |
+| Back | `script.wharp_send_key key=back` |
+| Home | `script.wharp_send_key key=home` |
+| Menu | `script.wharp_send_key key=menu` |
+| Guide | `script.wharp_send_key key=guide` |
+
+### Volume and channel controls
+
+| Key | Key text |
+|---|---|
+| Quieter | `script.wharp_send_key key=volume_down` |
+| Mute | `script.wharp_send_key key=mute` |
+| Louder | `script.wharp_send_key key=volume_up` |
+| Channel down (Channel style) | `script.wharp_send_key key=channel_down` |
+| Channel up (Channel style) | `script.wharp_send_key key=channel_up` |
+
+Volume keys follow the Router's volume setting, so with punch through they always reach the amplifier, whatever is playing.
+
+### Number pad
+
+WHARP's number keys are called `0` to `9`, so one action covers them all:
+
+| Field | Text |
+|---|---|
+| Action | `script.wharp_send_key key={digit}` |
+| Send | Each digit |
+| Enter's action (if you add an Enter key) | `script.wharp_send_key key=enter` |
+
+### Selector grid: choosing an activity
+
+Point a **Selector grid** tile at your [Activity Selector](activity-input-select.md). It shows every activity as a key, lights the one that is on and sets the selector when tapped, so your Start and Off Activity automations take over exactly as they do for the remote. No Send Key is needed. Use the grid's **Hide** option to leave out the Off option if you would rather switch off with a Power key (`script.wharp_send_key key=power`).
+
+### Which entity for each tile
+
+Each tile also has an entity. For the transport and volume tiles, the room's main media player is a good choice: the tile then lights play or pause and mute as that player reports them. If a key reports an error with a media player as the tile's entity, choose the Send Key script itself as the entity instead; the keys work the same, without the lit state.
+
+Check the key names against your Device Mappers: a mapper only acts on the keys it knows. The [WHARP Key Names](key-names.md) page lists them all.
 
 ---
 
