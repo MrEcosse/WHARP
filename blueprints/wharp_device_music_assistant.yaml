@@ -1,0 +1,460 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-12-12 08:15
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - Music Assistant
+  author: MrEcosse
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_music_assistant.yaml
+  description: >-
+    Turns a WHARP key name into a Music Assistant player action via Home
+    Assistant's official `music_assistant` integration. Create one of these
+    per Music Assistant player (or group player), then point a slot in the
+    WHARP AV Remote Router blueprint at the script it creates - the router
+    passes it the WHARP key name, and this script works out what to do
+    with it.
+
+
+    **Use this mapper rather than the speaker's own mapper whenever Music
+    Assistant is playing to it.** Music Assistant owns the queue, so Next,
+    Previous, Play and Pause sent to the Music Assistant player move
+    through the real queue and keep Music Assistant (and anything showing
+    it, such as a MASS screen) in step. Sent straight to the Sonos, WiiM or
+    other speaker underneath, they act on that speaker's own queue, or do
+    nothing at all on players like Sendspin and other streamers that only
+    play what Music Assistant sends them.
+
+
+    **Before you use this mapper:** the Music Assistant integration must
+    already be set up and **confirmed working** - the player should
+    respond to play, pause and next in Home Assistant itself. Pick the
+    player's own media player below: the integration also creates media
+    players for Music Assistant dashboard screens, which are not offered
+    here.
+
+
+    **What the keys do.** Play, Pause, Play/Pause (a real toggle, because
+    Music Assistant knows whether it is playing), Stop, Next and Previous.
+    Channel and Page up/down also skip to the next / previous track. Fast
+    forward and Rewind jump forward or back within the track by the number
+    of seconds you choose below (or skip track, if the item can't be
+    seeked, such as a radio stream). Volume and Mute go to the player
+    through Music Assistant, so they only work if Music Assistant has
+    volume control of that player - in a room where an amplifier handles
+    volume, let the WHARP AV Remote Router send volume there instead.
+    Power On and Power Off are discrete. The **number keys** start
+    whatever you choose in the Number keys section - a playlist, an album,
+    a radio station and so on.
+
+
+    The navigation keys (up/down/left/right/ok/back/home/menu) have no
+    default - a Music Assistant player has no on-screen menu - but any key
+    can be given an action with Key overrides, including this
+    integration's extras (shuffle, repeat, radio mode, transferring the
+    queue to another player).
+
+
+    Requires Home Assistant 2025.1 or newer and the `music_assistant`
+    integration already set up.
+
+
+    Build: 2026-12-12 08:15
+  domain: script
+  homeassistant:
+    min_version: 2025.1.0
+  input:
+    device_section:
+      name: Player
+      icon: mdi:music-box-multiple
+      collapsed: false
+      input:
+        media_player_entity:
+          name: Music Assistant player
+          description: >-
+            The media player entity from the Music Assistant integration for
+            the player (or group player) this script controls. Not the
+            speaker's own media player from its own integration.
+          selector:
+            entity:
+              filter:
+                - integration: music_assistant
+                  domain: media_player
+                  device_class: speaker
+        seek_seconds:
+          name: Fast forward / rewind step
+          description: >-
+            How far the Fast forward and Rewind keys jump within the track.
+          default: 10
+          selector:
+            number:
+              min: 5
+              max: 120
+              step: 5
+              unit_of_measurement: s
+              mode: slider
+
+    number_keys_section:
+      name: Number keys - what to play (optional)
+      icon: mdi:numeric
+      collapsed: false
+      description: >-
+        Choose what each number key plays. Each box takes one of:
+
+
+        - **A name**, e.g. `Evening Jazz` - Music Assistant searches your
+        library and providers for it and plays the best match.
+
+        - **A type and a name**, written with a colon, to say what kind of
+        item it is: `playlist:Evening Jazz`, `radio:BBC Radio 4`,
+        `album:News of the World`, `artist:Queen`, `track:Bohemian
+        Rhapsody`, `podcast:...`, `audiobook:...` or `folder:...`. This is
+        the most reliable way, because a plain name can match the wrong
+        kind of item.
+
+        - **A Music Assistant URI or a link**, e.g.
+        `spotify://playlist/37i9dQZF1DXcBWIGoYBM5M` or
+        `library://playlist/12`, or a stream URL. Copy a URI from the item's
+        menu in Music Assistant.
+
+
+        The numeric keypad's keys work the same as the main number keys.
+        These boxes are just a convenient place to put what Key overrides
+        below would also accept - an entry for the same key under Key
+        overrides wins over the box.
+      input:
+        number_1_item:
+          name: "Key 1: What to play"
+          description: >-
+            What to play when the 1 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_2_item:
+          name: "Key 2: What to play"
+          description: >-
+            What to play when the 2 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_3_item:
+          name: "Key 3: What to play"
+          description: >-
+            What to play when the 3 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_4_item:
+          name: "Key 4: What to play"
+          description: >-
+            What to play when the 4 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_5_item:
+          name: "Key 5: What to play"
+          description: >-
+            What to play when the 5 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_6_item:
+          name: "Key 6: What to play"
+          description: >-
+            What to play when the 6 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_7_item:
+          name: "Key 7: What to play"
+          description: >-
+            What to play when the 7 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_8_item:
+          name: "Key 8: What to play"
+          description: >-
+            What to play when the 8 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_9_item:
+          name: "Key 9: What to play"
+          description: >-
+            What to play when the 9 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_0_item:
+          name: "Key 0: What to play"
+          description: >-
+            What to play when the 0 key is pressed. Leave blank to leave
+            this key unused.
+          default: ""
+          selector:
+            text:
+        number_key_queue:
+          name: Number keys - queue
+          description: >-
+            What happens to the current queue when a number key starts
+            something. **Replace** clears the queue and plays the new item
+            (usually what you want from a remote); **Play now** plays it
+            straight away but keeps the rest of the queue.
+          default: replace
+          selector:
+            select:
+              options:
+                - label: Replace the queue
+                  value: replace
+                - label: Play now, keep the queue
+                  value: play
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain value, played on the player above exactly like the
+            Number keys boxes - a name, `type:name`, a URI or a link (see
+            the Number keys section); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the player above; set it to `""` for
+            an action that takes no entity) and `data`, to call any other
+            action for that key - including this integration's own
+            `music_assistant.*` actions and the standard `media_player.*`
+            ones.
+
+            Anything listed here is used instead of the Number keys boxes
+            or this mapper's own built-in mapping for that key; anything
+            not listed falls back to those, then to being logged and
+            ignored.
+
+            Example - a radio station on a colour key, shuffle on, repeat
+            all, a playlist with radio mode (keeps playing similar music
+            when it ends), and moving the queue to the kitchen:
+            ```yaml
+            red: radio:BBC Radio 6 Music
+            green:
+              action: media_player.shuffle_set
+              data:
+                shuffle: true
+            yellow:
+              action: media_player.repeat_set
+              data:
+                repeat: all
+            blue:
+              action: music_assistant.play_media
+              data:
+                media_id: Evening Jazz
+                media_type: playlist
+                radio_mode: true
+            options:
+              action: music_assistant.transfer_queue
+              entity_id: media_player.kitchen
+              data:
+                source_player: media_player.cinema
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:music-box-multiple
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `play`, `next`, `1`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  seek_seconds: !input seek_seconds
+  number_key_queue: !input number_key_queue
+  key_overrides: !input key_overrides
+  number_1_item: !input number_1_item
+  number_2_item: !input number_2_item
+  number_3_item: !input number_3_item
+  number_4_item: !input number_4_item
+  number_5_item: !input number_5_item
+  number_6_item: !input number_6_item
+  number_7_item: !input number_7_item
+  number_8_item: !input number_8_item
+  number_9_item: !input number_9_item
+  number_0_item: !input number_0_item
+
+  # Current mute state, used only by the mute key to turn a WHARP "mute"
+  # press into a proper toggle - media_player.volume_mute needs to be told
+  # which way to go.
+  is_muted: "{{ is_state_attr(media_player_entity, 'is_volume_muted', true) }}"
+
+  # Where the track is now, in seconds, or -1 if it can't be seeked (no
+  # position or duration, e.g. a radio stream). media_position is only
+  # updated now and then, so the time since media_position_updated_at is
+  # added while playing.
+  position_now: >-
+    {% set pos = state_attr(media_player_entity, 'media_position') %}
+    {% set dur = state_attr(media_player_entity, 'media_duration') %}
+    {% set upd = state_attr(media_player_entity, 'media_position_updated_at') %}
+    {% if pos is number and dur is number and dur > 0 %}
+      {% set elapsed = (as_timestamp(now()) - as_timestamp(upd, as_timestamp(now())))
+           if is_state(media_player_entity, 'playing') else 0 %}
+      {{ ([pos + elapsed, dur] | min) | round(0) | int }}
+    {% else %}
+      -1
+    {% endif %}
+  track_length: >-
+    {{ (state_attr(media_player_entity, 'media_duration') | float(0)) | round(0) | int }}
+
+  # The Number keys boxes, as digit -> item, with blank boxes left out.
+  number_items: >-
+    {% set ni = namespace(items={}) %}
+    {% for pair in [
+        ('1', number_1_item), ('2', number_2_item), ('3', number_3_item),
+        ('4', number_4_item), ('5', number_5_item), ('6', number_6_item),
+        ('7', number_7_item), ('8', number_8_item), ('9', number_9_item),
+        ('0', number_0_item),
+       ] %}
+      {% set v = (pair[1] | string) | trim %}
+      {% if v != '' %}
+        {% set ni.items = dict(ni.items, **{pair[0]: v}) %}
+      {% endif %}
+    {% endfor %}
+    {{ ni.items }}
+
+  # This mapper's own defaults. A mapping gives the action (and any extra
+  # data) to call, with the player above as its target.
+  #
+  # play_pause: media_player.media_play_pause is a real toggle here,
+  # because Music Assistant reports whether it is playing.
+  # fast_forward / rewind seek within the track by seek_seconds, or skip
+  # track when the item can't be seeked (position_now is -1).
+  # channel_up/down and page_up/down skip track.
+  # power_on / power_off are discrete; power toggles using the player's
+  # real state (Music Assistant reports off when the player is off).
+  # Deliberately left out: the navigation keys, colour keys and
+  # Music Assistant's extras - add them via Key overrides.
+  builtin_commands:
+    play: {action: media_player.media_play}
+    pause: {action: media_player.media_pause}
+    play_pause: {action: media_player.media_play_pause}
+    stop: {action: media_player.media_stop}
+    next: {action: media_player.media_next_track}
+    previous: {action: media_player.media_previous_track}
+    channel_up: {action: media_player.media_next_track}
+    channel_down: {action: media_player.media_previous_track}
+    page_up: {action: media_player.media_next_track}
+    page_down: {action: media_player.media_previous_track}
+    fast_forward: >-
+      {{ {'action': 'media_player.media_seek',
+           'data': {'seek_position': ([position_now + (seek_seconds | int), [track_length - 1, 0] | max] | min)}}
+         if position_now | int >= 0 else {'action': 'media_player.media_next_track'} }}
+    rewind: >-
+      {{ {'action': 'media_player.media_seek',
+           'data': {'seek_position': ([position_now - (seek_seconds | int), 0] | max)}}
+         if position_now | int >= 0 else {'action': 'media_player.media_previous_track'} }}
+    volume_up: {action: media_player.volume_up}
+    volume_down: {action: media_player.volume_down}
+    mute:
+      action: media_player.volume_mute
+      data:
+        is_volume_muted: "{{ not is_muted }}"
+    power: {action: media_player.toggle}
+    power_on: {action: media_player.turn_on}
+    power_off: {action: media_player.turn_off}
+
+  # key_overrides always wins. Then a Number keys box (keypad_N counts as
+  # N). Then the built-in default. Otherwise none, meaning "not
+  # recognised".
+  #
+  # key | string, everywhere below: a single-digit key (e.g. "2") can
+  # arrive here as a Python int rather than a string, because the WHARP AV
+  # Remote Router's own `key` variable goes through a template and Home
+  # Assistant re-parses any purely-numeric rendered template output as a
+  # number.
+  command_entry: >-
+    {{ key_overrides.get(key | string)
+       if key_overrides.get(key | string) is not none
+       else (number_items.get(((key | string) | replace('keypad_', '')) | string)
+             if number_items.get(((key | string) | replace('keypad_', '')) | string) is not none
+             else builtin_commands.get(key | string)) }}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          # A plain (non-mapping) entry is something to play: a URI or link
+          # (anything with ://) is passed as it is; `type:name` with one of
+          # Music Assistant's media types sets media_type; anything else is
+          # a name for Music Assistant to search for.
+          # command_entry | string: an item named with only digits can
+          # arrive as a Python int.
+          plain_item: "{{ ((command_entry | string) | trim) if command_entry is not mapping else '' }}"
+          plain_type: >-
+            {% set p = plain_item | string %}
+            {% set t = (p.split(':', 1)[0] | trim | lower) if ':' in p else '' %}
+            {% if command_entry is mapping or '://' in p %}{% elif t in ['artist', 'album', 'audiobook', 'folder', 'playlist', 'podcast', 'track', 'radio'] %}{{ t }}{% endif %}
+      - variables:
+          call_action: >-
+            {{ command_entry.action if command_entry is mapping else 'music_assistant.play_media' }}
+          call_entity: >-
+            {{ (command_entry.entity_id if (command_entry is mapping and command_entry.entity_id is defined)
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if (command_entry is mapping and command_entry.data is defined) else {}) }}
+      - variables:
+          # entity_id is folded into data, and only when non-empty, so an
+          # override with entity_id: "" can call a no-entity action.
+          #
+          # The item text always sits inside this mapping, never a bare
+          # variable, so a name that is only digits isn't re-parsed as a
+          # number on its way through a template.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([] if command_entry is mapping
+                  else ([('media_id', (plain_item | string).split(':', 1)[1] | trim), ('media_type', plain_type)]
+                        if plain_type != ''
+                        else [('media_id', plain_item | string)])
+                       + [('enqueue', number_key_queue)])
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_music_assistant
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}
