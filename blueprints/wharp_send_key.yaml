@@ -1,5 +1,5 @@
 # WHARP - Send Key
-# Build: 2026-12-11 18:00
+# Build: 2026-12-12 14:20
 blueprint:
   name: WHARP - Send Key
   author: MrEcosse
@@ -13,11 +13,17 @@ blueprint:
     activity keys, volume and the Device Mappers all apply.
 
 
-    Create one script from this blueprint (one is enough for the whole
-    house). Call it with a `key` (a WHARP key name such as `ok`,
-    `volume_up` or `play_pause`) and a `remote` (the Router's Software
-    remote name, for example `Lounge display`). Set a **Default remote**
-    below and you can leave `remote` out.
+    **Create one script per room**, each with that room's Router's
+    Software remote name as its **Default remote name** (for example a
+    *WHARP Send Key - Cinema* script with `Cinema Remote`). Then call it
+    with just a `key` - a WHARP key name such as `ok`, `volume_up` or
+    `play_pause`. Touch panels such as Tessera can send only the key, so
+    they need a script per room like this.
+
+
+    A caller can also give a `remote`, which overrides the default, so
+    dashboards and automations can use any room's script to reach any
+    Router.
 
 
     It fires a `wharp_key` event, which a Router listens for. Running a
@@ -28,7 +34,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-12-11 18:00*
+    *Build: 2026-12-12 14:20*
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -41,10 +47,11 @@ blueprint:
         default_remote:
           name: Default remote name (optional)
           description: >-
-            The Router's Software remote name to use when the caller doesn't
-            give a `remote`, for example `Lounge display`. Handy when all
-            your dashboard buttons are for one room. Leave blank to make
-            every caller name the remote.
+            The Software remote name of this room's Router, for example
+            `Cinema Remote`. Keys are sent to it unless the caller gives a
+            `remote` of its own. Fill this in: touch panels such as Tessera
+            can send only the key, not the remote. Leave blank only if every
+            caller will name the remote itself.
           default: ""
           selector:
             text:
