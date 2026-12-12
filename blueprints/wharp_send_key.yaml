@@ -1,5 +1,5 @@
 # WHARP - Send Key
-# Build: 2026-12-12 14:20
+# Build: 2026-12-12 14:30
 blueprint:
   name: WHARP - Send Key
   author: MrEcosse
@@ -18,12 +18,8 @@ blueprint:
     *WHARP Send Key - Cinema* script with `Cinema Remote`). Then call it
     with just a `key` - a WHARP key name such as `ok`, `volume_up` or
     `play_pause`. Touch panels such as Tessera can send only the key, so
-    they need a script per room like this.
-
-
-    A caller can also give a `remote`, which overrides the default, so
-    dashboards and automations can use any room's script to reach any
-    Router.
+    they need a script per room like this. Dashboards and
+    automations use the same room scripts.
 
 
     It fires a `wharp_key` event, which a Router listens for. Running a
@@ -34,7 +30,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-12-12 14:20*
+    *Build: 2026-12-12 14:30*
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -48,10 +44,9 @@ blueprint:
           name: Default remote name (optional)
           description: >-
             The Software remote name of this room's Router, for example
-            `Cinema Remote`. Keys are sent to it unless the caller gives a
-            `remote` of its own. Fill this in: touch panels such as Tessera
-            can send only the key, not the remote. Leave blank only if every
-            caller will name the remote itself.
+            `Cinema Remote`. Every key sent through this script goes to it.
+            Fill this in: touch panels such as Tessera can send only the
+            key, not the remote.
           default: ""
           selector:
             text:

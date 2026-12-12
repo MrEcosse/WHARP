@@ -38,7 +38,7 @@ You do not need a physical remote for the room. A Router still needs a **Remote*
 ## Set it up
 
 1. **Import the blueprint** with the button at the top of this page, or from **Settings > Automations & scenes > Blueprints > Import blueprint** using `https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_send_key.yaml`.
-2. **Create a script for each room.** On the blueprint, open the menu and select **Create script**. Set **Default remote name** to the name you will give the room's Router in step 3, for example `Lounge display`, and save the script with a short name, for example **WHARP Lounge** (`script.wharp_lounge`). Do the same for each room with a WHARP Router. Touch panels can send only the key, so they rely on this default; dashboards and automations can also name a `remote` of their own, which overrides it.
+2. **Create a script for each room.** On the blueprint, open the menu and select **Create script**. Set **Default remote name** to the name you will give the room's Router in step 3, for example `Lounge display`, and save the script with a short name, for example **WHARP Lounge** (`script.wharp_lounge`). Do the same for each room with a WHARP Router. Every key sent through that script then goes to that room's Router, whether it comes from a touch panel, a dashboard or an automation.
 3. **Name the Router's software remote.** Open the Router automation for the room. In the **Remote** section, set **Software remote name**, for example `Lounge display`. Save.
 4. **Try it.** In **Developer tools > Actions**, run:
 
@@ -54,16 +54,16 @@ You do not need a physical remote for the room. A Router still needs a **Remote*
 
 ## Pressing a key
 
-The script takes two fields:
+Call the room's script with the key to press:
 
 | Field | What it is |
 |---|---|
 | `key` | The [WHARP key name](key-names.md) to press, for example `ok`, `up`, `volume_up` or `play_pause`. Required. |
-| `remote` | The **Software remote name** set in the Router. Optional if the script has a **Default remote name**. |
+| `remote` | Normally left out, because the room's script already knows its Router. Only needed for a script with no **Default remote name**. |
 
 The remote name is matched without regard to upper and lower case, and spaces at either end are ignored. If either field ends up empty, nothing is sent and a warning is written to the Home Assistant log.
 
-Each Router only accepts software keys sent with its own name, so a key for `Cinema` never reaches the `Lounge display` Router. Two Routers can share a name if you want one button to reach both.
+Each Router only accepts software keys sent with its own name, so a key from the cinema's script never reaches the lounge's Router. Two Routers can share a name if you want one button to reach both.
 
 The script fires a Home Assistant event called `wharp_key` with `remote` and `key` in its data. Anything that can fire an event can press a key the same way, but the script is the easier route: running a script does not need an administrator account, while firing events from outside Home Assistant does.
 
@@ -81,17 +81,17 @@ tap_action:
   action: perform-action
   perform_action: script.wharp_lounge
   data:
-    remote: Lounge display
     key: play_pause
 ```
 
 ### From an automation
 
+For a key in another room, use that room's script. This mutes the cinema:
+
 ```yaml
 actions:
-  - action: script.wharp_lounge
+  - action: script.wharp_cinema
     data:
-      remote: Lounge display
       key: mute
 ```
 
@@ -124,14 +124,7 @@ That is why you make one Send Key script per room, each with its own default. Fo
 
 A panel in the lounge uses its own script (say `script.wharp_lounge`, with **Default remote name** `Lounge display`), so the two rooms never get each other's keys. Each script is just a few settings, so a script per room costs nothing.
 
-Dashboards and automations are not limited to one field, so they can name the remote themselves, which overrides the script's default. This sends a key to the cinema using the lounge's script:
-
-```yaml
-action: script.wharp_lounge
-data:
-  remote: Cinema Remote
-  key: play_pause
-```
+Dashboards and automations use the same room scripts, so every way of pressing a key in the cinema goes through `script.wharp_cinema`.
 
 ### Transport controls
 
