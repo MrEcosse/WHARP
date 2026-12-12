@@ -108,11 +108,31 @@ The Router's **Activity keys** work for software keys too. If `activity_1` start
 
 ### Set up
 
-1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
+1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. A panel needs this default (see [why](#why-the-panel-needs-a-default-remote)). With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
 2. Make sure the screen may perform Home Assistant actions. Tessera turns this on for a screen it added; for one added by hand, tick **Allow the device to perform Home Assistant actions** in the ESPHome integration's options for that device.
 3. Place the tiles and type the keys below. Each key's text is `script.wharp_send_key key=` followed by a [WHARP key name](key-names.md).
 
 The examples use `script.wharp_send_key`. If you named your script differently, use its name instead.
+
+### Why the panel needs a default remote
+
+A Tessera key can send only **one** field with its action, and that field is the `key`. There is no room in the same key for the `remote` too, so a panel relies on the script's **Default remote name** to say which Router the keys are for.
+
+That is why you make one Send Key script per room, each with its own default. For example, for a cinema whose Router's **Software remote name** is `Cinema Remote`:
+
+1. Create a script from the Send Key blueprint, set **Default remote name** to `Cinema Remote`, and save it as `script.wharp_cinema`.
+2. Give the cinema panel's keys that script: `script.wharp_cinema key=play_pause`, `script.wharp_cinema key=up` and so on.
+
+A panel in the lounge uses its own script (say `script.wharp_lounge`, with **Default remote name** `Lounge display`), so the two rooms never get each other's keys. Each script is just a few settings, so a script per room costs nothing.
+
+Dashboards and automations are not limited to one field, so they can name the remote and use any one Send Key script, with or without a default:
+
+```yaml
+action: script.wharp_send_key
+data:
+  remote: Cinema Remote
+  key: play_pause
+```
 
 ### Transport controls
 
