@@ -38,18 +38,17 @@ You do not need a physical remote for the room. A Router still needs a **Remote*
 ## Set it up
 
 1. **Import the blueprint** with the button at the top of this page, or from **Settings > Automations & scenes > Blueprints > Import blueprint** using `https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_send_key.yaml`.
-2. **Create a script from it.** On the blueprint, open the menu and select **Create script**. One script is enough for the whole house. If all your buttons are for one room, fill in **Default remote name** so callers can leave it out. Save it, for example as **WHARP Send Key** (`script.wharp_send_key`).
+2. **Create a script for each room.** On the blueprint, open the menu and select **Create script**. Set **Default remote name** to the name you will give the room's Router in step 3, for example `Lounge display`, and save the script with a short name, for example **WHARP Lounge** (`script.wharp_lounge`). Do the same for each room with a WHARP Router. Touch panels can send only the key, so they rely on this default; dashboards and automations can also name a `remote` of their own, which overrides it.
 3. **Name the Router's software remote.** Open the Router automation for the room. In the **Remote** section, set **Software remote name**, for example `Lounge display`. Save.
 4. **Try it.** In **Developer tools > Actions**, run:
 
    ```yaml
-   action: script.wharp_send_key
+   action: script.wharp_lounge
    data:
-     remote: Lounge display
      key: volume_up
    ```
 
-   The volume should go up exactly as if you had pressed the key on the remote. The Router's trace shows the run, with the trigger `software`.
+   The script sends the key to its default remote, `Lounge display`, and the volume should go up exactly as if you had pressed the key on the remote. The Router's trace shows the run, with the trigger `software`.
 
 ---
 
@@ -80,7 +79,7 @@ name: Pause
 icon: mdi:play-pause
 tap_action:
   action: perform-action
-  perform_action: script.wharp_send_key
+  perform_action: script.wharp_lounge
   data:
     remote: Lounge display
     key: play_pause
@@ -90,7 +89,7 @@ tap_action:
 
 ```yaml
 actions:
-  - action: script.wharp_send_key
+  - action: script.wharp_lounge
     data:
       remote: Lounge display
       key: mute
@@ -104,48 +103,68 @@ The Router's **Activity keys** work for software keys too. If `activity_1` start
 
 ## Tessera wall panels
 
-[Tessera](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) screens with the **AV wall panel controls** plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
+[Tessera](https://tessera-maxgramser.on-forge.com/) screens with the [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
 
 ### Set up
 
-1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
+1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. A panel needs this default (see [why](#why-the-panel-needs-a-default-remote)). With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
 2. Make sure the screen may perform Home Assistant actions. Tessera turns this on for a screen it added; for one added by hand, tick **Allow the device to perform Home Assistant actions** in the ESPHome integration's options for that device.
-3. Place the tiles and type the keys below. Each key's text is `script.wharp_send_key key=` followed by a [WHARP key name](key-names.md).
+3. Place the tiles and type the keys below. Each key's text is the room's script, then `key=` and a [WHARP key name](key-names.md).
 
-The examples use `script.wharp_send_key`. If you named your script differently, use its name instead.
+The examples use `script.wharp_lounge`, the lounge's Send Key script. Use your room's script instead.
+
+### Why the panel needs a default remote
+
+A Tessera key can send only **one** field with its action, and that field is the `key`. There is no room in the same key for the `remote` too, so a panel relies on the script's **Default remote name** to say which Router the keys are for.
+
+That is why you make one Send Key script per room, each with its own default. For example, for a cinema whose Router's **Software remote name** is `Cinema Remote`:
+
+1. Create a script from the Send Key blueprint, set **Default remote name** to `Cinema Remote`, and save it as `script.wharp_cinema`.
+2. Give the cinema panel's keys that script: `script.wharp_cinema key=play_pause`, `script.wharp_cinema key=up` and so on.
+
+A panel in the lounge uses its own script (say `script.wharp_lounge`, with **Default remote name** `Lounge display`), so the two rooms never get each other's keys. Each script is just a few settings, so a script per room costs nothing.
+
+Dashboards and automations are not limited to one field, so they can name the remote themselves, which overrides the script's default. This sends a key to the cinema using the lounge's script:
+
+```yaml
+action: script.wharp_lounge
+data:
+  remote: Cinema Remote
+  key: play_pause
+```
 
 ### Transport controls
 
 | Key | Key text |
 |---|---|
-| Skip back | `script.wharp_send_key key=previous` |
-| Stop | `script.wharp_send_key key=stop` |
-| Play | `script.wharp_send_key key=play` |
-| Pause | `script.wharp_send_key key=pause` |
-| Play/pause | `script.wharp_send_key key=play_pause` |
-| Skip forward | `script.wharp_send_key key=next` |
-| Eject | `script.wharp_send_key key=eject` |
+| Skip back | `script.wharp_lounge key=previous` |
+| Stop | `script.wharp_lounge key=stop` |
+| Play | `script.wharp_lounge key=play` |
+| Pause | `script.wharp_lounge key=pause` |
+| Play/pause | `script.wharp_lounge key=play_pause` |
+| Skip forward | `script.wharp_lounge key=next` |
+| Eject | `script.wharp_lounge key=eject` |
 
 ### D-pad
 
 | Key | Key text |
 |---|---|
-| Up / Down / Left / Right | `script.wharp_send_key key=up` (and `down`, `left`, `right`) |
-| OK | `script.wharp_send_key key=ok` |
-| Back | `script.wharp_send_key key=back` |
-| Home | `script.wharp_send_key key=home` |
-| Menu | `script.wharp_send_key key=menu` |
-| Guide | `script.wharp_send_key key=guide` |
+| Up / Down / Left / Right | `script.wharp_lounge key=up` (and `down`, `left`, `right`) |
+| OK | `script.wharp_lounge key=ok` |
+| Back | `script.wharp_lounge key=back` |
+| Home | `script.wharp_lounge key=home` |
+| Menu | `script.wharp_lounge key=menu` |
+| Guide | `script.wharp_lounge key=guide` |
 
 ### Volume and channel controls
 
 | Key | Key text |
 |---|---|
-| Quieter | `script.wharp_send_key key=volume_down` |
-| Mute | `script.wharp_send_key key=mute` |
-| Louder | `script.wharp_send_key key=volume_up` |
-| Channel down (Channel style) | `script.wharp_send_key key=channel_down` |
-| Channel up (Channel style) | `script.wharp_send_key key=channel_up` |
+| Quieter | `script.wharp_lounge key=volume_down` |
+| Mute | `script.wharp_lounge key=mute` |
+| Louder | `script.wharp_lounge key=volume_up` |
+| Channel down (Channel style) | `script.wharp_lounge key=channel_down` |
+| Channel up (Channel style) | `script.wharp_lounge key=channel_up` |
 
 Volume keys follow the Router's volume setting, so with punch through they always reach the amplifier, whatever is playing.
 
@@ -155,13 +174,13 @@ WHARP's number keys are called `0` to `9`, so one action covers them all:
 
 | Field | Text |
 |---|---|
-| Action | `script.wharp_send_key key={digit}` |
+| Action | `script.wharp_lounge key={digit}` |
 | Send | Each digit |
-| Enter's action (if you add an Enter key) | `script.wharp_send_key key=enter` |
+| Enter's action (if you add an Enter key) | `script.wharp_lounge key=enter` |
 
 ### Selector grid: choosing an activity
 
-Point a **Selector grid** tile at your [Activity Selector](activity-input-select.md). It shows every activity as a key, lights the one that is on and sets the selector when tapped, so your Start and Off Activity automations take over exactly as they do for the remote. No Send Key is needed. Use the grid's **Hide** option to leave out the Off option if you would rather switch off with a Power key (`script.wharp_send_key key=power`).
+Point a **Selector grid** tile at your [Activity Selector](activity-input-select.md). It shows every activity as a key, lights the one that is on and sets the selector when tapped, so your Start and Off Activity automations take over exactly as they do for the remote. No Send Key is needed. Use the grid's **Hide** option to leave out the Off option if you would rather switch off with a Power key (`script.wharp_lounge key=power`).
 
 ### Which entity for each tile
 

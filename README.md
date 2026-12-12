@@ -65,6 +65,8 @@ If you have a touch panel in the room, you can use it to select an activity.
 ![Touchpanel](assets/touchpanel.jpg)<br>
 *4" screen running [Tessera](https://tessera-maxgramser.on-forge.com/)*
 
+A touch panel can do more than choose the activity. With the [WHARP - Send Key](/docs/software-remote.md) script it becomes a software WHARP remote that works alongside the physical one: its play, pause, D-pad, volume and number keys send the same WHARP keys, and the Router handles them exactly as if they came from the remote. The panel never needs to know which devices are in the room, so changing a TV or adding an activity means no changes to the panel. The same works from dashboard buttons and automations. See [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) for ready-made key settings.
+
 You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md). Home Assistant Voice works best for this.
 
 And, of course, you can use the Home Assistant companion app on your phone. Just create a simple dashboard to select the activity.
