@@ -104,7 +104,7 @@ The Router's **Activity keys** work for software keys too. If `activity_1` start
 
 ## Tessera wall panels
 
-[Tessera](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) screens with the **AV wall panel controls** plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
+[Tessera](https://tessera-maxgramser.on-forge.com/) screens with the [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
 
 ### Set up
 
