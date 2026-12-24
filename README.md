@@ -67,6 +67,10 @@ If you have a touch panel in the room, you can use it to select an activity.
 
 A touch panel can do more than choose the activity. With the [WHARP - Send Key](/docs/software-remote.md) script it becomes a software WHARP remote that works alongside the physical one: its play, pause, D-pad, volume and number keys send the same WHARP keys, and the Router handles them exactly as if they came from the remote. The panel never needs to know which devices are in the room, so changing a TV or adding an activity means no changes to the panel. The same works from dashboard buttons and automations. See [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) for ready-made key settings.
 
+No remote yet? The [WHARP dashboard cards](/docs/dashboard-cards.md) put one on a Home Assistant dashboard, built from segments that join together, so you can set up and test everything else first.
+
+![Dashboard remote](assets/dashboard-remote-horizontal.png)
+
 You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md). Home Assistant Voice works best for this.
 
 And, of course, you can use the Home Assistant companion app on your phone. Just create a simple dashboard to select the activity.
@@ -153,6 +157,12 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `blueprints/wharp_send_key.yaml` | **WHARP - Send Key.** A script blueprint that presses a WHARP key from software (a dashboard button, an automation or a touch screen), handled by the Router as if it came from the remote. |
 | `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
 
+### Dashboard cards
+
+| Path | What it is |
+|---|---|
+| `dashboard/wharp-remote-cards.js` | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote and press keys through the Send Key script. |
+
 ### Documentation
 
 | Path | What it covers |
@@ -164,6 +174,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
 | `docs/software-remote.md` | Pressing keys from dashboards, automations and touch screens with the Send Key script. |
+| `docs/dashboard-cards.md` | Installing the dashboard cards and laying out an on-screen remote. |
 | `docs/voice-assist.md` | Choosing an activity by voice, using the remote's microphone key and an Assist satellite. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
 | `docs/using-rf.md` | Adding a CC1101 for 433 MHz blinds, drapes and screens. |
