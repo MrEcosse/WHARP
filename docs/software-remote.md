@@ -28,10 +28,10 @@ The Router treats the key exactly like a press on its own remote. Key translatio
 
 ## Before you start
 
-- **The Router is already working** with your physical remote. See the [Router](av-remote-router.md) page.
+- **A Router for the room.** See the [Router](av-remote-router.md) page. It does not need a physical remote.
 - **Home Assistant 2024.10 or later**, the same as the Router.
 
-You do not need a physical remote for the room. A Router still needs a **Remote** event entity chosen, so if a room has only a touch screen, pick any WHARP event entity there: its keys will also be handled by this Router.
+You do not need a physical remote for the room. Leave the Router's **Remote** field empty and fill in its **Software remote name**. When a remote arrives, choose it in the Router and both work side by side.
 
 ---
 
@@ -70,6 +70,10 @@ The script fires a Home Assistant event called `wharp_key` with `remote` and `ke
 ---
 
 ## Examples
+
+### A whole remote on a dashboard
+
+The [WHARP dashboard cards](dashboard-cards.md) are ready-made remote segments that press keys through this script.
 
 ### A dashboard button
 

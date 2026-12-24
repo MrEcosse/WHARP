@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-12-11 18:00
+# Build: 2026-12-24 15:10
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -56,7 +56,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-12-11 18:00*
+    *Build: 2026-12-24 15:10*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -67,13 +67,16 @@ blueprint:
       collapsed: true
       input:
         remote_event_entity:
-          name: Remote
+          name: Remote (optional with a software remote)
           description: >-
             The remote's "Key Pressed" event entity. Pick it the same way you
             would pick a Zigbee or Z-Wave button - selecting the entity also
             identifies which physical remote this automation responds to, so
             a second remote just needs its own copy of this automation
-            pointing at its own event entity.
+            pointing at its own event entity. Leave it empty if the room has
+            no physical remote (or it has not arrived yet) and fill in the
+            Software remote name below instead.
+          default: []
           selector:
             entity:
               filter:
@@ -1066,10 +1069,13 @@ actions:
   - variables:
       # The key exactly as the remote's event entity reported it, or as the
       # WHARP - Send Key script sent it for a software key press.
+      # No "true" in default() for the software key: Home Assistant turns the
+      # key "0" into the number 0, which "true" would throw away as empty.
       raw_key: >-
-        {{ (trigger.event.data.key | default('', true) | string | trim)
+        {{ (trigger.event.data.key | default('') | string | trim)
            if (trigger is defined and trigger.id | default('') == 'software')
-           else (state_attr(remote_event_entity, 'event_type') | default('')) }}
+           else ((state_attr(remote_event_entity, 'event_type') if remote_event_entity else '')
+                 | default('', true)) }}
       # Key translations: received key -> key to pass on, for every slot with
       # both fields filled in. Names are trimmed. exact_translations is matched
       # exactly (so "a" and "A" stay different keys); the lower-cased copy is a
@@ -1440,7 +1446,7 @@ actions:
                   # clash over the same notification.
                   - action: persistent_notification.create
                     data:
-                      notification_id: "wharp_no_route_{{ remote_event_entity }}"
+                      notification_id: "wharp_no_route_{{ remote_event_entity or (software_remote_name | string | trim | slugify) }}"
                       title: "WHARP: no route for key"
                       message: >-
                         No Device Mapper for source '{{ active_source }}', and
