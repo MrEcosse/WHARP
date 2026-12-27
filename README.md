@@ -5,6 +5,10 @@
 
 WHARP has been developed to provide an open source, activity-based universal remote for Home Assistant.
 
+> **Set up once. Use any remote.**
+>
+> Tell WHARP about your devices and activities once. After that, every remote in the room works with all of them: a $25 handheld, a [dashboard](/docs/dashboard-cards.md) on your phone, a [Tessera wall panel](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) or a [MASS display](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md). There's no separate remote to design for each activity. Adding a [dashboard remote](/docs/dashboard-cards.md) to a working WHARP room took about three minutes.
+
 Because sometimes a simple remote control is all you need, whether you're changing channels, adjusting the volume, pausing or playing. In these situations, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
 
 Several Home Assistant-compatible remote controls are available, but each has drawbacks. Many are expensive, require separate programming in addition to Home Assistant, or do not operate entirely locally.
@@ -65,7 +69,26 @@ If you have a touch panel in the room, you can use it to select an activity.
 ![Touchpanel](assets/touchpanel.jpg)<br>
 *4" screen running [Tessera](https://tessera-maxgramser.on-forge.com/)*
 
-A touch panel can do more than choose the activity. With the [WHARP - Send Key](/docs/software-remote.md) script it becomes a software WHARP remote that works alongside the physical one: its play, pause, D-pad, volume and number keys send the same WHARP keys, and the Router handles them exactly as if they came from the remote. The panel never needs to know which devices are in the room, so changing a TV or adding an activity means no changes to the panel. The same works from dashboard buttons and automations. See [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) for ready-made key settings.
+A touch panel can do more than choose the activity. With the [WHARP - Send Key](/docs/software-remote.md) script it becomes a software WHARP remote that works alongside the physical one: its play, pause, D-pad, volume and number keys send the same WHARP keys, and the Router handles them exactly as if they came from the remote. The panel never needs to know which devices are in the room, so changing a TV or adding an activity means no changes to the panel. The same works from dashboard buttons and automations. The [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin gives Tessera the tiles for this, and [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) has ready-made key settings.
+
+[MASS](https://github.com/MrEcosse/MASS), the Music Assistant display, can be a WHARP remote too. Its [Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md) has a button for each activity and shows the controls that suit the one that is running.
+
+![The MASS Sources page](assets/mass-sources-page.jpg)
+
+No remote yet? The [WHARP dashboard cards](/docs/dashboard-cards.md) put one on a Home Assistant dashboard, built from segments that join together, so you can set up and test everything else first.
+
+![Dashboard remote](assets/dashboard-remote-horizontal.png)
+
+### Which remote for what
+
+Use any mix of these in a room. They all work from the same Router, Activity Selector and Device Mappers.
+
+| Remote | Good for | Shows the running activity | Volume repeats when held |
+|---|---|---|---|
+| **Air Mouse remote** ([tested models](/docs/remotes-known-to-work.md)) | Everyday use from the sofa | No | Yes |
+| **[Dashboard cards](/docs/dashboard-cards.md)** | A phone, tablet or PC, and testing before a remote arrives | Yes | Yes |
+| **[Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls)** | A small touch screen on the wall | Yes, with the Selector grid | No, one step per tap |
+| **[MASS Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md)** | A room that already has a MASS music display | Yes | Yes |
 
 You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md). Home Assistant Voice works best for this.
 
@@ -153,6 +176,19 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `blueprints/wharp_send_key.yaml` | **WHARP - Send Key.** A script blueprint that presses a WHARP key from software (a dashboard button, an automation or a touch screen), handled by the Router as if it came from the remote. |
 | `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
 
+### Dashboard cards
+
+| Path | What it is |
+|---|---|
+| `dashboard/wharp-remote-cards.js` | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote and press keys through the Send Key script. |
+
+### Related projects
+
+| Project | What it adds to WHARP |
+|---|---|
+| [Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) | Transport, D-pad, volume and channel, number pad and activity tiles for Tessera touch screens. |
+| [MASS](https://github.com/MrEcosse/MASS) | A Music Assistant display whose Sources page is a WHARP remote. |
+
 ### Documentation
 
 | Path | What it covers |
@@ -163,7 +199,8 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/off-activity-blueprint.md` | Installing and configuring the Off Activity blueprint. |
 | `docs/device-mappers.md` | Installing and configuring Device Mappers, and creating and submitting new ones. |
 | `docs/av-remote-router.md` | Installing and configuring the Router. |
-| `docs/software-remote.md` | Pressing keys from dashboards, automations and touch screens with the Send Key script. |
+| `docs/software-remote.md` | Pressing keys from dashboards, automations, Tessera wall panels and MASS displays with the Send Key script. |
+| `docs/dashboard-cards.md` | Installing the dashboard cards and laying out an on-screen remote. |
 | `docs/voice-assist.md` | Choosing an activity by voice, using the remote's microphone key and an Assist satellite. |
 | `docs/using-ir.md` | Adding IR transmit and receive hardware, and the IR key slots for learned-IR buttons. |
 | `docs/using-rf.md` | Adding a CC1101 for 433 MHz blinds, drapes and screens. |

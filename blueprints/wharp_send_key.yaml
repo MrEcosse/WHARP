@@ -1,5 +1,5 @@
 # WHARP - Send Key
-# Build: 2026-12-12 14:30
+# Build: 2026-12-24 15:10
 blueprint:
   name: WHARP - Send Key
   author: MrEcosse
@@ -30,7 +30,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-12-12 14:30*
+    *Build: 2026-12-24 15:10*
   domain: script
   homeassistant:
     min_version: 2024.10.0
@@ -79,8 +79,9 @@ fields:
 
 variables:
   default_remote: !input default_remote
-  # key | string: a single-digit key can arrive as a number.
-  send_key: "{{ key | default('', true) | string | trim }}"
+  # key | string: a single-digit key can arrive as a number, and 0 must not
+  # be mistaken for an empty key.
+  send_key: "{{ (key if key is defined and key is not none else '') | string | trim }}"
   send_remote: >-
     {{ (remote | default('', true) | string | trim) or (default_remote | string | trim) }}
 

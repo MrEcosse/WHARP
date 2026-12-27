@@ -34,7 +34,7 @@ You create **one Router automation per remote**. Each one is tied to its own rem
 ## Before you start
 
 - **Home Assistant 2024.10 or later.**
-- **A working WHARP receiver** that shows a *Key Pressed* event entity in Home Assistant. See the [initial install](initial-install.md).
+- **A working WHARP receiver** that shows a *Key Pressed* event entity in Home Assistant. See the [initial install](initial-install.md). No remote yet? Leave **Remote** empty, fill in **Software remote name**, and use the [dashboard cards](dashboard-cards.md) in the meantime.
 - **The Activity Selector** (a *Dropdown* helper with an **Off** option plus one option per activity). See [Activity Selector](activity-input-select.md).
 - **Your activities** set up with *WHARP - Start Activity* (and *WHARP - Off Activity*), so that changing the selector does something.
 - **A Device Mapper script for each device** you want to control with the remote. See [Device Mappers](device-mappers.md). This is optional, but without one the Router has nothing to pass most keys to.
@@ -76,7 +76,7 @@ Everything is optional except the remote and the Activity Selector.
 
 | Field | What to enter |
 |---|---|
-| **Remote** | The remote's *Key Pressed* event entity. Choosing it also tells this automation which physical remote to listen to. |
+| **Remote** | The remote's *Key Pressed* event entity. Optional if a **Software remote name** is set. Choosing it also tells this automation which physical remote to listen to. |
 | **Software remote name** | Optional. Also accept key presses sent by the [WHARP - Send Key](software-remote.md) script with this name, for example `Lounge display`, as if this remote sent them. Use it for dashboard buttons, automations or a touch screen in the room. Leave blank for the physical remote only. |
 | **Power / Volume up / Volume down / Mute key name** | The key names the Router treats as those functions. The defaults (`power`, `volume_up`, `volume_down`, `mute`) match WHARP, so you normally leave them alone. |
 
