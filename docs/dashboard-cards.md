@@ -6,6 +6,8 @@ A WHARP remote on a Home Assistant dashboard, built from segments. Put the segme
 
 ![A horizontal remote](../assets/dashboard-remote-horizontal.png)
 
+This page describes version 0.1.1 of the cards.
+
 Use it to set up and test WHARP before a physical remote arrives, to demonstrate it, or as a second remote on a phone or tablet.
 
 ```
@@ -28,7 +30,9 @@ Keys take the same path as a real remote from the Router onwards, so a key that 
 | `custom:wharp-keys-card` | Any other WHARP keys; the four colours to start with | 6 x 1 |
 | `custom:wharp-activity-card` | The Activity Selector's options as keys, with the running one lit | 6 x 2 |
 
-Sizes are columns x rows in a sections view, where a section is 12 columns wide. Every segment rearranges its keys to suit the size you give it.
+Sizes are columns x rows in a sections view, where a section is 12 columns wide. Every segment rearranges its keys to suit the size you give it. Change a size on the card's **Layout** tab.
+
+**Give Activities enough room.** With up to four or five activities, half width is fine. With more, use the full 12 columns and allow about one row for every three activities. Names shrink to fit their keys, so a segment that is too small has small text. A new Activities card starts at 12 x 3 when the selector has more than six options.
 
 ---
 
@@ -49,11 +53,19 @@ When you replace the file with a newer one, change the resource to `/local/wharp
 
 Segments join when their edges face each other across the normal gap between cards and they have the same **Finish**. It works in a sections view and in horizontal and vertical stacks. Segments in different sections stay apart, because the gap there is wider.
 
-- **Vertical:** place segments of the same width one under another.
+- **Vertical:** place segments one under another. Two half-width segments side by side make up one full width.
 - **Horizontal:** place segments of the same height side by side. For a remote wider than one section, make the section span two columns.
 - **Both:** any mix works, such as a wide head above a D-pad and a number pad.
 
 To keep a segment separate, turn off **Join the segments next to it**.
+
+---
+
+## Finishes
+
+![Graphite, silver and WHARP orange](../assets/dashboard-remote-finishes.png)
+
+The fourth finish, `theme`, takes its colours from your dashboard theme. Use the same finish on every segment of a remote, or they will not join.
 
 ---
 
@@ -121,7 +133,7 @@ cards:
     grid_options: {columns: 12, rows: 3}
 ```
 
-Three rows at full width suit up to nine activities. Allow about one row for every three.
+The volume segment is three rows tall, so transport (two rows) and the colour keys (one row) stack beside it. Activities take the full width at the bottom.
 
 ## Example: a horizontal remote
 
@@ -168,6 +180,8 @@ cards:
 | Problem | Likely cause and fix |
 |---|---|
 | "Custom element doesn't exist" | The resource is missing or not a JavaScript module, or the page needs reloading. |
+| "Configuration error" on a phone, but fine on a PC | The app still has the old page. Force-stop it and open it again. If that is not enough, clear the app's **cache** (not its data) in the phone's settings. |
+| Activity names are small | The Activities segment is too small for the number of activities. Give it more columns or rows. |
 | Keys light but nothing happens | **Demo** is on, the system is off, or the Router's **Software remote name** differs from the script's **Default remote name**. Check the Router's trace. |
 | Keys turn red | The script is missing or unavailable. The head segment shows the reason. |
 | Everything works except `0` | Re-import both the Send Key and Router blueprints. |
