@@ -1,5 +1,5 @@
 
-<p align="center"><img src="assets/wharp-logo-square-btv-on-light.png" alt="WHARP logo"> </p>
+<p align="center"><img src="assets/wharp-hero-readme.jpg" alt="The WHARP logo beside a selection of handheld Air Mouse remotes and their USB dongles"></p>
 
 # WHARP - Wireless Home Assistant Remote Project
 
