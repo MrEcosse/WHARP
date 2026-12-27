@@ -138,8 +138,9 @@ The [installation guide](/docs/installation.md) takes you through WHARP step by 
 Everything reusable lives in this repository. The ESP32 receiver's config
 references it through ESPHome's `packages:` mechanism and always pulls the
 latest version, so there is nothing to copy or keep in sync by hand. The
-Blueprints are imported into Home Assistant, and the dashboard cards are a
-single file.
+Blueprints are imported into Home Assistant, and the
+[dashboard cards](https://github.com/MrEcosse/WHARP-Dashboard-Cards) are installed from the Home Assistant
+Marketplace.
 
 ## What's in here
 
@@ -169,16 +170,11 @@ single file.
 | `blueprints/wharp_send_key.yaml` | **WHARP - Send Key.** A script blueprint that presses a WHARP key from software (a dashboard button, an automation or a touch screen), handled by the Router as if it came from the remote. |
 | `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
 
-### Dashboard cards
-
-| Path | What it is |
-|---|---|
-| `dashboard/wharp-remote-cards.js` | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote and press keys through the Send Key script. |
-
 ### Related projects
 
 | Project | What it adds to WHARP |
 |---|---|
+| [WHARP Dashboard Cards](https://github.com/MrEcosse/WHARP-Dashboard-Cards) | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote. |
 | [Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) | Transport, D-pad, volume and channel, number pad and activity tiles for Tessera touch screens. |
 | [MASS](https://github.com/MrEcosse/MASS) | A Music Assistant display whose Sources page is a WHARP remote. |
 
@@ -212,7 +208,8 @@ reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
 
 To update a Blueprint, choose **Re-import blueprint** from its menu in Home
-Assistant. To update the dashboard cards, see [Dashboard cards](/docs/dashboard-cards.md#set-it-up).
+Assistant. New versions of the dashboard cards appear under **Settings >
+Updates**.
 
 ## Status
 
