@@ -1,5 +1,7 @@
 # WHARP - Off Activity blueprint
 
+*Step 2 of the [installation guide](installation.md) · Next: [Device Mappers](device-mappers.md)*
+
 [![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_off_activity.yaml)
 
 Shuts the system down in the way a Harmony remote's *Off* button did: turn off the display, source and amplifier, set the room for when nobody is watching, then cut the master power once everything has had time to shut down.

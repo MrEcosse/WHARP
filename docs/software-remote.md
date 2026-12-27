@@ -1,5 +1,7 @@
 # WHARP - Send Key (software remote)
 
+*Step 5 of the [installation guide](installation.md) · Next: [Dashboard cards](dashboard-cards.md)*
+
 [![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_send_key.yaml)
 
 Press WHARP keys from software, as if they came from the remote: a dashboard button, an automation, a voice command, or a touch screen in the room.

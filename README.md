@@ -17,6 +17,8 @@ WHARP changes that. It works with inexpensive remotes, keeps all the configurati
 
 WHARP includes everything you need to connect an Air Mouse to Home Assistant through ESPHome, along with the Blueprints and dashboard cards to create a complete universal remote control system, along the lines of the Logitech Harmony range and its companion remote.
 
+> **Try it before you buy anything.** You can set up and test WHARP with just Home Assistant and the equipment you already have, using a remote on your dashboard. Add the handheld remote when you are happy with it. See the [installation guide](/docs/installation.md).
+
 ## How it works
 
 WHARP uses Home Assistant and ESPHome to turn inexpensive, basic Air Mouse remotes into smart controllers.
@@ -105,6 +107,8 @@ Although these remotes are often called Air Mice, WHARP ignores their gyroscopic
 
 ## What you will need
 
+These are the parts for the handheld remote. You don't need any of them to [set up and test WHARP](/docs/installation.md) with a dashboard remote.
+
 | Image | Description |
 |---|---|
 | ![S3 Board](assets/ESP32-S3.avif) ![Cased 01](assets/wharp-cased-01.jpg) ![Cased 02](assets/wharp-cased-02.jpg)| **S3 Development Board**<br>You need the board with two USB ports as shown.  Whilst 8MB is fine, 16MB gives the headroom for further expansion. Cases are available which give a more finished look.<br>from US $10 excluding case |
@@ -125,28 +129,9 @@ The same IR hardware also rescues remote buttons that can only send *learned* IR
 ## Using RF Control with WHARP
 Although not usually used for AV equipment you may have RF controlled blinds or an RF projector screen as part of your set up.  It is possible to add an additional RF board to the ESP32 S3 board to control these.  See [Using RF](/docs/using-rf.md) for more details.
 
-## Installation Process
+## Installation
 
-### Step 1
-[Set up the ESP32 board](/docs/initial-install.md) in ESPHome and flash the WHARP program to it. Then attach the remote dongle and test receiving commands.
-
-### Step 2
-Create the [WHARP Activity Selector](/docs/activity-input-select.md) in Home Assistant, with an option for each of your activities and one for Off.
-
-### Step 3
-Use the [WHARP Start Activity Blueprint](/docs/start-activity-blueprint.md) to create your activities, and the [WHARP Off Activity Blueprint](/docs/off-activity-blueprint.md) to set what happens when the system is turned off.
-
-### Step 4
-Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
-
-### Step 5
-Configure the [WHARP Router](/docs/av-remote-router.md) to pass the key presses to the Device Mappers.
-
-### Step 6 (optional)
-Add more remotes: create the room's [Send Key script](/docs/software-remote.md), then set up [dashboard cards](/docs/dashboard-cards.md), a [Tessera panel](/docs/software-remote.md#tessera-wall-panels) or a [MASS display](/docs/software-remote.md#mass-displays).
-
-**No physical remote yet?** Leave Step 1 until it arrives. Do Steps 2 to 6 now, and use the dashboard cards to test everything.
-
+The [installation guide](/docs/installation.md) takes you through WHARP step by step, starting with the parts that need no new hardware.
 
 ## This repository
 
@@ -201,6 +186,7 @@ single file.
 
 | Path | What it covers |
 |---|---|
+| `docs/installation.md` | Start here: installing and testing WHARP, step by step. |
 | `docs/initial-install.md` | Setting up the ESP32 board in ESPHome. |
 | `docs/activity-input-select.md` | Creating the Activity Selector helper. |
 | `docs/start-activity-blueprint.md` | Installing and configuring the Start Activity blueprint. |

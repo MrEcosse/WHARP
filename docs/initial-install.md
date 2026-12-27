@@ -1,5 +1,7 @@
 # Initial Installation on ESP32 Device
 
+*Step 7 of the [installation guide](installation.md) · Next: [Choose the remote in the Router](installation.md#step-7-set-up-the-receiver)*
+
 The simplest way to create your WHARP hub on your ESP32 device is via ESPHome Builder.
 
 Open ESPHome Builder and click on the **+Create Device** button at the bottom right hand side of the screen.
@@ -150,4 +152,4 @@ If all the options have been enabled then Home Assistant will show the following
 
 When you press a key on your remote the LED Status light will flash (if enabled) and the details of the key you pressed will appear in Home Assistant.
 
-Congratulations you have a working WHARP remote.
+Congratulations, your remote is now talking to Home Assistant. Next, [choose it in the Router](installation.md#step-7-set-up-the-receiver).
