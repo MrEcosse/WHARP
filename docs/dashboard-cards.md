@@ -112,15 +112,16 @@ cards:
     script: script.wharp_cinema
   - type: custom:wharp-volume-card
     script: script.wharp_cinema
-  - type: custom:wharp-activity-card
-    activity_entity: input_select.wharp_activity_selector
-    grid_options: {columns: 6, rows: 3}
   - type: custom:wharp-transport-card
     script: script.wharp_cinema
   - type: custom:wharp-keys-card
     script: script.wharp_cinema
-    grid_options: {columns: 6, rows: 2}
+  - type: custom:wharp-activity-card
+    activity_entity: input_select.wharp_activity_selector
+    grid_options: {columns: 12, rows: 3}
 ```
+
+Three rows at full width suit up to nine activities. Allow about one row for every three.
 
 ## Example: a horizontal remote
 

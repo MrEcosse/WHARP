@@ -1,6 +1,6 @@
 /*
  * WHARP - Remote cards for Home Assistant dashboards
- * Build: 2026-12-24 15:10
+ * Build: 2026-12-27 10:30
  *
  * Seven dashboard cards, each one segment of a remote control. Put them next to each other,
  * one above the other or side by side, and they join into a single remote.
@@ -21,7 +21,7 @@
  * https://github.com/MrEcosse/WHARP
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 // ------------------------------------------------------------------------------- key names
 // WHARP key name -> how it looks. Names are those in docs/key-names.md. Any other name still
@@ -220,6 +220,8 @@ button:focus { outline: none; }
 .power { color: #ff6166; }
 .silver .power { color: #cf2f35; }
 .theme .power { color: var(--error-color, #db4437); }
+.grid.names .key { font-size: inherit; }
+.grid.names .label { padding: 0 4px; }
 .grid { display: grid; width: 100%; height: 100%; justify-content: center; align-content: center; }
 .message { display: flex; align-items: center; justify-content: center; height: 100%; text-align: center;
   font-size: 13px; line-height: 1.3; color: var(--soft); }
@@ -287,11 +289,11 @@ const sendKeyScripts = (hass) => Object.entries(hass?.services?.script || {})
   .map(([n]) => `script.${n}`).filter((id) => hass.states[id]).sort();
 
 // The columns that give n keys the best shape in w x h.
-const bestColumns = (n, w, h, gap, allowed) => {
+const bestColumns = (n, w, h, gap, allowed, widest = 96) => {
   let best = 1, score = -1;
   for (const c of allowed || Array.from({ length: n }, (_, i) => i + 1)) {
     const rows = Math.ceil(n / c);
-    const kw = Math.min(96, (w - (c - 1) * gap) / c), kh = Math.min(60, (h - (rows - 1) * gap) / rows);
+    const kw = Math.min(widest, (w - (c - 1) * gap) / c), kh = Math.min(60, (h - (rows - 1) * gap) / rows);
     if (kw <= 0 || kh <= 0) continue;
     // The short side matters most, then the area; an uneven last row costs a little.
     const s = Math.min(kw, kh * 1.25) * 100 + Math.min(kw * kh, 5760) / 50 - (n % c ? 700 : 0);
@@ -377,6 +379,7 @@ class WharpSegment extends HTMLElement {
     this._face = make("div", "face", this._wrap);
     this._buttons = new Map();
     this._drawn = undefined;
+    this._joined = undefined; // the new body starts round, so its joins must be applied again
     if (this.constructor.sendsKeys && !this._config.script && !this.demo) {
       make("div", "message", this._face).textContent = "Choose this room's Send Key script, or turn on Demo";
     } else {
@@ -399,7 +402,10 @@ class WharpSegment extends HTMLElement {
     this._bridges.textContent = "";
     for (const b of bridges) {
       const e = make("div", `bridge ${b.seam || ""}`, this._bridges);
-      Object.assign(e.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+      // Reach just under the segments on both sides, or a hairline shows on screens where the
+      // gap does not land on whole pixels.
+      const ox = b.seam === "h" ? 0 : 1.5, oy = b.seam === "v" ? 0 : 1.5;
+      Object.assign(e.style, { left: `${b.x - ox}px`, top: `${b.y - oy}px`, width: `${b.w + 2 * ox}px`, height: `${b.h + 2 * oy}px` });
     }
   }
 
@@ -426,9 +432,10 @@ class WharpSegment extends HTMLElement {
     return b;
   }
   _icon(icon, parent) {
-    const i = make("ha-icon", "", parent);
+    const i = make("ha-icon");
     i.setAttribute("icon", icon);
     i.icon = icon;
+    parent.append(i);
     return i;
   }
 
@@ -503,13 +510,13 @@ class WharpSegment extends HTMLElement {
   }
 
   // A plain grid of keys that fills the segment.
-  _fit(grid, n, allowed, order) {
+  _fit(grid, n, allowed, order, widest = 96) {
     const { w, h } = this._room();
     if (w <= 0 || h <= 0 || !n) return;
     const gap = Math.min(w, h) < 90 ? 6 : 8;
-    const c = bestColumns(n, w, h, gap, allowed);
+    const c = bestColumns(n, w, h, gap, allowed, widest);
     const rows = Math.ceil(n / c);
-    const kw = Math.min(96, (w - (c - 1) * gap) / c), kh = Math.min(60, (h - (rows - 1) * gap) / rows);
+    const kw = Math.min(widest, (w - (c - 1) * gap) / c), kh = Math.min(60, (h - (rows - 1) * gap) / rows);
     grid.style.gap = `${gap}px`;
     grid.style.gridTemplateColumns = `repeat(${c}, ${Math.floor(kw)}px)`;
     grid.style.gridAutoRows = `${Math.floor(kh)}px`;
@@ -755,9 +762,15 @@ class WharpKeys extends WharpSegment {
 class WharpActivity extends WharpSegment {
   static sendsKeys = false;
   static fields = [pickActivity, { name: "hide", selector: { select: { multiple: true, custom_value: true, options: ["Off"] } } }];
-  static stub(hass) { const a = findSelector(hass); return a ? { activity_entity: a } : { demo: true }; }
+  static stub(hass) {
+    const a = findSelector(hass);
+    if (!a) return { demo: true };
+    // A long list of activities starts at full width, so the names have room.
+    const many = (hass.states[a].attributes.options || []).length > 6;
+    return { activity_entity: a, ...(many ? { grid_options: { columns: 12, rows: 3 } } : {}) };
+  }
 
-  _draw() { this._drawn = undefined; this._grid = make("div", "grid", this._face); this._update(); }
+  _draw() { this._drawn = undefined; this._grid = make("div", "grid names", this._face); this._update(); }
   _state() {
     if (this._config.activity_entity) return this._hass?.states[this._config.activity_entity];
     return this.demo ? { state: this._picked || "Watch TV", attributes: { options: ["Watch TV", "Blu-ray", "Music", "Off"] } } : undefined;
@@ -794,9 +807,23 @@ class WharpActivity extends WharpSegment {
   }
   _layout() {
     if (!this._options?.size) return;
-    // Activity names are words, so keep each key wide enough to read.
-    const most = Math.max(1, Math.min(this._options.size, Math.floor((this._room().w + 8) / 82)));
-    this._fit(this._grid, this._options.size, Array.from({ length: most }, (_, i) => i + 1));
+    // Activity names are words, so keep each key wide enough to read, unless that would make
+    // the keys too flat.
+    const n = this._options.size, { w, h } = this._room();
+    let most = Math.max(1, Math.min(n, Math.floor((w + 8) / 82)));
+    const flat = (c) => (h + 8) / Math.ceil(n / c) - 8 < 26;
+    while (most < n && flat(most) && (w + 8) / (most + 1) - 8 >= 50) most++;
+    this._fit(this._grid, n, Array.from({ length: most }, (_, i) => i + 1), null, 160);
+    // The largest text at which every name fits its key, the same size on all of them.
+    const labels = [...this._grid.querySelectorAll(".label")];
+    const high = this._grid.firstElementChild.clientHeight;
+    const fits = (size) => {
+      this._grid.style.fontSize = `${size}px`;
+      const lines = Math.max(1, Math.min(2, Math.floor(high / (size * 1.15))));
+      for (const l of labels) { l.style.webkitLineClamp = lines; l.style.overflowWrap = "normal"; }
+      return size * 1.15 <= high && labels.every((l) => l.scrollHeight <= l.clientHeight + 1 && l.scrollWidth <= l.clientWidth + 1);
+    };
+    if (![15, 14, 13, 12, 11, 10].some(fits)) for (const l of labels) l.style.overflowWrap = "anywhere";
   }
 
   // Sets the selector itself, as docs/software-remote.md advises: the Start and Off Activity
