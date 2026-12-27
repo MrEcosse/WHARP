@@ -1,5 +1,7 @@
 # WHARP dashboard cards
 
+*Step 5 of the [installation guide](installation.md) · Next: [Test everything](installation.md#step-6-test-everything)*
+
 A WHARP remote on a Home Assistant dashboard, built from segments. Put the segments next to each other, one above the other or side by side, and they join into one remote.
 
 ![A vertical remote](../assets/dashboard-remote-vertical.png)
@@ -8,7 +10,7 @@ A WHARP remote on a Home Assistant dashboard, built from segments. Put the segme
 
 This page describes version 0.1.1 of the cards.
 
-Use it to set up and test WHARP before a physical remote arrives, to demonstrate it, or as a second remote on a phone or tablet.
+Use it to [set up and test WHARP](installation.md) before you buy a physical remote, to demonstrate it, or as a second remote on a phone or tablet.
 
 ```
 Dashboard card  ->  WHARP - Send Key  ->  Router  ->  Device Mapper  ->  device

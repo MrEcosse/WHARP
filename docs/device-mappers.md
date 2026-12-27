@@ -1,5 +1,7 @@
 # WHARP Device Mappers
 
+*Step 3 of the [installation guide](installation.md) · Next: [Router](av-remote-router.md)*
+
 A **Device Mapper** takes the name of a key pressed on your WHARP remote (`up`, `ok`, `volume_up`, `play_pause`...) and turns it into the command your device's Home Assistant integration understands. WHARP doesn't control equipment on its own. The integration is what talks to the device, and the Device Mapper is the translator in front of it.
 
 You create **one Device Mapper per device** (for example one for your Fire TV, one for your LG TV, one for your Sonos). Each becomes a script in Home Assistant. The [WHARP AV Remote Router](../blueprints/wharp_av_remote_router.yaml) then sends every key to the Device Mapper that belongs to the activity currently selected.

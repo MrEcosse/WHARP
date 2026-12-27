@@ -118,7 +118,7 @@ The keyboard remotes tested so far are US layout, so these follow the symbols pr
 | `ampersand` | & | | `asterisk` | * |
 | `left_paren` | ( | | `right_paren` | ) |
 
-The right-hand column is the same key with Shift held. Many remotes reach these symbols with an ALT or Fn key; see [`WHARP-alt-key-mapping.xlsx`](../WHARP-alt-key-mapping.xlsx) for a worksheet to record yours.
+The right-hand column is the same key with Shift held. Many remotes reach these symbols with an ALT or Fn key. If a key on your remote isn't recognised, please open an issue, as described in [remotes known to work](remotes-known-to-work.md).
 
 `non_us_hash` and `non_us_tilde` come from the extra key beside Enter on European (ISO) keyboards.
 
