@@ -19,10 +19,12 @@ The Router treats the key exactly like a press on its own remote. Key translatio
 1. [Before you start](#before-you-start)
 2. [Set it up](#set-it-up)
 3. [Pressing a key](#pressing-a-key)
-4. [Examples](#examples)
-5. [Tessera wall panels](#tessera-wall-panels)
-6. [Things worth knowing](#things-worth-knowing)
-7. [Troubleshooting](#troubleshooting)
+4. [Ready-made software remotes](#ready-made-software-remotes)
+5. [Examples](#examples)
+6. [Tessera wall panels](#tessera-wall-panels)
+7. [MASS displays](#mass-displays)
+8. [Things worth knowing](#things-worth-knowing)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -69,11 +71,19 @@ The script fires a Home Assistant event called `wharp_key` with `remote` and `ke
 
 ---
 
+## Ready-made software remotes
+
+You do not have to build your own. These all press keys through the room's Send Key script and use its Activity Selector, so you can have any mix of them in a room, and they stay in step.
+
+| Software remote | Runs on | How to set it up |
+|---|---|---|
+| [WHARP dashboard cards](dashboard-cards.md) | Any Home Assistant dashboard | [Dashboard cards](dashboard-cards.md#set-it-up) |
+| [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) | Touch screens running Tessera | [Tessera wall panels](#tessera-wall-panels) |
+| [MASS Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md) | A MASS display | [MASS displays](#mass-displays) |
+
+---
+
 ## Examples
-
-### A whole remote on a dashboard
-
-The [WHARP dashboard cards](dashboard-cards.md) are ready-made remote segments that press keys through this script.
 
 ### A dashboard button
 
@@ -187,6 +197,27 @@ Check the key names against your Device Mappers: a mapper only acts on the keys 
 
 ---
 
+## MASS displays
+
+[MASS](https://github.com/MrEcosse/MASS) is a display for Music Assistant. With a WHARP remote set up, it gains a [Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md): a button for each activity, volume and mute, and the controls that suit the running activity, such as channel keys for a TV or stop and eject for a disc player.
+
+![The MASS Sources page](../assets/mass-sources-page.jpg)
+
+### Set up
+
+1. Create the room's Send Key script with its **Default remote name** filled in, as in [Set it up](#set-it-up). MASS sends only the key, so it needs this default, as a Tessera panel does.
+2. On the MASS phone setup page, open **Home Assistant set up**, connect Home Assistant, and tap **Set up** beside **WHARP remote**.
+3. Choose the room's **Activity Selector** and **Send Key script**. MASS suggests ones with WHARP in their names.
+4. Check the layout MASS has guessed for each activity, then select **Save WHARP remote**.
+
+### Extra buttons
+
+You can add buttons to an activity, such as *Netflix* or *HDMI 2*. MASS gives each one a spare WHARP key, starting with `f12`. Map that key in the activity's [Device Mapper](device-mappers.md) to say what it does.
+
+The [MASS guide](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md) covers the layouts and the rest of the options.
+
+---
+
 ## Things worth knowing
 
 - **The Activity Selector is the single source of truth.** A software remote should show what the selector says is on, and change the selector (directly, or with Power or an activity key) rather than switching equipment itself. The Start and Off Activity automations then do the work, and every remote, screen and dashboard stays in step.
@@ -203,4 +234,5 @@ Check the key names against your Device Mappers: a mapper only acts on the keys 
 | Nothing happens and the Router has no new trace. | The Router's **Software remote name** is empty or different from the `remote` you sent. Check the spelling. |
 | A warning "needs both a key and a remote" in the log. | The call had no `key`, or no `remote` and no **Default remote name**. |
 | The trace shows a run but the key does nothing. | The key is handled as if the remote sent it. Check the same key works from the remote, and see the [Router troubleshooting](av-remote-router.md#troubleshooting). |
+| Every number key works except `0`. | The room uses older blueprints. Re-import both the Send Key and Router blueprints (builds of 2026-12-24 or later). |
 | Two rooms react to one button. | Their Routers share a Software remote name. Give each its own. |
