@@ -13,7 +13,7 @@ Alongside a physical handheld remote, from around $25 including the receiver, yo
 
 There are other remote controls that work with Home Assistant, but they have drawbacks. Many are expensive, need separate programming alongside Home Assistant, or are not entirely local or open source.
 
-WHARP changes that. It works with inexpensive remotes, keeps all the configuration within Home Assistant, and is both local and open source. A wide range of Air Mouse remotes is available, so you should be able to find one that suits you. These have been [tested and are known to work](/docs/remotes-known-to-work.md).
+WHARP changes that. It works with inexpensive remotes, keeps all the configuration within Home Assistant, and is both local and open source. A wide range of Air Mouse remotes is available, so you should be able to find one that suits you. These ones have been [tested and are known to work](/docs/remotes-known-to-work.md). Many others should work too, although we can't promise that every one will.
 
 WHARP includes everything you need to connect an Air Mouse to Home Assistant through ESPHome, along with the Blueprints and dashboard cards to create a complete universal remote control system, along the lines of the Logitech Harmony range and its companion remote.
 
