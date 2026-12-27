@@ -5,6 +5,10 @@
 
 WHARP has been developed to provide an open source, activity-based universal remote for Home Assistant.
 
+> **Set up once. Use any remote.**
+>
+> Tell WHARP about your devices and activities once. After that, every remote in the room works with all of them: a $25 handheld, a dashboard on your phone, a Tessera wall panel or a MASS screen. There's no separate remote to design for each activity. Adding a [dashboard remote](/docs/dashboard-cards.md) to a working WHARP room took about three minutes.
+
 Because sometimes a simple remote control is all you need, whether you're changing channels, adjusting the volume, pausing or playing. In these situations, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
 
 Several Home Assistant-compatible remote controls are available, but each has drawbacks. Many are expensive, require separate programming in addition to Home Assistant, or do not operate entirely locally.
