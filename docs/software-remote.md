@@ -119,6 +119,8 @@ The Router's **Activity keys** work for software keys too. If `activity_1` start
 
 [Tessera](https://tessera-maxgramser.on-forge.com/) screens with the [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
 
+![A Tessera panel with the AV controls alongside heating, curtains and lighting scenes](../assets/tessera-av-panel.jpg)
+
 ### Set up
 
 1. Create a Send Key script for the room with its **Default remote name** filled in, for example `Lounge display`. A panel needs this default (see [why](#why-the-panel-needs-a-default-remote)). With more than one panel room, make one script per room and give each a short name, such as `script.wharp_lounge`. A key's text is limited to 64 characters, so short names leave room.
