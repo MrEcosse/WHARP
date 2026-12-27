@@ -1,5 +1,5 @@
 # WHARP - Start Activity
-# Build: 2026-10-06 15:15
+# Build: 2026-10-18 12:51
 blueprint:
   name: WHARP - Start Activity
   author: MrEcosse
@@ -25,6 +25,10 @@ blueprint:
     4. **Lights and drapes.** Runs your *always* actions, then the actions
     for whether the sun is up or down.
 
+    5. **Leaving.** When the selector later moves away from this activity,
+    runs any *When leaving this activity* actions, such as pausing the
+    source.
+
 
     Every field except the trigger is optional, so leave anything you don't
     need empty.
@@ -40,7 +44,7 @@ blueprint:
     trigger and what differs.
 
 
-    *Build: 2026-10-06 15:15*
+    *Build: 2026-10-18 12:51*
   domain: automation
   input:
 
@@ -103,6 +107,31 @@ blueprint:
           default: []
           selector:
             action: {}
+
+    # ------------------------------------------------------------ ALREADY-ON CHECK
+    power_check:
+      name: Already-on check
+      icon: mdi:power-plug-outline
+      description: >-
+        Avoids sending a power-on command to a device that is already on,
+        which matters for IR toggle commands because they switch an
+        on device off.
+      collapsed: true
+      input:
+        use_device_state:
+          name: Skip power-on if the device already reports it is on
+          description: >-
+            Optional. Applies to the Display, Source and Intermediate
+            devices that have a Device set but no Ready indicator. If that
+            device's own entity (media player, switch, remote, light,
+            input boolean or binary sensor) reads anything other than off,
+            standby, unavailable or unknown, its power-on step is skipped.
+            A Ready indicator, when set, always takes priority. Infrared
+            integrations only assume their state, so a real sensor set as
+            the Ready indicator is more reliable.
+          default: false
+          selector:
+            boolean: {}
 
     # ------------------------------------------------------------ DISPLAY
     display:
@@ -360,9 +389,59 @@ blueprint:
                 - label: At the end, once everything is ready
                   value: end
 
+    # ------------------------------------------------------------ WHEN LEAVING
+    leaving:
+      name: When leaving this activity
+      icon: mdi:exit-run
+      description: >-
+        Optional. These actions run when the Activity Source Selector moves
+        away from this activity, to another activity or to Off. Use them to
+        tidy up the devices this activity used, so a show doesn't carry on
+        playing through several episodes after you have switched to
+        something else. Choose whatever suits each device: *Media player >
+        Pause* for most streamers, a **Home** command where pause is a
+        toggle (a Roku, for example), or *Media player > Stop* for a CD
+        player. If the next activity uses the same device, it will receive
+        these actions too, so pick ones that don't matter in that case.
+        They run at the same time as the next activity starts. This needs
+        the trigger above to be a *State* trigger with *To* set to this
+        activity's option.
+      collapsed: true
+      input:
+        leave_actions:
+          name: Leaving actions
+          description: Use + Add action, e.g. Media player > Pause, or Remote > Send command with the device's Home command.
+          default: []
+          selector:
+            action: {}
+
 mode: restart
 
-triggers: !input activity_trigger
+# The start trigger, made available to the leaving trigger below. It reads
+# this activity's selector and option from the start trigger, so the user
+# doesn't have to set them up twice.
+trigger_variables:
+  wharp_start_triggers: !input activity_trigger
+
+triggers:
+  - triggers: !input activity_trigger
+
+  # Fires when the selector moves away from this activity's option. Only
+  # active when the start trigger is a State trigger with an entity and a To
+  # option. With no leaving actions set, the run simply stops.
+  - trigger: template
+    id: wharp_leave
+    value_template: >-
+      {% set t = wharp_start_triggers | default([], true) %}
+      {% set t = [t] if t is mapping else t | list %}
+      {% set first = t | first if t | count > 0 else {} %}
+      {% set first = first if first is mapping else {} %}
+      {% set e = first.entity_id | default('', true) %}
+      {% set e = e if e is string else ((e | list | first) if e | count > 0 else '') %}
+      {% set o = first.to | default('', true) %}
+      {% set opts = [o | string] if (o is string or o is number) else (o | map('string') | list) %}
+      {{ e != '' and opts | count > 0 and '' not in opts
+         and states(e) not in opts + ['unavailable', 'unknown'] }}
 
 # Ignore changes that come from a restart or a helper being unavailable.
 conditions:
@@ -411,6 +490,7 @@ variables:
   inter2_input_action: !input inter2_input_action
 
   scene_timing: !input scene_timing
+  use_device_state: !input use_device_state
 
   # The activity this run was started for. Used to stop a run that has been
   # overtaken, e.g. Off was selected while it was still powering up.
@@ -418,6 +498,22 @@ variables:
   activity_state: "{{ trigger.to_state.state if (trigger.to_state is defined and trigger.to_state is not none) else '' }}"
 
 actions:
+
+  # ================================================================ LEAVING
+  # The selector has moved away from this activity. Run the leaving actions
+  # and stop. Skipped if the change came from the helper becoming
+  # unavailable and then coming back.
+  - if:
+      - condition: template
+        value_template: "{{ trigger.id == 'wharp_leave' }}"
+    then:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ trigger.to_state is defined and trigger.to_state is not none
+                 and trigger.to_state.state not in ['unavailable', 'unknown'] }}
+        then: !input leave_actions
+      - stop: Left this activity
 
   # ================================================================ STEP 1
   - if:
@@ -458,9 +554,16 @@ actions:
           - variables:
               display_is_ready: >-
                 {% set e = display_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if display_ready_state == 'available'
-                   else is_state(e, display_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if display_ready_state == 'available'
+                     else is_state(e, display_ready_state) }}
+                {% elif use_device_state and display_entity != ''
+                         and display_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(display_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               display_wants_input: "{{ display_source != '' or display_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -518,9 +621,16 @@ actions:
           - variables:
               source_is_ready: >-
                 {% set e = source_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if source_ready_state == 'available'
-                   else is_state(e, source_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if source_ready_state == 'available'
+                     else is_state(e, source_ready_state) }}
+                {% elif use_device_state and source_entity != ''
+                         and source_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(source_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               source_wants_input: "{{ source_source != '' or source_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -578,9 +688,16 @@ actions:
           - variables:
               inter1_is_ready: >-
                 {% set e = inter1_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if inter1_ready_state == 'available'
-                   else is_state(e, inter1_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter1_ready_state == 'available'
+                     else is_state(e, inter1_ready_state) }}
+                {% elif use_device_state and inter1_entity != ''
+                         and inter1_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(inter1_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               inter1_wants_input: "{{ inter1_source != '' or inter1_input_action | count > 0 }}"
           - if:
               - condition: template
@@ -638,9 +755,16 @@ actions:
           - variables:
               inter2_is_ready: >-
                 {% set e = inter2_ready_entity %}
-                {{ e != '' and (states(e) not in ['unavailable', 'unknown']
-                   if inter2_ready_state == 'available'
-                   else is_state(e, inter2_ready_state)) }}
+                {% if e != '' %}
+                  {{ states(e) not in ['unavailable', 'unknown']
+                     if inter2_ready_state == 'available'
+                     else is_state(e, inter2_ready_state) }}
+                {% elif use_device_state and inter2_entity != ''
+                         and inter2_entity.split('.')[0] in ['media_player', 'switch', 'remote', 'light', 'input_boolean', 'binary_sensor'] %}
+                  {{ states(inter2_entity) not in ['off', 'standby', 'unavailable', 'unknown', 'none'] }}
+                {% else %}
+                  {{ false }}
+                {% endif %}
               inter2_wants_input: "{{ inter2_source != '' or inter2_input_action | count > 0 }}"
           - if:
               - condition: template

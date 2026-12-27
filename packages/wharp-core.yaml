@@ -115,6 +115,17 @@ event:
       - zoom_out
       - trk_plus
       - trk_minus
+      - mouse_middle
+      # Activity buttons - fired via the IR key slots, mapped to an activity
+      # in the router Blueprint's "Activity keys" section.
+      - activity_1
+      - activity_2
+      - activity_3
+      - activity_4
+      - activity_5
+      - activity_6
+      - activity_7
+      - activity_8
       - page_up
       - page_down
       - page_home
@@ -157,6 +168,33 @@ event:
       - x
       - y
       - z
+      # Uppercase - Shift+letter or Caps Lock active. See keyboard_name() in wharp_remote.h.
+      - A
+      - B
+      - C
+      - D
+      - E
+      - F
+      - G
+      - H
+      - I
+      - J
+      - K
+      - L
+      - M
+      - N
+      - O
+      - P
+      - Q
+      - R
+      - S
+      - T
+      - U
+      - V
+      - W
+      - X
+      - Y
+      - Z
       - "0"
       - "1"
       - "2"
@@ -208,6 +246,31 @@ event:
       - period
       - slash
       - caps_lock
+      # Shifted forms of the two blocks above (US layout). See keyboard_name()'s `shift`
+      # parameter in wharp_remote.h - added here after these were found missing from this
+      # list (silently dropped) despite being added to KNOWN_EVENT_TYPES earlier.
+      - exclamation
+      - at
+      - hash
+      - dollar
+      - percent
+      - caret
+      - ampersand
+      - asterisk
+      - left_paren
+      - right_paren
+      - underscore
+      - plus
+      - left_brace
+      - right_brace
+      - pipe
+      - non_us_tilde
+      - colon
+      - quote
+      - tilde
+      - left_angle
+      - right_angle
+      - question
 
 esphome:
   friendly_name: ${wharp_friendly_name}
@@ -265,7 +328,7 @@ substitutions:
   # which version is actually flashed. Override wharp_build: in your own
   # device YAML's substitutions: if you want to track your own build dates
   # instead of this repo's.
-  wharp_build: "2026-10-13-12-05"
+  wharp_build: "2026-10-19-14-20"
 
 wifi:
   ap:

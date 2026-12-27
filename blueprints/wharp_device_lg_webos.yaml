@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-09 11:38
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - LG webOS TV
@@ -41,7 +41,7 @@ blueprint:
     already set up for this TV.
 
 
-    Build: 2026-10-09 11:38
+    Build: 2026-10-15 10:05
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_lg_webos.yaml
   domain: script
   homeassistant:
@@ -110,7 +110,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain button name, using anything `webostv.button`'s
             `button` field accepts (the documented set is LEFT, RIGHT, DOWN,

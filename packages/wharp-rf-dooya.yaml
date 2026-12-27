@@ -1,0 +1,70 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: Dooya RF blinds (needs wharp-rf.yaml as well).
+# Build: 2026-10-21-12-00
+# =============================================================================
+#
+# Adds Dooya (and rebrands: Zemismart, AM43, Cherub, Raex ...) support to the
+# CC1101 radio from wharp-rf.yaml. It provides the two things the community
+# "Dooya RF Covers" Home Assistant integration (ha-dooya,
+# https://github.com/dasimon135/ha-dooya) expects from an ESPHome node:
+#
+#   - an action  transmit_dooya  (dooya_id, channel, btn, check)
+#   - an event   esphome.dooya_received  (id, channel, button, check)
+#
+# Install that integration through HACS, add each blind there, and point it
+# at this device. The blind is learned from its own remote by pressing UP
+# near the radio. One-way (DC series) motors only; two-way (DD series /
+# Motionblinds CMD-02-P) motors are not supported.
+#
+# REQUIRES wharp-rf.yaml (rf_tx / rf_rx / wharp_cc1101). Include both
+# packages together or the config will not compile.
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_rf:       { url: https://github.com/MrEcosse/WHARP, ref: main, files: [packages/wharp-rf.yaml], refresh: 1d }
+#     wharp_rf_dooya: { url: https://github.com/MrEcosse/WHARP, ref: main, files: [packages/wharp-rf-dooya.yaml], refresh: 1d }
+# =============================================================================
+
+remote_receiver:
+  - id: !extend rf_rx
+    dump:
+      - dooya
+    on_dooya:
+      then:
+        - lambda: |-
+            ESP_LOGI("wharp_rf", "Dooya id=%06X channel=%u button=%u check=%u",
+                     (unsigned) x.id, (unsigned) x.channel, (unsigned) x.button, (unsigned) x.check);
+        - if:
+            condition:
+              api.connected:
+            then:
+              - homeassistant.event:
+                  event: esphome.dooya_received
+                  data:
+                    id: !lambda |-
+                      char b[9];
+                      snprintf(b, sizeof(b), "%08X", (unsigned) x.id);
+                      return std::string(b);
+                    channel: !lambda 'return to_string((unsigned) x.channel);'
+                    button: !lambda 'return to_string((unsigned) x.button);'
+                    check: !lambda 'return to_string((unsigned) x.check);'
+
+api:
+  actions:
+    - action: transmit_dooya
+      variables:
+        dooya_id: int
+        channel: int
+        btn: int
+        check: int
+      then:
+        - remote_transmitter.transmit_dooya:
+            transmitter_id: rf_tx
+            id: !lambda 'return (uint32_t) dooya_id;'
+            channel: !lambda 'return (uint8_t) channel;'
+            button: !lambda 'return (uint8_t) btn;'
+            check: !lambda 'return (uint8_t) check;'
+            repeat:
+              times: 5
+              wait_time: 1000us

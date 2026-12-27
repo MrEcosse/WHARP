@@ -1,0 +1,350 @@
+# WHARP - Voice Assist
+# Build: 2026-10-17 09:33
+blueprint:
+  name: WHARP - Voice Assist
+  author: MrEcosse
+  description: >-
+    Lets you choose an activity by voice. When this script runs (normally
+    because you pressed the **voice** key on your WHARP remote, via a slot
+    in the *WHARP AV Remote Router*), an Assist satellite such as the Home
+    Assistant Voice Preview Edition asks a question - "What would you like
+    to do?" by default - and listens for the answer. Whatever the user says
+    is matched against your Activity Source Selector's options, and the
+    selector is set to the matching activity. Your *WHARP - Start Activity*
+    automation for that activity then does the rest, exactly as it does
+    for every other way of choosing an activity.
+
+
+    **How the answer is matched.** The blueprint builds the list of
+    possible answers from the selector's own options, so there is nothing
+    to keep in step when you add an activity. For an option called *Watch
+    Fire TV* it accepts "Watch Fire TV", "Fire TV" and "Fire TV" with a
+    lead-in such as "play" or "put on". Add your own wording for any
+    activity in *Spoken names*, for example "firestick". Saying one of the
+    *Off phrases* selects the Off option.
+
+
+    Works with any Assist satellite that Home Assistant can ask a question
+    on. It does not need any changes to the satellite's firmware.
+
+
+    **Using the voice key with the router.** Add this script to one of the
+    *Keys that run a script* slots in the WHARP AV Remote Router, with the
+    key name `voice`. A key listed there is handled by Home Assistant and
+    is **not** passed on to the active device, so the TV's own voice
+    assistant doesn't open as well.
+
+
+    **Advanced.** If you would rather wake the satellite your own way (for
+    example with an ESPHome action that starts it listening), put that in
+    *Custom wake action*. It replaces the question and the matching, so you
+    then need your own Assist sentences or intents to act on what is said.
+
+
+    Requires Home Assistant 2025.7 or newer, an Assist satellite and a
+    configured Assist pipeline.
+
+
+    *Build: 2026-10-17 09:33*
+  domain: script
+  homeassistant:
+    min_version: 2025.7.0
+  input:
+
+    # ------------------------------------------------------------ SATELLITE AND SELECTOR
+    device_section:
+      name: Satellite and activities
+      icon: mdi:microphone-message
+      collapsed: false
+      input:
+        satellite_entity:
+          name: Assist satellite
+          description: >-
+            The voice device that asks the question and listens for the
+            answer, for example your Home Assistant Voice Preview Edition.
+          selector:
+            entity:
+              domain: assist_satellite
+        activity_selector:
+          name: Activity Source Selector
+          description: >-
+            The same selector your WHARP AV Remote Router and WHARP - Start
+            Activity automations use. Its options are what can be chosen by
+            voice.
+          selector:
+            entity:
+              domain:
+                - input_select
+                - select
+        off_option:
+          name: Off option
+          description: >-
+            The selector option that means the system is off. It is handled
+            by the Off phrases below rather than being offered as an
+            activity.
+          default: "Off"
+          selector:
+            text:
+
+    # ------------------------------------------------------------ QUESTION AND REPLIES
+    question_section:
+      name: Question and replies
+      icon: mdi:comment-question
+      collapsed: false
+      input:
+        question:
+          name: Question
+          description: >-
+            What the satellite says before it listens. Use whatever suits
+            your activities, for example "What would you like to watch?" or
+            "What shall we listen to?".
+          default: What would you like to do?
+          selector:
+            text:
+        preannounce:
+          name: Play a chime before the question
+          default: true
+          selector:
+            boolean: {}
+        confirm_text:
+          name: Spoken confirmation
+          description: >-
+            What the satellite says once it has chosen an activity.
+            `{activity}` is replaced by the activity's name. Leave empty
+            for no confirmation.
+          default: OK
+          selector:
+            text:
+        not_understood_text:
+          name: Spoken reply when nothing matched
+          description: Leave empty to say nothing.
+          default: Sorry, I didn't catch that.
+          selector:
+            text:
+
+    # ------------------------------------------------------------ SPOKEN NAMES
+    names_section:
+      name: Spoken names
+      icon: mdi:account-voice
+      collapsed: true
+      input:
+        lead_words:
+          name: Lead-in words
+          description: >-
+            Words people say before an activity name, such as "watch" or
+            "play". They are accepted in front of any activity, and when an
+            option starts with one (like *Watch Fire TV*) the name without
+            it ("Fire TV") is accepted too. Press Enter after each word or
+            phrase.
+          default:
+            - watch
+            - listen to
+            - play
+            - start
+            - switch to
+            - select
+            - put on
+          selector:
+            text:
+              multiple: true
+        aliases:
+          name: Spoken names
+          description: >-
+            Optional. Extra names for an activity: the selector option, then
+            one or more things people might say. Spelling should match how
+            Assist writes down what it hears.
+
+            Example:
+            ```yaml
+            Watch Fire TV:
+              - firestick
+              - fire stick
+            Listen to Sonos: sonos
+            ```
+          default: {}
+          selector:
+            object: {}
+        off_phrases:
+          name: Off phrases
+          description: >-
+            What people say to select the Off option. Leave empty to
+            disable voice switch-off. Press Enter after each phrase.
+          default:
+            - "off"
+            - turn off
+            - switch off
+            - shut down
+          selector:
+            text:
+              multiple: true
+
+    # ------------------------------------------------------------ ADVANCED
+    advanced_section:
+      name: Advanced
+      icon: mdi:cog
+      collapsed: true
+      input:
+        wake_action:
+          name: Custom wake action
+          description: >-
+            Optional. Actions that wake the satellite your own way. When
+            set, the question and answer matching above are skipped, so you
+            need your own Assist sentences or intents to act on what is
+            said.
+          default: []
+          selector:
+            action: {}
+
+# Default icon for scripts created from this blueprint.
+icon: mdi:microphone-message
+
+# A second press while a question is still open is ignored.
+mode: single
+max_exceeded: silent
+
+variables:
+  satellite_entity: !input satellite_entity
+  activity_selector: !input activity_selector
+  off_option: !input off_option
+  question: !input question
+  preannounce: !input preannounce
+  confirm_text: !input confirm_text
+  not_understood_text: !input not_understood_text
+  lead_words: !input lead_words
+  aliases: !input aliases
+  off_phrases: !input off_phrases
+  wake_action: !input wake_action
+
+sequence:
+  - choose:
+      - alias: Custom wake action
+        conditions:
+          - condition: template
+            value_template: "{{ wake_action | count > 0 }}"
+        sequence: !input wake_action
+
+    default:
+      - variables:
+          options: >-
+            {{ state_attr(activity_selector, 'options') | default([], true) }}
+          # The list of possible answers: one entry per activity option, each
+          # accepting the option's own name, the name without a leading
+          # lead-in word, and any aliases - with and without an optional
+          # lead-in and "the". Characters that have a meaning in Assist
+          # sentence templates are replaced by spaces, and a hyphen is also
+          # tried as a space ("Blu-ray" / "blu ray").
+          answer_list: >-
+            {% set ns = namespace(items=[], off='') %}
+            {% for opt in options %}
+              {% set o = opt | string %}
+              {% if (o | lower) == ((off_option | string) | trim | lower) %}
+                {% set ns.off = o %}
+              {% else %}
+                {% set nm = namespace(names=[o]) %}
+                {% for w in lead_words %}
+                  {% set wl = (w | string) | trim | lower %}
+                  {% if wl != '' and (o | lower).startswith(wl ~ ' ') %}
+                    {% set nm.names = nm.names + [o[(wl | length):] | trim] %}
+                  {% endif %}
+                {% endfor %}
+                {% set al = aliases.get(o, []) %}
+                {% set al = [al] if al is string else al %}
+                {% set nm.names = nm.names + (al | list) %}
+                {% set sn = namespace(s=[]) %}
+                {% for n in nm.names %}
+                  {% set c = (n | string)
+                       | replace('[', ' ') | replace(']', ' ')
+                       | replace('(', ' ') | replace(')', ' ')
+                       | replace('{', ' ') | replace('}', ' ')
+                       | replace('<', ' ') | replace('>', ' ')
+                       | replace('|', ' ')
+                       | replace('  ', ' ') | replace('  ', ' ') | trim %}
+                  {% if c != '' %}
+                    {% set sn.s = sn.s + [c] %}
+                    {% if '-' in c %}
+                      {% set sn.s = sn.s + [c | replace('-', ' ')] %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                {% set pre = namespace(words=[]) %}
+                {% for w in lead_words %}
+                  {% set wt = (w | string) | trim %}
+                  {% if wt != '' %}
+                    {% set pre.words = pre.words + [wt] %}
+                  {% endif %}
+                {% endfor %}
+                {% set lead = ('[' ~ (pre.words | join('|')) ~ '] ') if pre.words | count > 0 else '' %}
+                {% set sentences = namespace(items=[]) %}
+                {% for v in sn.s | unique %}
+                  {% set sentences.items = sentences.items + [lead ~ '[the] ' ~ v] %}
+                {% endfor %}
+                {% if sentences.items | count > 0 %}
+                  {% set ns.items = ns.items + [{'id': o, 'sentences': sentences.items}] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {% set offs = namespace(s=[]) %}
+            {% for p in off_phrases %}
+              {% set pc = (p | string)
+                   | replace('[', ' ') | replace(']', ' ')
+                   | replace('(', ' ') | replace(')', ' ')
+                   | replace('{', ' ') | replace('}', ' ')
+                   | replace('<', ' ') | replace('>', ' ')
+                   | replace('|', ' ')
+                       | replace('  ', ' ') | replace('  ', ' ') | trim %}
+              {% if pc != '' %}
+                {% set offs.s = offs.s + [pc] %}
+              {% endif %}
+            {% endfor %}
+            {% if offs.s | count > 0 and ns.off != '' %}
+              {% set ns.items = ns.items + [{'id': ns.off, 'sentences': offs.s | unique | list}] %}
+            {% endif %}
+            {{ ns.items }}
+
+      - action: assist_satellite.ask_question
+        continue_on_error: true
+        data:
+          entity_id: "{{ satellite_entity }}"
+          question: "{{ question }}"
+          preannounce: "{{ preannounce }}"
+          answers: "{{ answer_list }}"
+        response_variable: answer
+
+      - variables:
+          chosen: >-
+            {{ (answer.id | default('', true) | string) if answer is defined else '' }}
+
+      - choose:
+          - alias: Matched an activity
+            conditions:
+              - condition: template
+                value_template: "{{ chosen != '' and chosen in options }}"
+            sequence:
+              - action: "{{ activity_selector.split('.')[0] }}.select_option"
+                target:
+                  entity_id: "{{ activity_selector }}"
+                data:
+                  option: "{{ chosen }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ (confirm_text | string) | trim != '' }}"
+                then:
+                  - action: assist_satellite.announce
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ satellite_entity }}"
+                    data:
+                      message: "{{ (confirm_text | string) | replace('{activity}', chosen) }}"
+                      preannounce: false
+        default:
+          - if:
+              - condition: template
+                value_template: "{{ (not_understood_text | string) | trim != '' }}"
+            then:
+              - action: assist_satellite.announce
+                continue_on_error: true
+                target:
+                  entity_id: "{{ satellite_entity }}"
+                data:
+                  message: "{{ not_understood_text }}"
+                  preannounce: false

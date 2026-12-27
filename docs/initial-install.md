@@ -45,6 +45,30 @@ Ensure the power is disconnected from the board.  Now plug in the Remote's dongl
 
 With the dongle connected **power up** the ESP32 again.
 
+### Powering the board
+
+How you power the board depends on whether you are adding [IR boards](using-ir.md). The board has two solder pads that matter (one on the underside one on the topside):
+
+| Pad | What it does | Default |
+|---|---|---|
+| **USB-OTG** | Ties the 5V of the two USB-C sockets together, so the dongle in the USB socket is powered from whatever is powering the board. This is on the underside. | Open |
+| **IN-OUT** | Connects the USB 5V to the board's **5V pin**. Left open, the pin does not carry the USB power and an IR board wired to it gets nothing. This is on the topside.| Open |
+
+Choose the row that matches your build:
+
+| Your build | Bridge | Power the board from |
+|---|---|---|
+| **Dongle only** (no IR boards) | USB-OTG | The **COM** port, with a USB charger or any 5V USB supply. |
+| **Dongle and IR boards, one lead** | USB-OTG **and** IN-OUT | The **COM** port, with a USB charger. Wire the IR boards to the 5V and GND pins. |
+| **Dongle and IR boards, separate supply** | USB-OTG only | A 5V supply connected to the **5V and GND pins**. Leave IN-OUT open and do not plug in a USB charger at the same time. |
+
+Whichever you choose:
+
+- **Use one power source at a time.** Bridging IN-OUT while also feeding the 5V pin from an external supply sets two supplies against each other and can push power back into the USB charger or computer. After USB-OTG is bridged, never connect a computer to the USB socket, and do not connect a computer to COM and the USB socket together.
+- **Bridging IN-OUT removes a diode** that protects the USB supply. Check your IR wiring before you power the board, and measure the 5V pin to GND with a multimeter (set to DC volts) before connecting an IR board for the first time.
+- **Use a decent supply.** An amplified IR blaster draws noticeable current in short bursts, so use a charger or supply rated at 1 A or more. If the board resets whenever it sends IR, check the supply first.
+- **Board variations.** These pads are on the ESP32-S3 DevKitC-1 style boards used for WHARP. Other boards may name them differently or wire them differently, so check with a multimeter before assuming anything.
+
 ## Finalising the ESPHome YAML Code
 
 Now add the following code you your WHARP remote YAML by clicking on the `Edit` button from within ESPHome Builder.

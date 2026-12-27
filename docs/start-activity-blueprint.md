@@ -1,6 +1,6 @@
 # WHARP - Start Activity blueprint
 
-[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2FWHARP%2Fwharp_activity.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_activity.yaml)
 
 Starts a home cinema or AV "activity" in the same way a Harmony remote did: power on the system, wake the display, source and amplifier, wait until each is ready, select the right inputs, then set the lights and drapes.
 
@@ -93,6 +93,14 @@ Use this for a master power switch or smart socket that supplies the whole syste
 
 > Pick an indicator that is **powered by the master switch**. A device that is always on your network is "available" immediately, so the blueprint wouldn't wait at all. Also leave this on *Available* rather than *On* if the indicator is something you power on later in the same activity. It would wait for the full time.
 
+### Already-on check
+
+| Field | What it does |
+|---|---|
+| **Skip power-on if the device already reports it is on** | Optional, off by default. For the Display, Source and Intermediate devices that have a **Device** but no **Ready indicator**, the device's own entity is checked. If it reads anything other than `off`, `standby`, `unavailable` or `unknown`, the power-on step is skipped. A **Ready indicator**, when set, always takes priority. |
+
+This only looks at entities whose state shows power: media players, switches, remotes, lights, input booleans and binary sensors. Other entity types (a button, for example) are ignored, so their power-on step still runs. Turn it on if two of your activities share a display or other device and you power it with an IR toggle or other command that would switch an already-on device off. Infrared integrations only *assume* their state, so a real sensor set as the **Ready indicator** is more reliable.
+
 ### Display, Source, Intermediate device 1 and Intermediate device 2
 
 These four sections have the same fields. They are for your display (TV or projector), your source (Fire TV, Blu-ray and so on) and up to two devices in between (an AV receiver, a switcher). They run **at the same time**, and each follows its own steps.
@@ -109,12 +117,18 @@ These four sections have the same fields. They are for your display (TV or proje
 
 **What each device does, in order:**
 
-1. If a ready indicator is set and it already reads ready, the device is not powered on again.
+1. If a ready indicator is set and it already reads ready, the device is not powered on again. With no indicator, and the [Already-on check](#already-on-check) turned on, the device's own state is used instead.
 2. Otherwise it is powered on (custom action if you set one, otherwise the standard turn-on for the device).
 3. If you haven't set an input source name or a custom input action, the device is finished here.
 4. It waits until the indicator is ready, or for the fixed time.
 5. If you have changed the selector in the meantime, it stops here. See [Things worth knowing](#things-worth-knowing).
 6. It selects the input (custom action if you set one, otherwise the source name).
+
+**Use a discrete power-on command, not a toggle.** Most remotes have a single Power button that *toggles*: sent when the device is already on, it switches the device off. Many devices also have separate, discrete Power On and Power Off codes that the normal remote never shows. For IR devices, look for them in the manufacturer's code list or a database such as the IRDB, and teach them to your IR blaster. Some Home Assistant integrations already use them: the LG and Samsung infrared integrations' `media_player.turn_on` and `media_player.turn_off` send the TV's own discrete On and Off codes. If a toggle is all you have:
+
+- Always set a **Ready indicator** for that device, so the power-on step is skipped when the device is already on. This matters most when two activities share a display, because moving from one to the other would otherwise send the toggle to a TV that is already on, and switch it off.
+- The indicator can be anything that reads *On* when the device is on: a power monitoring plug's sensor, a ping or `device_tracker` entity, the device's own media player, or an `input_boolean` helper that your own power actions set. An infrared integration's media player is only an assumed state, so a real sensor is more reliable.
+- With no ready indicator, the custom power-on action is sent every time the activity starts, unless you turn on the [Already-on check](#already-on-check), which uses the device's own entity state instead.
 
 **Finding a source name:** in **Developer tools > States**, find the media player and look at the `source_list` attribute. Copy the name exactly, including capital letters and spaces.
 
@@ -143,6 +157,28 @@ Sets the room for this activity.
 
 The *always* actions run first, then the sun-up or sun-down actions. A scene or script can be run with **Scene > Turn on** or **Script > Turn on**.
 
+### When leaving this activity
+
+Tidies up after this activity when the selector moves away from it, to another activity or to Off. Without it, a streamer that was playing a show carries on in the background, perhaps through several episodes, after you have switched to something else.
+
+| Field | What it does |
+|---|---|
+| **Leaving actions** | Use *+ Add action* for whatever suits each device this activity used. |
+
+Pick the action that suits the device:
+
+- **Media player > Pause** for most streamers and media players.
+- **Home**, sent with *Remote > Send command* or the device's own action, where pause is a toggle. On a Roku, for example, pausing something that is already paused would start it playing again.
+- **Media player > Stop** for a CD or disc player, if you'd rather it stopped than paused.
+
+Points to know:
+
+- There is nothing else to set up. The blueprint reads the selector and this activity's option from the **Start when** trigger, so that trigger must be a **State** trigger with **To** set.
+- The leaving actions run at the same time as the next activity starts.
+- If the next activity uses the same device, that device receives the leaving actions too. Moving from Netflix to Prime Video on the same Fire TV, a pause on the way out doesn't matter. Choose actions that are harmless in that case.
+- When you leave to Off, these actions run alongside the [Off Activity](off-activity-blueprint.md) automation.
+- If you leave this section empty, nothing extra happens. The automation still shows a short run in its traces each time you leave the activity, which you can ignore.
+
 ---
 
 ## How a run works
@@ -150,8 +186,9 @@ The *always* actions run first, then the sun-up or sun-down actions. A scene or 
 1. **System power.** If a master switch is set and off, it is turned on and the blueprint waits for the ready indicator or the fixed time.
 2. **Devices, in parallel.** The display, source, both intermediate devices, the *Other devices* actions and (if you chose *Straight away*) the lights and drapes actions all start together. Each device powers on, waits for its own ready state and then selects its input.
 3. **Lights and drapes.** If you chose *At the end*, they run once the steps above have finished.
+4. **Leaving.** Later, when the selector moves away from this activity, the *When leaving this activity* actions run. Nothing else in the blueprint runs at that point.
 
-The automation uses **restart** mode. If the same activity is selected again while it is still running, the run starts over.
+The automation uses **restart** mode. If the same activity is selected again while it is still running, the run starts over. Leaving the activity while it is still starting also stops the start run, and the leaving actions run instead.
 
 ---
 
@@ -168,6 +205,7 @@ An example for a cinema room where a TV is shown through an AV receiver. Your en
 | Intermediate device 1 | Device and ready indicator: the AV receiver, ready when *On*. Custom input action: select the receiver's TV audio source. |
 | Other devices | Turn on the subwoofer sockets. Turn off the projector only if its status reads *on* (an **If-then** block). |
 | Lights and drapes | Always run: run the *lounge in cinema* script. When the sun is up: open the drapes. |
+| When leaving this activity | Not needed: live TV doesn't need pausing. In a *Watch Fire TV* activity you would add *Media player > Pause* on the Fire TV. |
 
 ---
 
@@ -180,7 +218,7 @@ Once one activity works:
 3. Change only what differs: the source device or input, for example.
 4. Save, and test it.
 
-To switch off the system, use the companion **WHARP - Off Activity** blueprint with the selector's **Off** option.
+To switch off the system, use the companion [WHARP - Off Activity](off-activity-blueprint.md) blueprint with the selector's **Off** option.
 
 ---
 
@@ -191,6 +229,7 @@ To switch off the system, use the companion **WHARP - Off Activity** blueprint w
 - **An action that fails stops the run.** If one action gives an error, for example a projector that doesn't answer, the automation shows the error in its trace. Wrap actions that may fail in an **If-then**.
 - **Empty devices are skipped.** A device with no input source and no custom input action is powered on, then left alone. Blank sections do nothing.
 - **Key presses go to the new device straight away.** Because the selector changes first, the WHARP remote router may send keys to the new source while it is still powering up.
+- **Tidying up is done by the activity you leave.** Each activity pauses or stops its own devices in *When leaving this activity*, so you don't need to add "pause everything else" to every activity.
 - **Several rooms.** Use a separate selector helper for each room, and choose that room's helper in each activity's trigger.
 
 ---
@@ -202,10 +241,13 @@ Open **Settings > Automations & scenes**, select the activity, then **Traces**. 
 | Problem | Likely cause and fix |
 |---|---|
 | Nothing happens when the selector changes | The trigger's **To** option doesn't match the option you selected. Check the automation is turned on, and that the trigger is a **State** trigger on your selector helper. |
+| A TV switches *off* when I change from one activity to another | The custom power-on action is an IR toggle, and the TV was already on. Use a discrete Power On code, set a **Ready indicator** that reads *On* when the TV is on, or turn on the **Already-on check**, so the power-on step is skipped. See [Use a discrete power-on command](#display-source-intermediate-device-1-and-intermediate-device-2). |
 | A device powers on but never gets its input | The device reports ready before it accepts commands. Add a **Delay** action at the start of its *Custom input action*. Also check the ready indicator and the **Ready when** state. |
 | The trace ends at a condition with a red cross | That device had nothing to do (no input set), or you changed the selector and the run stopped on purpose. |
 | The run ends with an error | One of your actions failed. The trace shows which. Wrap it in an **If-then** if the device might not be able to answer. |
 | The master step doesn't wait | The ready indicator is always available, even without power. Choose a device that is powered by the master switch. |
 | The master step waits for the full time | You chose *On* for a device that isn't turned on until later in the run. Choose *Available*, or a different indicator. |
 | Source name doesn't work | The name must match `source_list` exactly and the device must be a media player. For anything else, use a *Custom input action*. |
+| The leaving actions don't run | The section only works when the **Start when** trigger is a **State** trigger on the selector with **To** set to this activity's option. Check the trace of this activity's automation after leaving it. |
+| A device starts playing again when I leave | Its pause command is a toggle, and it was already paused. Use a **Home** or **Stop** command instead. |
 | An old scene stopped running | Scene and script drop-downs were replaced by action lists. Add **Script > Turn on** or **Scene > Turn on** to the lights and drapes section instead. |

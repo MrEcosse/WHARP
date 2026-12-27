@@ -1,5 +1,5 @@
 # WHARP - AV Remote Router
-# Build: 2026-10-09 10:01
+# Build: 2026-12-24 15:10
 blueprint:
   name: WHARP AV Remote Router
   description: >-
@@ -7,6 +7,10 @@ blueprint:
     ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or
     Z-Wave button does) to whichever AV source is currently active.
 
+
+    - **Key translations** (optional) change one received key into another
+    before anything else happens, e.g. a remote's F1 to F4 buttons into
+    `red`, `green`, `yellow` and `blue`. They apply to this remote only.
 
     - **Power** sets the Activity Source Selector to one chosen activity when
     the system is Off, and to the Off state when it is On - a "WHARP - Start
@@ -19,6 +23,11 @@ blueprint:
     - **Activity keys** (optional) - e.g. a remote's Internet or Media key -
     select a chosen activity at any time, whether the system is on or off.
     Like Power, they only change the Activity Source Selector.
+
+    - **Keys that run a script** (optional) hand a chosen key - such as the
+    `voice` key, which can start the *WHARP - Voice Assist* script - to a
+    script of your choice at any time. The key is handled by Home
+    Assistant and is not passed on to the active device.
 
     - **Volume up / down / mute** go to one dedicated volume control device by
     default ("punch through"), whatever the active source. You can switch this
@@ -37,10 +46,17 @@ blueprint:
     automation, each pointing at its own entity.
 
 
+    - **Software remote** (optional) lets something other than a physical
+    remote press keys too - a dashboard button, an automation, or a touch
+    screen such as MASS - through the *WHARP - Send Key* script. Give it a
+    name here, and those key presses are handled exactly like this remote's
+    own, translations and all.
+
+
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-10-09 10:01*
+    *Build: 2026-12-24 15:10*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
@@ -51,35 +67,217 @@ blueprint:
       collapsed: true
       input:
         remote_event_entity:
-          name: Remote
+          name: Remote (optional with a software remote)
           description: >-
             The remote's "Key Pressed" event entity. Pick it the same way you
             would pick a Zigbee or Z-Wave button - selecting the entity also
             identifies which physical remote this automation responds to, so
             a second remote just needs its own copy of this automation
-            pointing at its own event entity.
+            pointing at its own event entity. Leave it empty if the room has
+            no physical remote (or it has not arrived yet) and fill in the
+            Software remote name below instead.
+          default: []
           selector:
             entity:
               filter:
                 - domain: event
+        software_remote_name:
+          name: Software remote name (optional)
+          description: >-
+            Also accept key presses sent by the *WHARP - Send Key* script
+            with this remote name (for example `Lounge display`), as if they
+            came from the remote above. Use it for dashboard buttons,
+            automations, or a touch screen in the room. Matched without
+            regard to upper/lower case. Leave blank to listen to the
+            physical remote only.
+          default: ""
+          selector:
+            text:
         key_power:
           name: Power key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Power. The default
+            matches WHARP, so you normally leave it alone.
           default: power
           selector:
             text:
         key_vol_up:
           name: Volume up key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Volume up. The default
+            matches WHARP, so you normally leave it alone.
           default: volume_up
           selector:
             text:
         key_vol_down:
           name: Volume down key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Volume down. The default
+            matches WHARP, so you normally leave it alone.
           default: volume_down
           selector:
             text:
         key_mute:
           name: Mute key name
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) that acts as Mute. The default
+            matches WHARP, so you normally leave it alone.
           default: mute
+          selector:
+            text:
+
+    key_translation_section:
+      name: Key translations (optional)
+      icon: mdi:swap-horizontal
+      collapsed: true
+      description: >-
+        Changes one key the remote sends into a different key, **before**
+        anything else in this automation looks at it. Power, volume, number
+        keys, Activity keys, script keys and the Device Mappers all see the
+        translated key, as if the remote had sent it. Use it to make a
+        remote's keys match the names your Device Mappers expect, for
+        example translating a remote's `f1`, `f2`, `f3` and `f4` buttons
+        into `red`, `green`, `yellow` and `blue`.
+
+
+        Each translation has two fields: the key the remote **sends**, and
+        the key to **pass on instead**. Both must be filled in. Type the
+        names as WHARP reports them - see the
+        [list of WHARP key names](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md).
+        Single letters are case-sensitive (`a` and `A` are different keys);
+        other names are not. A key is translated once only, so translations
+        cannot be chained.
+
+
+        Translations apply to this remote only. If you use several remotes,
+        each automation has its own set.
+      input:
+        key_translation_1_from:
+          name: "Translation 1: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_1_to:
+          name: "Translation 1: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_2_from:
+          name: "Translation 2: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_2_to:
+          name: "Translation 2: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_3_from:
+          name: "Translation 3: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_3_to:
+          name: "Translation 3: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_4_from:
+          name: "Translation 4: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_4_to:
+          name: "Translation 4: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_5_from:
+          name: "Translation 5: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_5_to:
+          name: "Translation 5: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_6_from:
+          name: "Translation 6: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_6_to:
+          name: "Translation 6: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_7_from:
+          name: "Translation 7: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_7_to:
+          name: "Translation 7: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
+          selector:
+            text:
+        key_translation_8_from:
+          name: "Translation 8: Key the remote sends"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) received from the remote (e.g.
+            `f1`). Leave blank to leave this slot unused.
+          default: ""
+          selector:
+            text:
+        key_translation_8_to:
+          name: "Translation 8: Key to pass on"
+          description: >-
+            The key to treat it as (e.g. `red`). Both fields must be filled
+            in for the slot to take effect.
+          default: ""
           selector:
             text:
 
@@ -309,7 +507,8 @@ blueprint:
         happens.
 
 
-        Type the key name exactly as WHARP reports it (lowercase). Unsure
+        Type the key name exactly as WHARP reports it - see the
+        [list of WHARP key names](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md). Unsure
         what a key is called? Press it with the remote's event entity open
         in Developer Tools > States and look at its `event_type`
         attribute. These keys are checked before anything else except
@@ -318,7 +517,7 @@ blueprint:
         activity_key_1_name:
           name: "Activity key 1: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -334,7 +533,7 @@ blueprint:
         activity_key_2_name:
           name: "Activity key 2: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -350,7 +549,7 @@ blueprint:
         activity_key_3_name:
           name: "Activity key 3: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -366,7 +565,7 @@ blueprint:
         activity_key_4_name:
           name: "Activity key 4: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -382,7 +581,7 @@ blueprint:
         activity_key_5_name:
           name: "Activity key 5: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -398,7 +597,7 @@ blueprint:
         activity_key_6_name:
           name: "Activity key 6: Key name"
           description: >-
-            The key name as reported by WHARP (e.g. `browser`, `player`,
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `browser`, `player`,
             `f5`). Leave blank to leave this slot unused.
           default: ""
           selector:
@@ -411,6 +610,89 @@ blueprint:
           default: ""
           selector:
             text:
+
+    key_scripts_section:
+      name: Keys that run a script (optional)
+      icon: mdi:script-text-play
+      collapsed: true
+      description: >-
+        Hands a remote key to a script instead of the active device, at any
+        time, whether the system is on or off. The usual use is the
+        **voice** key and the *WHARP - Voice Assist* script, so pressing it
+        lets you pick an activity by speaking to your Assist satellite.
+        The script is started with the variables `key`, `active_source` and
+        `system_off`. A key listed here is **not** passed to the active
+        device (so a TV's own voice assistant doesn't open as well), and it
+        is checked straight after Power, ahead of the activity keys.
+      input:
+        key_script_1_name:
+          name: "Script key 1: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_1_script:
+          name: "Script key 1: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_2_name:
+          name: "Script key 2: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_2_script:
+          name: "Script key 2: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_3_name:
+          name: "Script key 3: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_3_script:
+          name: "Script key 3: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
+        key_script_4_name:
+          name: "Script key 4: Key name"
+          description: >-
+            The [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) (e.g. `voice`). Leave blank to leave this slot
+            unused.
+          default: ""
+          selector:
+            text:
+        key_script_4_script:
+          name: "Script key 4: Script"
+          description: >-
+            The script to run when this key is pressed. Both fields must be
+            filled in for the slot to take effect.
+          default: ""
+          selector:
+            entity:
+              domain: script
 
     activity_section:
       name: Device Mappers
@@ -572,7 +854,7 @@ blueprint:
             - `command_field`: name of the service data field that carries the
               command (default `command`)
             - `data`: extra service data added to every call (optional)
-            - `commands`: key name -> command. A plain value is sent in
+            - `commands`: [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> command. A plain value is sent in
               `command_field`. A mapping can override `action`, `entity_id` and
               `data` for that key only.
             - `passthrough_keys`: optional, default off. If a device accepts
@@ -657,6 +939,7 @@ max_exceeded: silent
 
 triggers:
   - trigger: state
+    id: remote
     entity_id: !input remote_event_entity
     # Deliberately NOT "attribute: event_type" here, even though that looks like the
     # obvious way to scope this to real key presses - tried it, and it silently breaks
@@ -668,9 +951,16 @@ triggers:
     # "trigger: state" fires on every genuine new press regardless of repeated key names,
     # since the timestamp always changes; the reconnect-replay problem below is filtered
     # out separately, by the condition on trigger.from_state.
+  # Key presses from software (dashboards, automations, a touch screen), sent by the
+  # "WHARP - Send Key" script as a wharp_key event. Only events naming this automation's
+  # Software remote name are let through, by the conditions below.
+  - trigger: event
+    id: software
+    event_type: wharp_key
 
 variables:
   remote_event_entity: !input remote_event_entity
+  software_remote_name: !input software_remote_name
   source_entity: !input source_entity
   off_state: !input off_state
   ignore_when_off: !input ignore_when_off
@@ -678,6 +968,22 @@ variables:
   key_vol_up: !input key_vol_up
   key_vol_down: !input key_vol_down
   key_mute: !input key_mute
+  key_translation_1_from: !input key_translation_1_from
+  key_translation_1_to: !input key_translation_1_to
+  key_translation_2_from: !input key_translation_2_from
+  key_translation_2_to: !input key_translation_2_to
+  key_translation_3_from: !input key_translation_3_from
+  key_translation_3_to: !input key_translation_3_to
+  key_translation_4_from: !input key_translation_4_from
+  key_translation_4_to: !input key_translation_4_to
+  key_translation_5_from: !input key_translation_5_from
+  key_translation_5_to: !input key_translation_5_to
+  key_translation_6_from: !input key_translation_6_from
+  key_translation_6_to: !input key_translation_6_to
+  key_translation_7_from: !input key_translation_7_from
+  key_translation_7_to: !input key_translation_7_to
+  key_translation_8_from: !input key_translation_8_from
+  key_translation_8_to: !input key_translation_8_to
   power_on_source: !input power_on_source
   volume_routing_mode: !input volume_routing_mode
   volume_entity: !input volume_entity
@@ -708,6 +1014,14 @@ variables:
   activity_key_5_activity: !input activity_key_5_activity
   activity_key_6_name: !input activity_key_6_name
   activity_key_6_activity: !input activity_key_6_activity
+  key_script_1_name: !input key_script_1_name
+  key_script_1_script: !input key_script_1_script
+  key_script_2_name: !input key_script_2_name
+  key_script_2_script: !input key_script_2_script
+  key_script_3_name: !input key_script_3_name
+  key_script_3_script: !input key_script_3_script
+  key_script_4_name: !input key_script_4_name
+  key_script_4_script: !input key_script_4_script
   activity_device_1_name: !input activity_device_1_name
   activity_device_1_script: !input activity_device_1_script
   activity_device_2_name: !input activity_device_2_name
@@ -729,6 +1043,16 @@ variables:
   activity_device_10_name: !input activity_device_10_name
   activity_device_10_script: !input activity_device_10_script
 
+conditions:
+  # A software key press is only for this automation if it names this Software remote
+  # (case-insensitive), and only if one is set. Physical remote presses always pass.
+  - condition: template
+    value_template: >-
+      {{ trigger is not defined or trigger.id | default('') != 'software' or (
+           (software_remote_name | string | trim) != '' and
+           (trigger.event.data.remote | default('', true) | string | trim | lower)
+             == (software_remote_name | string | trim | lower)) }}
+
 actions:
   - condition: template
     # Reject any run whose previous state was unavailable/unknown - this is the device
@@ -743,7 +1067,56 @@ actions:
          trigger.from_state.state not in ['unavailable', 'unknown'] }}
 
   - variables:
-      key: "{{ state_attr(remote_event_entity, 'event_type') | default('') }}"
+      # The key exactly as the remote's event entity reported it, or as the
+      # WHARP - Send Key script sent it for a software key press.
+      # No "true" in default() for the software key: Home Assistant turns the
+      # key "0" into the number 0, which "true" would throw away as empty.
+      raw_key: >-
+        {{ (trigger.event.data.key | default('') | string | trim)
+           if (trigger is defined and trigger.id | default('') == 'software')
+           else ((state_attr(remote_event_entity, 'event_type') if remote_event_entity else '')
+                 | default('', true)) }}
+      # Key translations: received key -> key to pass on, for every slot with
+      # both fields filled in. Names are trimmed. exact_translations is matched
+      # exactly (so "a" and "A" stay different keys); the lower-cased copy is a
+      # fallback for multi-character names only, so a stray capital typed into
+      # the blueprint (e.g. "F1") can't cause a silent mismatch.
+      key_translations: >-
+        {% set kt = namespace(items={}) %}
+        {% for pair in [
+            (key_translation_1_from, key_translation_1_to),
+            (key_translation_2_from, key_translation_2_to),
+            (key_translation_3_from, key_translation_3_to),
+            (key_translation_4_from, key_translation_4_to),
+            (key_translation_5_from, key_translation_5_to),
+            (key_translation_6_from, key_translation_6_to),
+            (key_translation_7_from, key_translation_7_to),
+            (key_translation_8_from, key_translation_8_to),
+           ] %}
+          {% set f = (pair[0] | string) | trim %}
+          {% set o = (pair[1] | string) | trim %}
+          {% if f != '' and o != '' %}
+            {% set kt.items = dict(kt.items, **{f: o}) %}
+          {% endif %}
+        {% endfor %}
+        {{ kt.items }}
+      # The key every later step works with: translated if a slot matches,
+      # otherwise exactly what the remote sent.
+      key: >-
+        {% set rk = raw_key | string %}
+        {% if rk in key_translations %}
+          {{ key_translations[rk] }}
+        {% else %}
+          {% set ns = namespace(found='') %}
+          {% if rk | length > 1 %}
+            {% for f, o in key_translations.items() %}
+              {% if f | length > 1 and f | lower == rk | lower %}
+                {% set ns.found = o %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.found if ns.found != '' else rk }}
+        {% endif %}
       active_source: "{{ states(source_entity) if source_entity else 'unknown' }}"
       system_off: "{{ active_source | lower == off_state | lower }}"
       system_on: "{{ not system_off and active_source not in ['unavailable', 'unknown'] }}"
@@ -768,6 +1141,25 @@ actions:
           {% endif %}
         {% endfor %}
         {{ ak.items }}
+      # Script keys: key name -> script entity, for every slot with both
+      # fields filled in. Names are lower-cased and trimmed, as for the
+      # activity keys above.
+      key_scripts: >-
+        {% set ks = namespace(items={}) %}
+        {% for pair in [
+            (key_script_1_name, key_script_1_script),
+            (key_script_2_name, key_script_2_script),
+            (key_script_3_name, key_script_3_script),
+            (key_script_4_name, key_script_4_script),
+           ] %}
+          {% set n = (pair[0] | string) | trim | lower %}
+          {% set sc = (pair[1] | string) | trim %}
+          {% if n != '' and sc != '' %}
+            {% set ks.items = dict(ks.items, **{n: sc}) %}
+          {% endif %}
+        {% endfor %}
+        {{ ks.items }}
+      key_script: "{{ key_scripts.get((key | string) | lower, '') }}"
       # Off-state number keys: digit -> activity, blank ones left out.
       off_number_activities: >-
         {% set od = namespace(items={}) %}
@@ -833,6 +1225,23 @@ actions:
                       entity_id: "{{ source_entity }}"
                     data:
                       option: "{{ power_on_source }}"
+
+      # ------------------------------------------- Keys that run a script
+      # Handled before the "ignore keys while off" step so they work while
+      # the system is off, and never passed on to the active device.
+      - alias: Run a script for this key
+        conditions:
+          - condition: template
+            value_template: "{{ key_script != '' }}"
+        sequence:
+          - action: script.turn_on
+            target:
+              entity_id: "{{ key_script }}"
+            data:
+              variables:
+                key: "{{ key }}"
+                active_source: "{{ active_source }}"
+                system_off: "{{ system_off }}"
 
       # -------------------------- Activity keys, and number keys while off
       # Like Power, these only change the Activity Source Selector - the
@@ -1037,7 +1446,7 @@ actions:
                   # clash over the same notification.
                   - action: persistent_notification.create
                     data:
-                      notification_id: "wharp_no_route_{{ remote_event_entity }}"
+                      notification_id: "wharp_no_route_{{ remote_event_entity or (software_remote_name | string | trim | slugify) }}"
                       title: "WHARP: no route for key"
                       message: >-
                         No Device Mapper for source '{{ active_source }}', and

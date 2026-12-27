@@ -4,7 +4,7 @@
 #
 # Author: Simon (MrEcosse)
 # License: MIT - see LICENSE in the repo root
-# Build: 2026-10-09 10:01
+# Build: 2026-10-15 10:05
 # =============================================================================
 blueprint:
   name: WHARP Device Mapper - Disc Player (Remote entity)
@@ -38,11 +38,23 @@ blueprint:
     without needing a new blueprint.
 
 
+    **Power:** a remote's ordinary Power button is a toggle, so sending it
+    twice, or when the player is already in the state you want, switches it
+    the wrong way. Many players also have separate, discrete Power On and
+    Power Off IR codes that the normal remote never shows - if you can find
+    them (the manufacturer's code list, or a database such as the IRDB),
+    teach them to your remote entity and enter them below, and `power_on` /
+    `power_off` become safe to repeat. If you only have the toggle code,
+    pick a Power state entity so the mapper can check before it sends -
+    without one, `power_on` and `power_off` just send the toggle and are
+    best-effort only.
+
+
     Requires Home Assistant 2024.10 or newer and a `remote` entity that
     already has the commands you want to use set up on it.
 
 
-    Build: 2026-10-09 10:01
+    Build: 2026-10-15 10:05
   source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_discplayer_remote.yaml
   domain: script
   homeassistant:
@@ -62,6 +74,65 @@ blueprint:
           selector:
             entity:
               domain: remote
+
+    power_section:
+      name: Power
+      icon: mdi:power
+      collapsed: false
+      input:
+        cmd_power_on:
+          name: Power on (discrete)
+          description: >-
+            Learned command name for a dedicated Power On code, if your
+            player has one. Many do, even when the remote doesn't show a
+            button for it - check the manufacturer's code list. Leave
+            blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_power_off:
+          name: Power off (discrete)
+          description: >-
+            Learned command name for a dedicated Power Off code, if your
+            player has one. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        cmd_power:
+          name: Power (toggle)
+          description: >-
+            Learned command name for the ordinary Power button, which
+            switches on if off and off if on. Used for the `power` key,
+            and for `power_on` / `power_off` when you haven't set a
+            discrete code above. Leave blank if not learned.
+          default: ""
+          selector:
+            text:
+        power_state_entity:
+          name: Power state entity (optional)
+          description: >-
+            Strongly recommended if you only have the toggle code above.
+            Anything that shows whether the player is on: a power
+            monitoring plug's binary_sensor or switch, a ping or
+            device_tracker entity, another integration's media player, or
+            an input_boolean helper. With it set, `power_on` and
+            `power_off` only send a command when the player isn't already
+            in that state, so a toggle code behaves like discrete codes.
+            An input_boolean is treated as assumed state: this mapper
+            flips it whenever it sends a power command, and you can flip
+            it by hand to resync if someone used the real remote. If the
+            entity is unavailable or unknown the command is sent anyway.
+            Leave empty to always send.
+          default: ""
+          selector:
+            entity:
+              domain:
+                - binary_sensor
+                - switch
+                - input_boolean
+                - media_player
+                - device_tracker
+                - light
 
     navigation_section:
       name: Navigation
@@ -264,7 +335,7 @@ blueprint:
         key_overrides:
           name: Key overrides
           description: >-
-            Optional. WHARP key name -> either:
+            Optional. [WHARP key name](https://github.com/MrEcosse/WHARP/blob/main/docs/key-names.md) -> either:
 
             - a plain learned command name, sent via `remote.send_command`
             to the device above, same as the named fields above - use this
@@ -312,10 +383,27 @@ variables:
   remote_entity: !input remote_entity
   key_overrides: !input key_overrides
 
+  # on / off / unknown for the optional power state entity. Anything
+  # unavailable or unrecognised is "unknown", which never skips a command.
+  power_state_entity: !input power_state_entity
+  power_state: >-
+    {% set s = states(power_state_entity) if power_state_entity else 'unknown' %}
+    {{ 'off' if s in ['off', 'standby', 'not_home']
+       else ('unknown' if s in ['unavailable', 'unknown', 'none', ''] else 'on') }}
+
+  # When the state entity is an input_boolean, this mapper keeps it in step.
+  power_track: >-
+    {{ ({'power_on': 'turn_on', 'power_off': 'turn_off', 'power': 'toggle'}.get(key | string, ''))
+       if (power_state_entity | string).startswith('input_boolean.') else '' }}
+
+
   # The named fields above, collected into one lookup. Blank means "not
   # learned, skip this key" - filtered out below so an empty string never
   # gets sent as a command.
   named_commands:
+    power: !input cmd_power
+    power_on: !input cmd_power_on
+    power_off: !input cmd_power_off
     up: !input cmd_up
     down: !input cmd_down
     left: !input cmd_left
@@ -356,11 +444,23 @@ variables:
   # number. Without this, a `key_overrides` entry for "2" would silently
   # never match.
   command_entry: >-
-    {{ key_overrides.get(key | string)
-       if key_overrides.get(key | string) is not none
-       else ( (named_commands.get(key | string, '') | trim)
-              if (named_commands.get(key | string, '') | trim) != ''
-              else none ) }}
+    {% set k = key | string %}
+    {% set o = key_overrides.get(k) %}
+    {% set n = (named_commands.get(k, '') | string) | trim %}
+    {% if n == '' and k in ['power_on', 'power_off'] %}
+      {% set n = (named_commands.get('power', '') | string) | trim %}
+    {% endif %}
+    {% set skip_data = {'logger': 'wharp_device_discplayer_remote', 'level': 'debug', 'message': 'Power already in that state - not sent'} %}
+    {% set skip = {'action': 'system_log.write', 'entity_id': '', 'data': skip_data} %}
+    {% if (k == 'power_on' and power_state == 'on') or (k == 'power_off' and power_state == 'off') %}
+      {{ skip }}
+    {% elif o is not none %}
+      {{ o }}
+    {% elif n != '' %}
+      {{ n }}
+    {% else %}
+      {{ none }}
+    {% endif %}
 
 sequence:
   - if:
@@ -383,10 +483,18 @@ sequence:
           # entity_id target onto a service that doesn't accept one.
           call_data: >-
             {{ dict(call_extra.items() | list
-               + ([] if command_entry is mapping else [('command', command_entry)])
+               + ([] if command_entry is mapping else [('command', command_entry | string)])
                + ([('entity_id', call_entity)] if call_entity else [])) }}
       - action: "{{ call_action }}"
         data: "{{ call_data }}"
+      # Keep an input_boolean state entity in step with what was just sent.
+      - if:
+          - condition: template
+            value_template: "{{ power_track != '' and call_action != 'system_log.write' }}"
+        then:
+          - action: "input_boolean.{{ power_track }}"
+            target:
+              entity_id: "{{ power_state_entity }}"
     else:
       - action: system_log.write
         data:

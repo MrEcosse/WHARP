@@ -23,7 +23,7 @@ static const char *TAG = "wharp_remote";
 // flashed, independent of the wharp-core.yaml package-level "WHARP Build" sensor (that one
 // tracks the whole device config; this one tracks just this component's source). Logged once
 // at the top of setup() - see below.
-static const char *const WHARP_REMOTE_BUILD = "2026-10-12-09-10";
+static const char *const WHARP_REMOTE_BUILD = "2026-10-19-14-20";
 
 // Every value handle_keypress() can pass as `event_type`, plus "unknown" for anything not in
 // this list. Keep this in sync with the `event_types:` list in the YAML - the on-device
@@ -44,12 +44,22 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "zoom_in", "zoom_out",
     // Remote's own wheel / scroll buttons
     "trk_plus", "trk_minus",
+    // Middle mouse button in gyro (air mouse) mode - left/right clicks report as ok/back
+    "mouse_middle",
+    // Activity buttons - no HID code of their own; fired via the IR key slots
+    // (wharp-ir-keys.yaml) and paired with an activity in the router Blueprint's "Activity keys".
+    "activity_1", "activity_2", "activity_3", "activity_4",
+    "activity_5", "activity_6", "activity_7", "activity_8",
     // Paging (keyboard page)
     "page_up", "page_down", "page_home", "page_end", "insert", "delete",
     // Plain keyboard (only relevant if a real keyboard is ever plugged in)
     "enter", "esc", "backspace", "tab", "space",
     "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
     "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+    // Uppercase - Shift+letter or Caps Lock active (XOR of the two, same as a real keyboard).
+    // Matters for typing passwords on an on-screen keyboard via a Device Mapper.
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
     "keypad_0", "keypad_1", "keypad_2", "keypad_3", "keypad_4",
@@ -57,6 +67,11 @@ static const char *const KNOWN_EVENT_TYPES[] = {
     "keypad_enter", "keypad_dot", "keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add",
     "minus", "equals", "left_bracket", "right_bracket", "backslash", "non_us_hash",
     "semicolon", "apostrophe", "grave", "comma", "period", "slash", "caps_lock",
+    // Shifted forms of the two blocks above (US layout) - same keys, Shift held. See
+    // keyboard_name()'s `shift` parameter.
+    "exclamation", "at", "hash", "dollar", "percent", "caret", "ampersand", "asterisk",
+    "left_paren", "right_paren", "underscore", "plus", "left_brace", "right_brace", "pipe",
+    "non_us_tilde", "colon", "quote", "tilde", "left_angle", "right_angle", "question",
 };
 
 class WharpRemoteComponent : public esphome::Component, public esphome::api::CustomAPIDevice {
@@ -267,6 +282,11 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // All reports arrive on the single HID background task, so no locking is needed.
   uint8_t prev_keys_[6] = {0};
   uint8_t prev_mods_{0};
+  // Toggled on every genuine Caps Lock press (0x39) - a real keyboard dongle never changes
+  // which raw usage code it sends based on Caps Lock state, it just reports the same key;
+  // tracking the on/off toggle and applying it to letters is entirely the host's job, which
+  // is us. Needed for password entry on-screen, where case matters.
+  bool caps_lock_active_{false};
   uint16_t prev_consumer_{0};
   uint8_t prev_buttons_{0};
   uint8_t prev_sysctrl_{0};
@@ -308,24 +328,50 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
   // returns "" so the caller can fall back to a safe "unknown" event type while still showing
   // the raw hex value.
 
-  // HID Keyboard/Keypad page (0x07)
-  static std::string keyboard_name(uint8_t u) {
-    if (u >= 0x04 && u <= 0x1D) return std::string(1, (char) ('a' + (u - 0x04)));
-    if (u >= 0x1E && u <= 0x26) return std::string(1, (char) ('1' + (u - 0x1E)));
-    if (u == 0x27) return "0";
+  // HID Keyboard/Keypad page (0x07). `shift` is whether a Shift modifier bit was set on the
+  // same report - needed because remote #3's number/symbol row doubles as an ALT-style legend
+  // printed on each key (e.g. "!" on the S key), reachable only by holding Shift, and the raw
+  // usage code alone (0x1E etc.) doesn't distinguish "1" from "!" - that's entirely carried by
+  // the modifier byte. Confirmed from a user-captured hex/symbol mapping against remote #3's
+  // keys (docs/alt-key-mapper.md): every mismatch between what's printed on a key and what
+  // WHARP reported was a case where Shift was set on the wire but ignored here.
+  // `letters_upper` is shift XOR caps-lock-active, computed by the caller - real-keyboard
+  // semantics, where Shift temporarily inverts whatever Caps Lock currently has set.
+  static std::string keyboard_name(uint8_t u, bool shift, bool letters_upper) {
+    if (u >= 0x04 && u <= 0x1D) {
+      char c = (char) ((letters_upper ? 'A' : 'a') + (u - 0x04));
+      return std::string(1, c);
+    }
+    if (u >= 0x1E && u <= 0x27) {
+      if (shift) {
+        // US-layout shifted digit row: 1!  2@  3#  4$  5%  6^  7&  8*  9(  0)
+        static const char *const SHIFTED_DIGITS[] = {
+            "exclamation", "at", "hash", "dollar", "percent",
+            "caret", "ampersand", "asterisk", "left_paren", "right_paren",
+        };
+        return SHIFTED_DIGITS[u - 0x1E];
+      }
+      if (u == 0x27) return "0";
+      return std::string(1, (char) ('1' + (u - 0x1E)));
+    }
     if (u >= 0x3A && u <= 0x45) return "f" + std::to_string(u - 0x3A + 1);
     if (u >= 0x59 && u <= 0x61) return "keypad_" + std::string(1, (char) ('1' + (u - 0x59)));
     if (u == 0x62) return "keypad_0";
     if (u >= 0x2D && u <= 0x39) {
       // Punctuation/symbol block - contiguous in the HID spec, but the
       // characters aren't sequential like a-z, so a lookup table rather
-      // than arithmetic.
+      // than arithmetic. US-layout unshifted and shifted forms, same key.
       static const char *const PUNCT[] = {
           "minus", "equals", "left_bracket", "right_bracket", "backslash",
           "non_us_hash", "semicolon", "apostrophe", "grave", "comma",
           "period", "slash", "caps_lock",
       };
-      return PUNCT[u - 0x2D];
+      static const char *const PUNCT_SHIFTED[] = {
+          "underscore", "plus", "left_brace", "right_brace", "pipe",
+          "non_us_tilde", "colon", "quote", "tilde", "left_angle",
+          "right_angle", "question", "caps_lock",  // caps_lock: no shifted form
+      };
+      return (shift ? PUNCT_SHIFTED : PUNCT)[u - 0x2D];
     }
     if (u >= 0x54 && u <= 0x57) {
       static const char *const KEYPAD_OP[] = {"keypad_divide", "keypad_multiply", "keypad_subtract", "keypad_add"};
@@ -428,7 +474,15 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
       }
       if (already_down) continue;
 
-      std::string name = keyboard_name(k);
+      // Caps Lock (0x39) is a toggle key - the dongle just reports it like any other key, it's
+      // up to us to flip our own on/off state on each new press.
+      if (k == 0x39) caps_lock_active_ = !caps_lock_active_;
+
+      // Left Shift (bit 0x02) or Right Shift (bit 0x20) per the HID boot-keyboard modifier
+      // byte layout.
+      bool shift = (mods & 0x22) != 0;
+      bool letters_upper = shift != caps_lock_active_;  // Shift temporarily inverts Caps Lock
+      std::string name = keyboard_name(k, shift, letters_upper);
       if (!name.empty()) {
         handle_keypress(name, hex);
       } else {
@@ -489,11 +543,12 @@ class WharpRemoteComponent : public esphome::Component, public esphome::api::Cus
     uint8_t newly_pressed = buttons & (uint8_t) ~prev_buttons_;
     prev_buttons_ = buttons;
 
-    // In gyro mode this remote sends its OK and Back buttons as a left/right click; report
-    // them as "ok"/"back" so automations see the same events as in keyboard mode.
+    // In gyro mode these remotes send their OK and Back buttons as a left/right click; report
+    // them as "ok"/"back" so automations see the same events as in keyboard mode. The middle
+    // button has no keyboard-mode equivalent, so it keeps its own name (remote #4, G23 Pro).
     if (newly_pressed & 0x01) handle_keypress("ok", hex);
     if (newly_pressed & 0x02) handle_keypress("back", hex);
-    if (newly_pressed & 0x04) handle_keypress("unknown", "mouse_middle", hex);
+    if (newly_pressed & 0x04) handle_keypress("mouse_middle", hex);
 
     if (len == 5) {
       int8_t wheel = (int8_t) data[4];

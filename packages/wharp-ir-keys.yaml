@@ -1,0 +1,432 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# Optional package: IR key slots ("learned IR buttons" -> WHARP keys).
+# Build: 2026-10-18-09-10
+# =============================================================================
+#
+# For remotes whose extra buttons can only send *learned* IR (no RF/USB code
+# of their own). WHARP gives you 12 slots. Each slot has:
+#   - "IR Slot N Key"   - which WHARP key name that slot fires (ok, guide,
+#                          red, f1, ...). Change it any time from the HA
+#                          device page - no reflash, and no need to re-teach
+#                          the remote.
+#   - "IR Slot N Teach" - press it, put your remote into learn mode, and
+#                          WHARP transmits that slot's code repeatedly for
+#                          about 5 seconds for the remote to learn.
+#
+# When the IR receiver then sees a slot's code, it fires the mapped key on
+# the normal "Key Pressed" event - exactly as if the dongle had sent it - so
+# the router Blueprint, Device Mappers and the missing-route notification all
+# work unchanged. No user automation needed.
+#
+# "IR Code Set" picks the NEC address WHARP uses, from five sets:
+#   - Extended 1-2 (recommended): extended NEC, a 16-bit address whose two
+#     bytes are deliberately NOT complements of each other. Ordinary NEC
+#     devices always use a byte + its complement, so these are very
+#     unlikely to clash with real gear. Some learning remotes can't learn
+#     extended NEC, though - if yours won't, use a Basic set.
+#   - Basic 1-3: standard NEC (address byte + its complement), which any
+#     learning remote should accept. A real device could in principle use
+#     the same address, so these are a fallback, not the default.
+# If a device in your house ever reacts to a Teach burst, or the receiver
+# logs show something else already using your set, switch to another set
+# and re-teach.
+#
+# Anything received that isn't on the selected WHARP address is ignored, so
+# codes WHARP's own transmitter sends to your AV gear never come back as
+# key presses. Codes received during a Teach burst are ignored too.
+#
+# REQUIRES wharp-core.yaml AND BOTH IR packages, wharp-ir-transmitter.yaml
+# and wharp-ir-receiver.yaml (this package uses their ir_tx / ir_rx ids).
+# If either IR package is missing, the config will NOT compile (ESPHome
+# reports a missing ir_tx / ir_rx id). Include all three together.
+#
+# Include from your own device YAML with:
+#   packages:
+#     wharp_ir_keys:
+#       url: https://github.com/MrEcosse/WHARP
+#       ref: main
+#       files: [packages/wharp-ir-keys.yaml]
+#       refresh: 1d
+#
+# Changing the four addresses below breaks every remote already taught with
+# them - keep them stable. The same table appears in two lambdas (teach and
+# receive); keep both in sync.
+
+globals:
+  # millis() until which received codes are ignored - set by a Teach burst
+  # so WHARP doesn't hear its own transmission as a key press.
+  - id: wharp_ir_teach_until
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+
+select:
+  - platform: template
+    name: "IR Code Set"
+    id: wharp_ir_address_set
+    icon: "mdi:remote-tv"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      # Order matters: the index picks the address in the two ADDR tables
+      # below, and restore_value remembers the index. Extended sets stay
+      # first so existing setups on Set 1/2 keep their address.
+      - "Extended 1 (0x4857) - recommended"
+      - "Extended 2 (0x5241)"
+      - "Basic 1 (0x9E)"
+      - "Basic 2 (0xB3)"
+      - "Basic 3 (0xD6)"
+    initial_option: "Extended 1 (0x4857) - recommended"
+
+  - platform: template
+    name: "IR Slot 1 Key"
+    id: wharp_ir_slot_1
+    icon: "mdi:numeric-1-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    # Remote-style key names only (letters/punctuation left out). Every
+    # option must also be in wharp-core.yaml's event_types list.
+    options: &wharp_ir_key_options
+      - "(unused)"
+      - "up"
+      - "down"
+      - "left"
+      - "right"
+      - "ok"
+      - "back"
+      - "home"
+      - "menu"
+      - "escape"
+      - "play"
+      - "pause"
+      - "play_pause"
+      - "stop"
+      - "record"
+      - "eject"
+      - "fast_forward"
+      - "rewind"
+      - "next"
+      - "previous"
+      - "volume_up"
+      - "volume_down"
+      - "mute"
+      - "channel_up"
+      - "channel_down"
+      - "power"
+      - "voice"
+      - "captions"
+      - "guide"
+      - "search"
+      - "red"
+      - "green"
+      - "yellow"
+      - "blue"
+      - "browser"
+      - "mail"
+      - "calculator"
+      - "files"
+      - "player"
+      - "forward"
+      - "zoom_in"
+      - "zoom_out"
+      - "trk_plus"
+      - "trk_minus"
+      - "activity_1"
+      - "activity_2"
+      - "activity_3"
+      - "activity_4"
+      - "activity_5"
+      - "activity_6"
+      - "activity_7"
+      - "activity_8"
+      - "page_up"
+      - "page_down"
+      - "page_home"
+      - "page_end"
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+      - "9"
+      - "f1"
+      - "f2"
+      - "f3"
+      - "f4"
+      - "f5"
+      - "f6"
+      - "f7"
+      - "f8"
+      - "f9"
+      - "f10"
+      - "f11"
+      - "f12"
+  - platform: template
+    name: "IR Slot 2 Key"
+    id: wharp_ir_slot_2
+    icon: "mdi:numeric-2-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 3 Key"
+    id: wharp_ir_slot_3
+    icon: "mdi:numeric-3-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 4 Key"
+    id: wharp_ir_slot_4
+    icon: "mdi:numeric-4-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 5 Key"
+    id: wharp_ir_slot_5
+    icon: "mdi:numeric-5-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 6 Key"
+    id: wharp_ir_slot_6
+    icon: "mdi:numeric-6-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 7 Key"
+    id: wharp_ir_slot_7
+    icon: "mdi:numeric-7-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 8 Key"
+    id: wharp_ir_slot_8
+    icon: "mdi:numeric-8-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 9 Key"
+    id: wharp_ir_slot_9
+    icon: "mdi:numeric-9-box-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 10 Key"
+    id: wharp_ir_slot_10
+    icon: "mdi:remote"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 11 Key"
+    id: wharp_ir_slot_11
+    icon: "mdi:remote"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+  - platform: template
+    name: "IR Slot 12 Key"
+    id: wharp_ir_slot_12
+    icon: "mdi:remote"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "(unused)"
+    options: *wharp_ir_key_options
+
+script:
+  - id: wharp_ir_teach
+    mode: restart  # pressing another slot's Teach cancels the current burst
+    parameters:
+      slot: int
+    then:
+      - lambda: |-
+          // 10 frames x ~500ms, plus margin
+          id(wharp_ir_teach_until) = millis() + 6000;
+          ESP_LOGI("wharp_ir", "Teaching slot %d - put the remote in learn mode now", slot);
+      - remote_transmitter.transmit_nec:
+          transmitter_id: ir_tx
+          address: !lambda |-
+            static const uint16_t ADDR[] = {0x4857, 0x5241, 0x619E, 0x4CB3, 0x29D6};  // Ext 1-2, Basic 0x9E/0xB3/0xD6 (+ complement)
+            auto i = id(wharp_ir_address_set).active_index();
+            return ADDR[i.has_value() && *i < 5 ? *i : 0];
+          # Standard NEC command layout: low byte = command, high byte = its
+          # complement. Slot N uses command N.
+          command: !lambda |-
+            uint8_t c = (uint8_t) slot;
+            return (uint16_t) (((uint8_t) ~c << 8) | c);
+          repeat:
+            times: 10
+            wait_time: 400ms
+
+button:
+  - platform: template
+    name: "IR Slot 1 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 1
+  - platform: template
+    name: "IR Slot 2 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 2
+  - platform: template
+    name: "IR Slot 3 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 3
+  - platform: template
+    name: "IR Slot 4 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 4
+  - platform: template
+    name: "IR Slot 5 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 5
+  - platform: template
+    name: "IR Slot 6 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 6
+  - platform: template
+    name: "IR Slot 7 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 7
+  - platform: template
+    name: "IR Slot 8 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 8
+  - platform: template
+    name: "IR Slot 9 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 9
+  - platform: template
+    name: "IR Slot 10 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 10
+  - platform: template
+    name: "IR Slot 11 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 11
+  - platform: template
+    name: "IR Slot 12 Teach"
+    icon: "mdi:school-outline"
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: wharp_ir_teach
+          slot: 12
+
+remote_receiver:
+  - id: !extend ir_rx
+    on_nec:
+      - lambda: |-
+          uint32_t now = millis();
+          // Our own Teach burst - not a real key press.
+          if ((int32_t) (now - id(wharp_ir_teach_until)) < 0) return;
+
+          static const uint16_t ADDR[] = {0x4857, 0x5241, 0x619E, 0x4CB3, 0x29D6};  // Ext 1-2, Basic 0x9E/0xB3/0xD6 (+ complement)
+          auto ai = id(wharp_ir_address_set).active_index();
+          if (x.address != ADDR[ai.has_value() && *ai < 5 ? *ai : 0]) return;  // not a WHARP code
+
+          uint8_t c = x.command & 0xFF;
+          if (((x.command >> 8) & 0xFF) != (uint8_t) ~c) return;  // corrupt frame
+          if (c < 1 || c > 12) return;
+
+          // Many learning remotes send 2-3 full frames per press (and keep
+          // sending while held) - fire once per press. Every repeat extends
+          // the window, so holding the button doesn't re-fire.
+          static uint32_t last_ms = 0;
+          static uint16_t last_cmd = 0;
+          bool repeat = (x.command == last_cmd) && (now - last_ms < 250);
+          last_ms = now;
+          last_cmd = x.command;
+          if (repeat) return;
+
+          static esphome::select::Select *const SLOTS[] = {
+            id(wharp_ir_slot_1), id(wharp_ir_slot_2), id(wharp_ir_slot_3), id(wharp_ir_slot_4), id(wharp_ir_slot_5), id(wharp_ir_slot_6), id(wharp_ir_slot_7), id(wharp_ir_slot_8), id(wharp_ir_slot_9), id(wharp_ir_slot_10), id(wharp_ir_slot_11), id(wharp_ir_slot_12)
+          };
+          auto key = SLOTS[c - 1]->current_option();
+          if (key.empty() || key == "(unused)") {
+            ESP_LOGI("wharp_ir", "IR slot %u received, but no key assigned to it", c);
+            return;
+          }
+          if (global_wharp_remote == nullptr) return;
+          char hex[32];
+          snprintf(hex, sizeof(hex), "IR %04X slot %u", x.address, c);
+          global_wharp_remote->handle_keypress(key.str(), hex);

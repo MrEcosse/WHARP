@@ -1,0 +1,263 @@
+# =============================================================================
+# WHARP - Wireless Home Assistant Remote Project
+# https://github.com/MrEcosse/wharp
+#
+# Author: Simon (MrEcosse)
+# License: MIT - see LICENSE in the repo root
+# Build: 2026-10-20 15:36
+# =============================================================================
+blueprint:
+  name: WHARP Device Mapper - LG Infrared TV
+  author: MrEcosse
+  description: >-
+    Turns a WHARP key name into a LG TV remote command via the
+    `lg_infrared` integration (infrared - Home Assistant sends the codes
+    through an infrared emitter such as an ESPHome IR transmitter). Create
+    one of these per TV, then point the WHARP AV Remote Router blueprint at
+    the script it creates.
+
+
+    **Before using this mapper** the `lg_infrared` integration must already be
+    set up, choosing the **TV** device type (not Air conditioner), with an
+    infrared emitter selected, and each button you want to use must have
+    been tested working from Home Assistant first. If a button does nothing
+    there, it will do nothing here.
+
+
+    The integration is one-way: Home Assistant can't see whether the TV is
+    on, its volume or whether it's muted, so the state shown is assumed.
+    Mute is a toggle - every press just sends the TV's own Mute code - and
+    Play/Pause cannot be told apart from the TV's real state.
+
+
+    The integration gives one **button** entity per remote key plus one
+    **media player**. You only need to choose the media player: the
+    buttons that belong to the same TV are found automatically, so Up,
+    Down, OK, the number keys and the rest work without being picked one
+    by one. Volume, mute, channel up/down and play/pause/stop are sent
+    through the media player. Channel up/down also answer to a remote's
+    Page+/Page- keys. To change what a key does, or add one that isn't
+    mapped, use Key overrides.
+
+
+    The buttons are recognised by their entity ids (for example
+    `button.lg_tv_number_1`), which Home Assistant builds from the
+    English button names. If you have renamed a button, or created the
+    integration with Home Assistant set to another language, a key may not
+    be found - add it under Key overrides.
+
+
+    **Power:** `power_on` and `power_off` use the TV media player's turn
+    on / turn off, which in current Home Assistant send the LG TV's
+    own discrete On and Off codes, so they are safe to repeat and can't
+    leave the TV the wrong way round. Older Home Assistant releases may
+    have sent a single toggle code for both - if turning on twice switches
+    the TV off, update Home Assistant. The plain `power` key is not mapped, because
+    a toggle can't be trusted with an assumed state; map it under Key
+    overrides if you want it.
+
+
+    **Keys the LG integration cannot send:** colour buttons, fast forward/rewind, subtitles/captions and Settings - there is no button for them, so those keys are ignored unless you override them. The HDMI 1-4 buttons exist but have no WHARP key; use Key overrides (example below).
+
+
+    Requires Home Assistant 2026.6 or newer.
+
+
+    Build: 2026-10-20 15:36
+  source_url: https://github.com/MrEcosse/wharp/blob/main/blueprints/wharp_device_lg_infrared.yaml
+  domain: script
+  homeassistant:
+    min_version: 2026.6.0
+  input:
+    device_section:
+      name: Device
+      icon: mdi:television
+      collapsed: false
+      input:
+        media_player_entity:
+          name: TV media player
+          description: >-
+            The media player entity from the `lg_infrared` integration for this
+            TV. Used for volume, mute, channel up/down and play/pause/stop.
+          selector:
+            entity:
+              filter:
+                - integration: lg_infrared
+                  domain: media_player
+
+    overrides_section:
+      name: Extra or overridden keys (optional)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        key_overrides:
+          name: Key overrides
+          description: >-
+            Optional. WHARP key name -> either:
+
+            - a plain **button entity id**, pressed with `button.press` -
+            use this to change which button a key presses, or for a button
+            with no WHARP key (HDMI 1-4); or
+
+            - a mapping giving `action` (required), and optionally
+            `entity_id` (defaults to the TV media player above; set it to
+            `""` for an action that takes no entity) and `data`, to call
+            any other action for that key.
+
+            Anything listed here is used instead of the automatic button
+            match and the built-in media player keys for that key.
+
+            Example:
+            ```yaml
+            hdmi_1: button.lg_tv_hdmi_1
+            hdmi_2: button.lg_tv_hdmi_2
+            ```
+          default: {}
+          selector:
+            object: {}
+
+# Default icon for scripts created from this blueprint - shown in
+# Settings > Automations & Scenes > Scripts until/unless you pick a
+# different one yourself when naming the script instance.
+icon: mdi:television
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+fields:
+  key:
+    name: Key
+    description: >-
+      The WHARP key name to send (e.g. `up`, `ok`, `home`). Normally
+      supplied automatically by the WHARP AV Remote Router blueprint -
+      you shouldn't need to call this script by hand.
+    required: true
+    selector:
+      text:
+
+variables:
+  media_player_entity: !input media_player_entity
+  key_overrides: !input key_overrides
+
+  # WHARP key name -> the end of its button's entity id (the translated
+  # button name, lower case with underscores). Quoted digit keys: the
+  # router's key can arrive as an int, so every lookup below uses
+  # `key | string`.
+  button_names:
+    "up": up
+    "down": down
+    "left": left
+    "right": right
+    "ok": ok
+    "enter": ok
+    "keypad_enter": ok
+    "back": back
+    "home": home
+    "menu": menu
+    "exit": exit
+    "escape": exit
+    "esc": exit
+    "guide": guide
+    "info": info
+    "display": info
+    "input": input
+    "source": input
+    "0": number_0
+    "keypad_0": number_0
+    "1": number_1
+    "keypad_1": number_1
+    "2": number_2
+    "keypad_2": number_2
+    "3": number_3
+    "keypad_3": number_3
+    "4": number_4
+    "keypad_4": number_4
+    "5": number_5
+    "keypad_5": number_5
+    "6": number_6
+    "keypad_6": number_6
+    "7": number_7
+    "keypad_7": number_7
+    "8": number_8
+    "keypad_8": number_8
+    "9": number_9
+    "keypad_9": number_9
+
+  # Every button entity on the same device as the media player, so a
+  # second TV, or an air conditioner, is never mixed up with this one.
+  device_buttons: >-
+    {% set d = device_id(media_player_entity) %}
+    {{ (device_entities(d) | select('match', 'button[.]') | list) if d else [] }}
+
+  # Keys sent through the media player. Entries have no entity_id, so the
+  # call defaults to media_player_entity.
+  # mute: the TV only has a Mute toggle, but Home Assistant requires an
+  # is_volume_muted value, so true is sent; the TV toggles regardless.
+  builtin_commands:
+    power_on: {action: media_player.turn_on}
+    power_off: {action: media_player.turn_off}
+    play: {action: media_player.media_play}
+    pause: {action: media_player.media_pause}
+    play_pause: {action: media_player.media_play}
+    stop: {action: media_player.media_stop}
+    volume_up: {action: media_player.volume_up}
+    volume_down: {action: media_player.volume_down}
+    mute: {action: media_player.volume_mute, data: {is_volume_muted: true}}
+    channel_up: {action: media_player.media_next_track}
+    page_up: {action: media_player.media_next_track}
+    channel_down: {action: media_player.media_previous_track}
+    page_down: {action: media_player.media_previous_track}
+
+  # key_overrides always wins (a plain string is a button entity id), then
+  # the device's own button for this key, then the media player built-ins,
+  # else none = not recognised. key | string because a digit key can arrive
+  # as a Python int. A button matches when its entity id ends with
+  # _<name>, e.g. button.<tv>_number_1.
+  command_entry: >-
+    {% set k = key | string %}
+    {% set o = key_overrides.get(k) %}
+    {% set slug = button_names.get(k, '') | string %}
+    {% set ns = namespace(b='') %}
+    {% if slug != '' %}
+      {% for e in device_buttons %}
+        {% if ns.b == '' and e.endswith('_' ~ slug) %}
+          {% set ns.b = e %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% if o is not none %}
+      {{ o if o is mapping else {'action': 'button.press', 'entity_id': (o | string)} }}
+    {% elif ns.b != '' %}
+      {{ {'action': 'button.press', 'entity_id': ns.b} }}
+    {% else %}
+      {{ builtin_commands.get(k) }}
+    {% endif %}
+
+sequence:
+  - if:
+      - condition: template
+        value_template: "{{ command_entry is not none }}"
+    then:
+      - variables:
+          call_action: "{{ command_entry.action }}"
+          call_entity: >-
+            {{ (command_entry.entity_id if command_entry.entity_id is defined
+                else media_player_entity) }}
+          call_extra: >-
+            {{ (command_entry.data if command_entry.data is defined else {}) }}
+      - variables:
+          # entity_id is folded into data, and only when non-empty, so an
+          # override with entity_id: "" can call a no-entity action.
+          call_data: >-
+            {{ dict(call_extra.items() | list
+               + ([('entity_id', call_entity)] if call_entity else [])) }}
+      - action: "{{ call_action }}"
+        data: "{{ call_data }}"
+    else:
+      - action: system_log.write
+        data:
+          logger: wharp_device_lg_infrared
+          level: debug
+          message: >-
+            No command for key '{{ key }}' on {{ media_player_entity }}

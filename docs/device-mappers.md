@@ -38,7 +38,7 @@ Remote  ->  Router  ->  Device Mapper (script)  ->  Home Assistant integration  
 
 ## Available Device Mappers
 
-Pick the Device Mapper that matches your device's integration. If your device has no integration but is controlled by an IR blaster, use the generic **TV (remote entity)** or **Disc player** mappers.
+Pick the Device Mapper that matches your device's integration. If your device has no integration but is controlled by an IR blaster, use the generic **TV (remote entity)** or **Disc player** mappers. LG and Samsung TVs controlled by Home Assistant's own infrared integrations (`lg_infrared`, `samsung_infrared`) have dedicated mappers.
 
 | Device | Integration | Entity to pick | Import |
 |---|---|---|---|
@@ -47,16 +47,24 @@ Pick the Device Mapper that matches your device's integration. If your device ha
 | Disc player (remote entity) | any | `remote` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_discplayer_remote.yaml) |
 | Fire TV / Android TV (ADB) | `androidtv` | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_firetv.yaml) |
 | Hisense VIDAA TV (HACS)* | `hisense_vidaa` | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_hisense_vidaa.yaml) |
+| LG TV (infrared)* | `lg_infrared` | `media_player` + `button` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_lg_infrared.yaml) |
 | LG webOS TV | `webostv` | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_lg_webos.yaml) |
+| Music Assistant player | `music_assistant` | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_music_assistant.yaml) |
 | Roku | `roku` | `remote` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_roku.yaml) |
+| Samsung TV (infrared)* | `samsung_infrared` | `media_player` + `button` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_samsung_infrared.yaml) |
 | Samsung Smart TV | `samsungtv` | `remote` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_samsungtv.yaml) |
 | Sky* | `sky_remote` | `remote` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_sky.yaml) |
 | Sonos | `sonos` | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_sonos.yaml) |
+| Sony Bravia TV* | `braviatv` | `remote` + `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_bravia.yaml) |
 | TV (remote entity, e.g. IR blaster) | any | `remote` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_tv_remote.yaml) |
 | WiiM (HACS) | `wiim` (HACS) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_hacs.yaml) |
 | WiiM (official) | `wiim` (official) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_official.yaml) |
 
 > **Entity to pick** is the type of entity the Device Mapper asks for. Many integrations create both a `media_player` and a `remote` entity for the same device. Choose the type shown here, not just the first one you see. The Fire TV mapper, for example, only works with the `media_player` entity.
+
+> **Music Assistant.** If Music Assistant plays to a speaker (Sonos, WiiM, Sendspin and so on), use the **Music Assistant** mapper for that activity, not the speaker's own one, and pick the Music Assistant player rather than the speaker's own media player. Music Assistant owns the queue, so Next, Previous, Play and Pause sent to it keep Music Assistant, and any screen showing it, in step. Sent to the speaker directly, they act on the speaker's own queue or do nothing. Where an amplifier handles volume, let the router send volume there as usual.
+
+> **Infrared TV mappers.** The `lg_infrared` and `samsung_infrared` integrations (choose the **TV** type, not Air conditioner, when you set them up) create one `button` entity per remote key plus a single `media_player`. These mappers only ask for the media player (used for volume, mute, channel up/down, play/pause/stop and power). The buttons on the same device (Up, Down, OK, number keys and so on) are found and mapped automatically from their entity ids, which Home Assistant builds from the English button names; if you have renamed a button, or a key isn't found, point that key at the right button with Key overrides. They are one-way, so Home Assistant assumes the TV's state rather than knowing it. Mute is always the TV's toggle.
 
 <i>Devices marked with a * have not been tested on physical hardware as I do not own it. Please report any issues or confirm that it works!</i>
 
@@ -115,6 +123,7 @@ Every Device Mapper has the same shape, so once you've set one up the others wil
 | **Device** | The entity the commands are sent to. This is the only required section. |
 | **Keys** (some mappers) | Lets you name the command for each key. Used by the generic mappers, where there is no fixed command list. Leave a key blank to ignore it. |
 | **Keyboard passthrough** (some mappers) | Sends the a-z / 0-9 keys of a remote with a keyboard straight to the device as typed text. |
+| **Power** (generic mappers) | Optional. Discrete Power On / Power Off commands, a Power toggle, and a *Power state entity*. See [Power on and off](#power-on-and-off). |
 | **Key overrides** | Optional. Add keys the mapper doesn't know, or change what a key does. See below. |
 
 ### Key overrides
@@ -135,6 +144,14 @@ page_up:
   entity_id: media_player.lounge_fire_tv
 ```
 
+### Power on and off
+
+A remote's normal Power button is a **toggle**: pressed twice, or when the device is already in the state you want, it switches the device the wrong way. The WHARP receiver only sends `power`, but the mappers below also understand two extra keys, `power_on` and `power_off`, for when you call a Device Mapper script yourself (from your own automation or script, with `key: power_on`). They are not sent by the remote. For those, the safest approach is a **discrete** On or Off command.
+
+- **LG and Samsung infrared mappers:** `power_on` and `power_off` use the media player's turn on / turn off, which in current Home Assistant send the TV's own discrete On and Off IR codes. Older Home Assistant releases may have sent a single toggle for both, so update Home Assistant if turning on twice switches the TV off. The plain `power` key is not mapped by default, because a toggle can't be trusted with an assumed state; map it to the Power button under Key overrides if you want it.
+- **Generic TV and Disc player mappers:** the **Power** section takes learned commands for Power On, Power Off and Power (toggle). Many devices have discrete On and Off codes that the normal remote never shows, so check the manufacturer's code list or a database such as the IRDB before settling for the toggle.
+- **Power state entity (generic mappers, optional):** pick anything that shows whether the device is on - a power monitoring plug, a ping or `device_tracker` entity, another integration's media player, or an `input_boolean` helper. `power_on` and `power_off` then only send a command when the device is not already in that state, so a toggle code behaves like discrete codes. An `input_boolean` is treated as assumed state: the mapper flips it whenever it sends a power command, and you can flip it by hand to resync if someone used the real remote. If the entity is unavailable or unknown, the command is sent anyway. Without a state entity and with only a toggle code, `power_on` and `power_off` are best-effort.
+
 ### Key names
 
 Key names are the names the WHARP receiver publishes. The main ones are:
@@ -148,7 +165,7 @@ Key names are the names the WHARP receiver publishes. The main ones are:
 | Other | `power`, `voice`, `captions`, `guide`, `search`, `red`, `green`, `blue`, `yellow`, `page_up`, `page_down` |
 | Keyboard | `a` to `z`, `f1` to `f12`, `space`, `enter`, `tab`, `backspace`... |
 
-The full list is `KNOWN_EVENT_TYPES` in [`components/wharp_remote/wharp_remote.h`](../components/wharp_remote/wharp_remote.h). Which keys your remote actually sends depends on the remote. The *last key* sensor on the WHARP device shows the name of whatever you just pressed.
+The full list, with what each key is, is on the [WHARP Key Names](key-names.md) page. Which keys your remote actually sends depends on the remote. The *last key* sensor on the WHARP device shows the name of whatever you just pressed.
 
 ---
 
@@ -198,7 +215,7 @@ Maybe your device isn't listed, or an existing mapper is missing keys you need. 
 
 - **Missing a key, or want a different action?** Use **Key overrides** on the existing mapper.
 - **A `remote` entity that accepts named commands?** The generic **TV (remote entity)** mapper already covers it.
-- **Controlled by IR?** Use the generic mappers with your IR blaster's `remote` entity.
+- **Controlled by IR?** Use the generic mappers with your IR blaster's `remote` entity, or the LG / Samsung infrared mappers if you use those integrations.
 
 If none of those fit, write a new Device Mapper. The best way to start is to copy the closest existing one. For an integration that uses `remote.send_command`, copy [`wharp_device_roku.yaml`](../blueprints/wharp_device_roku.yaml). For a `media_player` with its own commands, copy [`wharp_device_firetv.yaml`](../blueprints/wharp_device_firetv.yaml).
 
