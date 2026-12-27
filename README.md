@@ -13,9 +13,9 @@ Alongside a physical handheld remote, from around $25 including the receiver, yo
 
 There are other remote controls that work with Home Assistant, but they have drawbacks. Many are expensive, need separate programming alongside Home Assistant, or are not entirely local or open source.
 
-WHARP changes that. It works with inexpensive remotes, keeps all the configuration within Home Assistant, and is both local and open source. A wide range of Air Mouse remotes is available, so you should be able to find one that suits you. Some have been [tested and are known to work](/docs/remotes-known-to-work.md).
+WHARP changes that. It works with inexpensive remotes, keeps all the configuration within Home Assistant, and is both local and open source. A wide range of Air Mouse remotes is available, so you should be able to find one that suits you. These have been [tested and are known to work](/docs/remotes-known-to-work.md).
 
-WHARP includes everything you need to connect an Air Mouse to Home Assistant through ESPHome, along with the Blueprints and dashboard cards to create a complete universal remote control system, along the lines of the Logitech Harmony range and its companion remotes.
+WHARP includes everything you need to connect an Air Mouse to Home Assistant through ESPHome, along with the Blueprints and dashboard cards to create a complete universal remote control system, along the lines of the Logitech Harmony range and its companion remote.
 
 ## How it works
 
@@ -62,7 +62,7 @@ Because an activity starts whenever the Activity Selector changes, anything in H
 
 ![The WHARP Activity Selector in Home Assistant](assets/activity-selector.png)
 
-That gives you three more remotes to choose from. Each one lets you pick the activity and also has the keys to control it. The keys go through the [WHARP - Send Key](/docs/software-remote.md) script, so the Router handles them exactly as if they came from the physical remote.
+That gives you three more control methods to choose from. Each one lets you pick the activity and also has the keys to control it. The keys go through the [WHARP - Send Key](/docs/software-remote.md) script, so the Router handles them exactly as if they came from the physical remote.
 
 ### Dashboard cards
 
