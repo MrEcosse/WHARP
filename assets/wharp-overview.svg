@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Build: 2026-10-05 13:25 -->
+<!-- Build: 2026-12-27 11:41 -->
 <!-- WHARP system overview schematic (documentation) -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680" width="1360" height="680" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
@@ -34,83 +34,74 @@
   <text x="20" y="66" class="sub">Wireless Home Assistant Remote Project · system overview</text>
 
   <!-- Zones -->
-  <rect class="zone" x="20"   y="90" width="290" height="500" rx="12"/>
-  <text class="zlabel" x="40" y="117">HARDWARE</text>
-
-  <rect class="zone" x="330"  y="90" width="740" height="500" rx="12"/>
+  <rect class="zone" x="20" y="90" width="290" height="500" rx="12"/>
+  <text class="zlabel" x="40" y="117">REMOTES</text>
+  <rect class="zone" x="330" y="90" width="740" height="500" rx="12"/>
   <text class="zlabel" x="350" y="117">HOME ASSISTANT</text>
-
   <rect class="zone" x="1090" y="90" width="250" height="500" rx="12"/>
   <text class="zlabel" x="1110" y="117">AV EQUIPMENT</text>
 
-  <!-- ===== Hardware ===== -->
-  <rect class="box" x="45" y="150" width="240" height="90" rx="8"/>
-  <text class="title" x="165" y="183" text-anchor="middle">Air-mouse remote</text>
-  <text class="sub"   x="165" y="204" text-anchor="middle">Handheld remote with</text>
-  <text class="sub"   x="165" y="221" text-anchor="middle">2.4 GHz USB dongle</text>
+  <!-- Remotes -->
+  <rect class="box" x="45" y="140" width="240" height="172" rx="8"/>
+  <text class="title" x="165" y="168" text-anchor="middle">On-screen remotes</text>
+  <rect class="wharp" x="65" y="182" width="200" height="34" rx="6"/>
+  <text class="item" x="165" y="204" text-anchor="middle">WHARP dashboard cards</text>
+  <rect class="pill" x="65" y="224" width="200" height="34" rx="6"/>
+  <text class="item" x="165" y="246" text-anchor="middle">Tessera touch panels</text>
+  <rect class="pill" x="65" y="266" width="200" height="34" rx="6"/>
+  <text class="item" x="165" y="288" text-anchor="middle">MASS displays</text>
+  <rect class="box" x="45" y="340" width="240" height="72" rx="8"/>
+  <text class="title" x="165" y="370" text-anchor="middle">Air Mouse remote</text>
+  <text class="sub" x="165" y="391" text-anchor="middle">Handheld, with its USB dongle</text>
+  <rect class="wharp" x="45" y="462" width="240" height="108" rx="8"/>
+  <text class="title" x="165" y="492" text-anchor="middle">ESP32-S3 receiver</text>
+  <text class="sub" x="165" y="513" text-anchor="middle">Runs ESPHome</text>
+  <text class="sub" x="165" y="530" text-anchor="middle">Reads the dongle and turns each</text>
+  <text class="sub" x="165" y="547" text-anchor="middle">key into a named key press</text>
+  <path class="key" d="M165,412 L165,458"/>
+  <text class="klabel" x="177" y="440" text-anchor="start">2.4 GHz</text>
 
-  <rect class="wharp" x="45" y="390" width="240" height="130" rx="8"/>
-  <text class="title" x="165" y="423" text-anchor="middle">ESP32-S3 Receiver</text>
-  <text class="sub"   x="165" y="445" text-anchor="middle">ESPHome · wireless_remote</text>
-  <text class="sub"   x="165" y="467" text-anchor="middle">USB host reads the dongle</text>
-  <text class="sub"   x="165" y="485" text-anchor="middle">and decodes each key</text>
-  <text class="sub"   x="165" y="503" text-anchor="middle">into a named key event</text>
-
-  <!-- Remote -> Receiver -->
-  <path class="key" d="M165,240 L165,386"/>
-  <text class="klabel" x="177" y="306">2.4 GHz RF</text>
-  <text class="alabel" x="177" y="324">dongle plugged into</text>
-  <text class="alabel" x="177" y="340">the ESP32 USB port</text>
-
-  <!-- ===== Home Assistant ===== -->
-  <!-- Activity start path (top row) -->
-  <rect class="box" x="355" y="150" width="190" height="90" rx="8"/>
-  <text class="title" x="450" y="183" text-anchor="middle">Dashboard button</text>
-  <text class="sub"   x="450" y="204" text-anchor="middle">Touch panel or phone;</text>
-  <text class="sub"   x="450" y="221" text-anchor="middle">runs a script</text>
-
+  <!-- Home Assistant -->
   <rect class="box" x="600" y="150" width="200" height="90" rx="8"/>
-  <text class="title" x="700" y="183" text-anchor="middle">Activity selector</text>
-  <text class="sub"   x="700" y="204" text-anchor="middle">input_select helper</text>
-  <text class="sub"   x="700" y="221" text-anchor="middle">one per room</text>
-
+  <text class="title" x="700" y="180" text-anchor="middle">Activity Selector</text>
+  <text class="sub" x="700" y="201" text-anchor="middle">Dropdown helper,</text>
+  <text class="sub" x="700" y="218" text-anchor="middle">one per room</text>
   <rect class="wharp" x="855" y="150" width="190" height="90" rx="8"/>
-  <text class="title" x="950" y="183" text-anchor="middle">WHARP Activity</text>
-  <text class="sub"   x="950" y="204" text-anchor="middle">Automation blueprint;</text>
-  <text class="sub"   x="950" y="221" text-anchor="middle">starts / stops activities</text>
-
-  <path class="act" d="M545,195 L596,195"/>
-  <text class="alabel" x="571" y="186" text-anchor="middle">sets</text>
-  <path class="act" d="M800,195 L851,195"/>
-  <text class="alabel" x="826" y="186" text-anchor="middle">triggers</text>
-
-  <!-- Key path (bottom row) -->
+  <text class="title" x="950" y="180" text-anchor="middle">Start / Off Activity</text>
+  <text class="sub" x="950" y="201" text-anchor="middle">Automation blueprints,</text>
+  <text class="sub" x="950" y="218" text-anchor="middle">one per activity</text>
+  <rect class="wharp" x="375" y="265" width="170" height="76" rx="8"/>
+  <text class="title" x="460" y="295" text-anchor="middle">Send Key</text>
+  <text class="sub" x="460" y="316" text-anchor="middle">Script blueprint</text>
   <rect class="wharp" x="600" y="400" width="200" height="110" rx="8"/>
-  <text class="title" x="700" y="433" text-anchor="middle">WHARP Router</text>
-  <text class="sub"   x="700" y="455" text-anchor="middle">Routing blueprint</text>
-  <text class="sub"   x="700" y="477" text-anchor="middle">key + current activity</text>
-  <text class="sub"   x="700" y="494" text-anchor="middle">→ target device</text>
-
+  <text class="title" x="700" y="430" text-anchor="middle">WHARP Router</text>
+  <text class="sub" x="700" y="451" text-anchor="middle">Automation blueprint</text>
+  <text class="sub" x="700" y="468" text-anchor="middle">key + running activity</text>
+  <text class="sub" x="700" y="485" text-anchor="middle">→ Device Mapper</text>
   <rect class="wharp" x="855" y="375" width="190" height="160" rx="8"/>
   <text class="title" x="950" y="404" text-anchor="middle">Device Mappers</text>
-  <text class="sub"   x="950" y="424" text-anchor="middle">Per-device blueprints</text>
+  <text class="sub"   x="950" y="424" text-anchor="middle">One script per device</text>
   <line x1="875" y1="436" x2="1025" y2="436" stroke="#b9cbe2" stroke-width="1"/>
   <text class="item"  x="950" y="457" text-anchor="middle">Fire TV</text>
   <text class="item"  x="950" y="476" text-anchor="middle">Apple TV</text>
   <text class="item"  x="950" y="495" text-anchor="middle">LG / Samsung TV</text>
   <text class="item"  x="950" y="514" text-anchor="middle">Generic device</text>
 
-  <!-- Receiver -> Router -->
-  <path class="key" d="M285,455 L596,455"/>
-  <text class="klabel" x="440" y="444" text-anchor="middle">key-press event</text>
-  <text class="alabel" x="440" y="474" text-anchor="middle">via ESPHome API</text>
-
-  <!-- Selector -> Router -->
-  <path class="act" d="M700,240 L700,396"/>
-  <text class="alabel" x="712" y="314">Router reads the</text>
-  <text class="alabel" x="712" y="330">current activity</text>
-
-  <!-- Router -> Mappers -->
+  <path class="act" d="M285,180 L596,180"/>
+  <text class="alabel" x="440" y="171" text-anchor="middle">choose an activity</text>
+  <path class="act" d="M800,195 L851,195"/>
+  <text class="alabel" x="826" y="186" text-anchor="middle">triggers</text>
+  <path class="key" d="M285,303 L371,303"/>
+  <text class="klabel" x="340" y="293" text-anchor="middle">key</text>
+  <path class="key" d="M545,303 L640,303 L640,396"/>
+  <text class="klabel" x="590" y="293" text-anchor="middle">key</text>
+  <path class="key" d="M285,490 L596,490"/>
+  <text class="klabel" x="440" y="479" text-anchor="middle">key</text>
+  <text class="alabel" x="440" y="509" text-anchor="middle">through ESPHome</text>
+  <path class="act" d="M720,244 L720,396" marker-start="url(#arrAct)"/>
+  <text class="alabel" x="732" y="306" text-anchor="start">Router reads the activity;</text>
+  <text class="alabel" x="732" y="322" text-anchor="start">Power and activity keys</text>
+  <text class="alabel" x="732" y="338" text-anchor="start">change it</text>
   <path class="key" d="M800,455 L851,455"/>
   <text class="klabel" x="826" y="444" text-anchor="middle">key</text>
 
@@ -129,14 +120,12 @@
   <text class="sub"  x="1215" y="487" text-anchor="middle">Home Assistant</text>
   <text class="sub"  x="1215" y="504" text-anchor="middle">integrations</text>
 
-  <!-- Activity -> Devices -->
+  <!-- To the devices -->
   <path class="act" d="M1045,195 L1111,195"/>
-  <rect x="1050" y="161" width="56" height="18" fill="#ffffff"/>
-  <rect x="1050" y="200" width="56" height="18" fill="#ffffff"/>
-  <text class="alabel" x="1078" y="175" text-anchor="middle">power,</text>
-  <text class="alabel" x="1078" y="214" text-anchor="middle">inputs</text>
-
-  <!-- Mappers -> Devices -->
+  <rect x="1050" y="166" width="56" height="18" fill="#ffffff"/>
+  <rect x="1050" y="203" width="56" height="18" fill="#ffffff"/>
+  <text class="alabel" x="1078" y="179" text-anchor="middle">power,</text>
+  <text class="alabel" x="1078" y="216" text-anchor="middle">inputs</text>
   <path class="key" d="M1045,455 L1111,455"/>
   <rect x="1046" y="430" width="64" height="18" fill="#ffffff"/>
   <text class="klabel" x="1078" y="444" text-anchor="middle">command</text>
@@ -152,5 +141,5 @@
   <text class="legend" x="776" y="629">WHARP component</text>
 
   <rect class="box" x="926" y="614" width="26" height="20" rx="4"/>
-  <text class="legend" x="962" y="629">User-supplied hardware, helper or device</text>
+  <text class="legend" x="962" y="629">Other hardware, helper or project</text>
 </svg>

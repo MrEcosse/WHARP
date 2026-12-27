@@ -3,110 +3,115 @@
 
 # WHARP - Wireless Home Assistant Remote Project
 
-WHARP has been developed to provide an open source, activity-based universal remote for Home Assistant.
+WHARP is an open source, activity-based universal remote for Home Assistant. Its main aim is to make a simple, inexpensive 'Air Mouse' remote the day-to-day control for even the most sophisticated AV system.
 
-> **Set up once. Use any remote.**
->
-> Tell WHARP about your devices and activities once. After that, every remote in the room works with all of them: a $25 handheld, a [dashboard](/docs/dashboard-cards.md) on your phone, a [Tessera wall panel](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) or a [MASS display](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md). There's no separate remote to design for each activity. Adding a [dashboard remote](/docs/dashboard-cards.md) to a working WHARP room took about three minutes.
+Why? Because sometimes a simple remote control is all you need, whether you're changing channels, adjusting the volume, or pausing and playing. At those moments, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
 
-Because sometimes a simple remote control is all you need, whether you're changing channels, adjusting the volume, pausing or playing. In these situations, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
+But WHARP takes this much further, with one idea: **set up once, use any remote**.
 
-Several Home Assistant-compatible remote controls are available, but each has drawbacks. Many are expensive, require separate programming in addition to Home Assistant, or do not operate entirely locally.
+Alongside a physical handheld remote, from around $25 including the receiver, you can use a [dashboard](/docs/dashboard-cards.md) on your phone, a [Tessera wall panel](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) or a [MASS display](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md). There is no separate remote to design for each activity: one dashboard or panel layout works for them all.
 
-WHARP changes that. It works with inexpensive 'Air Mouse' remotes, keeps all configuration within Home Assistant, and is both local and open source.
+There are other remote controls that work with Home Assistant, but they have drawbacks. Many are expensive, need separate programming alongside Home Assistant, or are not entirely local or open source.
 
-A wide range of Air Mouse remotes is available, so you should be able to find one that suits your needs. We have some recommendations that have been tested as working.
+WHARP changes that. It works with inexpensive remotes, keeps all the configuration within Home Assistant, and is both local and open source. A wide range of Air Mouse remotes is available, so you should be able to find one that suits you. These ones have been [tested and are known to work](/docs/remotes-known-to-work.md). Many others should work too, although we can't promise that every one will.
 
-WHARP extends well beyond the physical remote. There are Blueprints to help you create an intelligent AV control system with multiple devices and activities, all within Home Assistant.
+WHARP includes everything you need to connect an Air Mouse to Home Assistant through ESPHome, along with the Blueprints and dashboard cards to create a complete universal remote control system, along the lines of the Logitech Harmony range and its companion remote.
 
+> **Try it before you buy anything.** You can set up and test WHARP with just Home Assistant and the equipment you already have, using a remote on your dashboard. Add the handheld remote when you are happy with it. See the [installation guide](/docs/installation.md).
 
 ## How it works
 
 WHARP uses Home Assistant and ESPHome to turn inexpensive, basic Air Mouse remotes into smart controllers.
 
-The remote communicates with its dongle, while the ESP32 board captures each key press and sends it to Home Assistant. Home Assistant can then use those inputs to trigger any action in your home.
+The remote talks to its own USB dongle, just as it was designed to. The difference is that the dongle is plugged into an ESP32 board, which captures each key press and sends it to Home Assistant. WHARP's Blueprints then route each key press to the right equipment. This diagram shows how it all fits together.
 
-![Schematic](assets/wharp-overview.svg)
+![How the parts of WHARP fit together](assets/wharp-overview.svg)
 
-Each key press appears in Home Assistant as an event, which you can use in your own automations.
+WHARP is based on **activities**, such as *Watch TV* or *Listen to CD*. The activity that is running is held in one place, the **Activity Selector**, which is a Dropdown (Input Select) helper in Home Assistant. Change the selector and the activity changes.
 
-The complete WHARP system takes this further by providing a set of Blueprints to help you create Home Assistant automations and scripts to control your AV equipment. This is based on the **Activity** principle, and each activity is started by changing an Input Select helper in Home Assistant.
+Four kinds of Blueprint do the work:
 
-The WHARP Router Blueprint sends each key press from the remote to the Device Mapper for the activity that is running.
+- **Start Activity** turns on the devices an activity needs and selects their inputs.
+- **Off Activity** turns the system off.
+- The **Router** sends each key press to the Device Mapper for the activity that is running.
+- **Device Mappers** turn each key press into a command for a device's Home Assistant integration.
 
-WHARP Device Mapper Blueprints then turn each key press into a command for the device's Home Assistant integration.
-
-To launch each activity, the WHARP Start Activity Blueprint intelligently turns on the required devices and selects their inputs. The WHARP Off Activity Blueprint turns the system off.
-
-Where there is no Device Mapper for your device, you can use the generic TV or Disc Player Device Mappers, which work with any remote entity such as an IR blaster, or create your own.
+If there is no Device Mapper for your device, you can create your own, or use the generic TV or Disc Player one. The generic ones work with any remote entity, such as an IR blaster.
 
 **It is important to remember that WHARP does not control equipment on its own. You must have a working Home Assistant integration for each of the devices you wish to control.**
 
-If there is no Home Assistant integration for a device but it can be controlled by IR, you can add an IR transmitter (and receiver) to the WHARP receiver, or use any IR transceiver that works with Home Assistant.
+If a device has no Home Assistant integration but can be controlled by IR, you can add an IR transmitter (and receiver) to the WHARP receiver, or use any IR transceiver that works with Home Assistant.
 
 ## Why simple 'dumb' remotes work
 
-These remotes work with the system because they don't need to keep track of which activity is running. That is all handled within Home Assistant by the WHARP Router and Device Mappers.
+These remotes work because they don't need to keep track of which activity is running. That is all handled within Home Assistant by the WHARP Router and Device Mappers.
 
-You have a choice of remotes to use with WHARP, with varying numbers of buttons and features. See [supported remotes](/docs/remotes-known-to-work.md) for more details.
+The same is true of a dashboard or touch panel. It only has to say which key was pressed, so it never needs to know which devices are in the room. Change your TV, and only its Device Mapper changes.
 
 ## Selecting and changing activities
 
-This depends on which remote you choose and what else you have in your system. The main point is that you have a choice.
+### With the physical remote
 
-Firstly, the WHARP Router Blueprint lets you choose a default activity to start when the system is off and the power button is pressed. This is ideal for your most common activity.
+This depends on the remote you choose. With any of them, you can set which activity starts when you press the power button while the system is off. This is ideal for your most common activity.
 
-![Remote Close Up](assets/spare-buttons.png)
+Some remotes also have 'spare' icon buttons, like the ones highlighted here. The WHARP Router lets you choose which activity each one starts.
 
-Some remotes have 'spare' icon buttons that you can assign to different activities. The WHARP Router lets you choose which activity starts when one of these buttons is pressed.
+![Spare buttons on a remote, highlighted](assets/spare-buttons.png)
 
-WHARP activities are started by a change to an Input Select helper in Home Assistant, so anything that changes the Input Select starts that activity.
+### With anything that can change the Activity Selector
 
-![Activity Selector](assets/activity-selector.png)
+Because an activity starts whenever the Activity Selector changes, anything in Home Assistant that can change it can start an activity.
 
-If you have a touch panel in the room, you can use it to select an activity.
+![The WHARP Activity Selector in Home Assistant](assets/activity-selector.png)
 
-![Touchpanel](assets/touchpanel.jpg)<br>
-*4" screen running [Tessera](https://tessera-maxgramser.on-forge.com/)*
+That gives you three more control methods to choose from. Each one lets you pick the activity and also has the keys to control it. The keys go through the [WHARP - Send Key](/docs/software-remote.md) script, so the Router handles them exactly as if they came from the physical remote.
 
-A touch panel can do more than choose the activity. With the [WHARP - Send Key](/docs/software-remote.md) script it becomes a software WHARP remote that works alongside the physical one: its play, pause, D-pad, volume and number keys send the same WHARP keys, and the Router handles them exactly as if they came from the remote. The panel never needs to know which devices are in the room, so changing a TV or adding an activity means no changes to the panel. The same works from dashboard buttons and automations. The [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin gives Tessera the tiles for this, and [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) has ready-made key settings.
+### Dashboard cards
 
-[MASS](https://github.com/MrEcosse/MASS), the Music Assistant display, can be a WHARP remote too. Its [Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md) has a button for each activity and shows the controls that suit the one that is running.
+The [WHARP dashboard cards](/docs/dashboard-cards.md) put a complete remote on any Home Assistant dashboard, including the companion app on your phone. It is built from segments that join together, so you can lay it out vertically or horizontally with just the keys you want. It is also a good way to set up and test WHARP before a physical remote arrives.
+
+![A WHARP remote on a Home Assistant dashboard](assets/dashboard-remote-horizontal.png)
+
+### Tessera touch panels
+
+[Tessera](https://tessera-maxgramser.on-forge.com/) turns inexpensive ESP32 touch screens into Home Assistant panels. The [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin adds tiles for activities, transport, D-pad, volume, channels and numbers, which can sit alongside your heating, curtains and lighting scenes. See [Tessera wall panels](/docs/software-remote.md#tessera-wall-panels) for ready-made key settings.
+
+![A Tessera panel with the AV controls alongside heating, curtains and lighting scenes](assets/tessera-av-panel.jpg)
+
+### MASS displays
+
+[MASS](https://github.com/MrEcosse/MASS) is a display for Music Assistant that can be a WHARP remote too. Its [Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md) has a button for each activity and shows the controls that suit the one that is running. See [MASS displays](/docs/software-remote.md#mass-displays) for how to connect it.
 
 ![The MASS Sources page](assets/mass-sources-page.jpg)
 
-No remote yet? The [WHARP dashboard cards](/docs/dashboard-cards.md) put one on a Home Assistant dashboard, built from segments that join together, so you can set up and test everything else first.
-
-![Dashboard remote](assets/dashboard-remote-horizontal.png)
-
 ### Which remote for what
 
-Use any mix of these in a room. They all work from the same Router, Activity Selector and Device Mappers.
+Use any mix of these in a room. They all work with the same Router, Activity Selector and Device Mappers.
 
 | Remote | Good for | Shows the running activity | Volume repeats when held |
 |---|---|---|---|
 | **Air Mouse remote** ([tested models](/docs/remotes-known-to-work.md)) | Everyday use from the sofa | No | Yes |
 | **[Dashboard cards](/docs/dashboard-cards.md)** | A phone, tablet or PC, and testing before a remote arrives | Yes | Yes |
-| **[Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls)** | A small touch screen on the wall | Yes, with the Selector grid | No, one step per tap |
+| **[Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls)** | A touch screen on the wall or a table | Yes, with the Selector grid | No, one step per tap |
 | **[MASS Sources page](https://github.com/MrEcosse/MASS/blob/dev/docs/guide/sources.md)** | A room that already has a MASS music display | Yes | Yes |
 
-You can also select an activity using a voice assistant, including by pressing the remote's microphone button. See [Voice Assist](/docs/voice-assist.md). Home Assistant Voice works best for this.
+### Using your voice
 
-And, of course, you can use the Home Assistant companion app on your phone. Just create a simple dashboard to select the activity.
+You can also choose an activity with a voice assistant. Home Assistant Voice works best for this.
 
-The main aim of the remote is simple, convenient control, such as changing channels and navigating menus: things you don't want to open an app for.
+If your remote has a microphone button, WHARP can use it to wake your voice assistant, so you press the button and say the activity you want. The remote's own microphone isn't used, as it cannot currently send sound to Home Assistant, and future support is uncertain. See [Voice Assist](/docs/voice-assist.md).
 
-### Microphone and mouse control
+### A note on 'Air Mouse'
 
-On the subject of voice control, the remote's microphone cannot currently communicate with Home Assistant, and future support is uncertain. However, you can use the remote's microphone button to wake your voice assistant and choose an activity by speaking. See [Voice Assist](/docs/voice-assist.md).
-
-Although these remotes are often called Air Mice, WHARP ignores their gyroscopic movement.
+Although these remotes are often called Air Mice, WHARP ignores their gyroscopic movement and only uses their keys.
 
 ## What you will need
 
+These are the parts for the handheld remote. You don't need any of them to [set up and test WHARP](/docs/installation.md) with a dashboard remote.
+
 | Image | Description |
 |---|---|
-| ![S3 Board](assets/ESP32-S3.avif) ![Cased 01](assets/wharp-cased-01.jpg) ![Cased 02](assets/wharp-cased-02.jpg)| **S3 Development Board**<br>You need the board with two USB ports as shown.  Whilst 8MB is fine, 16MB gives the headroom for further expansion. Cases are available which give a more finished look.<br>from US $10 excluding case |
+| ![ESP32-S3 development board with two USB-C ports](assets/esp32-s3-board.png) ![Cased 01](assets/wharp-cased-01.jpg) ![Cased 02](assets/wharp-cased-02.jpg)| **S3 Development Board**<br>You need the board with two USB ports as shown.  Whilst 8MB is fine, 16MB gives the headroom for further expansion. Cases are available which give a more finished look. The green terminal base in some of our photos is optional: it is handy for testing, but a case looks neater.<br>from US $10 excluding case |
 | ![Remotes](assets/wharp-remotes-2.png)  | **Air Mouse Remote Control**<br>There are many models available, and the ones that have been tested are listed in [supported remotes](/docs/remotes-known-to-work.md). You need one with a dongle, not just Bluetooth or infrared.<br>Approx. From US $9.50 |
 | ![OTG](assets/otg-dongle.png) | **OTG Adapter**<br>Converts the USB output on the board to USB-A for the dongle. You can also use an OTG lead if you are powering your ESP32 board via USB as shown above.<br>From US $1 |
 | ![TX-RX](assets/ir-rx-tx.png) ![IR Blaster](assets/ir-blaster-board.png)| **Optional IR Receiver and Transmitter**<br>You may need these if you have equipment that must be controlled by IR.<br>from US $2.25 |
@@ -124,29 +129,17 @@ The same IR hardware also rescues remote buttons that can only send *learned* IR
 ## Using RF Control with WHARP
 Although not usually used for AV equipment you may have RF controlled blinds or an RF projector screen as part of your set up.  It is possible to add an additional RF board to the ESP32 S3 board to control these.  See [Using RF](/docs/using-rf.md) for more details.
 
-## Installation Process
+## Installation
 
-### Step 1
-[Set up the ESP32 board](/docs/initial-install.md) in ESPHome and flash the WHARP program to it. Then attach the remote dongle and test receiving commands.
-
-### Step 2
-Create the [WHARP Activity Selector](/docs/activity-input-select.md) in Home Assistant, with an option for each of your activities and one for Off.
-
-### Step 3
-Use the [WHARP Start Activity Blueprint](/docs/start-activity-blueprint.md) to create your activities, and the [WHARP Off Activity Blueprint](/docs/off-activity-blueprint.md) to set what happens when the system is turned off.
-
-### Step 4
-Configure the [WHARP Device Mappers](/docs/device-mappers.md) to pass commands to your Home Assistant device integrations.
-
-### Step 5
-Configure the [WHARP Router](/docs/av-remote-router.md) to pass the commands to the WHARP Mappers.
-
+The [installation guide](/docs/installation.md) takes you through WHARP step by step, starting with the parts that need no new hardware.
 
 ## This repository
 
-Everything reusable lives in this repository. Your own device config
-references it via ESPHome's `packages:` mechanism and always pulls the
-latest version; there is nothing to copy or keep in sync by hand.
+Everything reusable lives in this repository. The ESP32 receiver's config
+references it through ESPHome's `packages:` mechanism and always pulls the
+latest version, so there is nothing to copy or keep in sync by hand. The
+Blueprints are imported into Home Assistant, and the dashboard cards are a
+single file.
 
 ## What's in here
 
@@ -193,6 +186,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 
 | Path | What it covers |
 |---|---|
+| `docs/installation.md` | Start here: installing and testing WHARP, step by step. |
 | `docs/initial-install.md` | Setting up the ESP32 board in ESPHome. |
 | `docs/activity-input-select.md` | Creating the Activity Selector helper. |
 | `docs/start-activity-blueprint.md` | Installing and configuring the Start Activity blueprint. |
@@ -208,8 +202,7 @@ latest version; there is nothing to copy or keep in sync by hand.
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
 
-Other files: `assets/` holds the images used in the docs, and `WHARP-alt-key-mapping.xlsx` is a worksheet for recording how a remote with a keyboard reports its ALT-key combinations.
-
+The `assets/` folder holds the images used in the docs.
 
 ### Keeping up to date
 
@@ -217,6 +210,9 @@ Every `packages:` entry has a `refresh:` setting (`1d` in the example).
 ESPHome re-fetches this repo at that interval, so pushing a change here
 reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
+
+To update a Blueprint, choose **Re-import blueprint** from its menu in Home
+Assistant. To update the dashboard cards, see [Dashboard cards](/docs/dashboard-cards.md#set-it-up).
 
 ## Status
 

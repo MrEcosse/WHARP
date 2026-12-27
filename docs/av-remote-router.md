@@ -1,5 +1,7 @@
 # WHARP AV Remote Router
 
+*Step 4 of the [installation guide](installation.md) · Next: [Send Key script](software-remote.md)*
+
 [![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_av_remote_router.yaml)
 
 The Router is the part of WHARP that listens to your remote. Every time you press a key it decides what to do with it:

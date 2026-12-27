@@ -1,5 +1,7 @@
 # WHARP - Send Key (software remote)
 
+*Step 5 of the [installation guide](installation.md) · Next: [Dashboard cards](dashboard-cards.md)*
+
 [![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_send_key.yaml)
 
 Press WHARP keys from software, as if they came from the remote: a dashboard button, an automation, a voice command, or a touch screen in the room.
@@ -118,6 +120,8 @@ The Router's **Activity keys** work for software keys too. If `activity_1` start
 ## Tessera wall panels
 
 [Tessera](https://tessera-maxgramser.on-forge.com/) screens with the [AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) plugin make a good WHARP panel for the wall. Every key sends a WHARP key, so the panel never needs to know which devices are in the room: change a TV and only its Device Mapper changes.
+
+![A Tessera panel with the AV controls alongside heating, curtains and lighting scenes](../assets/tessera-av-panel.jpg)
 
 ### Set up
 
