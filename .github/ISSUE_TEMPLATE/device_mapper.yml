@@ -1,0 +1,55 @@
+name: A Device Mapper
+description: Ask for a Device Mapper, or report how one works with your equipment.
+labels: [device mapper]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        WHARP drives each device through its Home Assistant integration, so a Device Mapper can only send what that integration offers. Please check the device works from Home Assistant itself first.
+        Writing one yourself? See [Submitting a Device Mapper](https://github.com/MrEcosse/WHARP/blob/main/docs/device-mappers.md#submitting-a-device-mapper).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What this is about
+      options:
+        - A Device Mapper for a device that doesn't have one
+        - How an existing Device Mapper works for me (including one marked as not yet tested)
+        - A key an existing Device Mapper should send, or sends wrongly
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: The device
+      description: Make and model.
+      placeholder: "Denon AVR-X2800H"
+    validations:
+      required: true
+  - type: input
+    id: integration
+    attributes:
+      label: Its Home Assistant integration
+      description: The integration's name or domain, and whether it's built in or from HACS. The entity type matters too (`remote`, `media_player`).
+      placeholder: "denonavr (built in), media_player"
+    validations:
+      required: true
+  - type: input
+    id: mapper
+    attributes:
+      label: Device Mapper and its build (for an existing one)
+      description: The blueprint's name, and the *Build* line at the end of its description.
+      placeholder: "WHARP Device Mapper - Sony Bravia TV, Build 2026-10-19 09:50"
+  - type: textarea
+    id: keys
+    attributes:
+      label: Keys and commands
+      description: |
+        For a new mapper: the commands or actions the integration offers, even a partial list.
+        For an existing one: which keys you tried, which work, and which don't (and what happens instead).
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.3"

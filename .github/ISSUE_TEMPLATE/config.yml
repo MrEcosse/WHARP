@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setting up WHARP
+    url: https://github.com/MrEcosse/WHARP/blob/main/docs/installation.md
+    about: The installation guide walks through each step, with testing before you buy any hardware. Each guide ends with what to try when something goes wrong.
+  - name: A problem with a device's own integration
+    url: https://github.com/home-assistant/core/issues
+    about: If the device also misbehaves when you control it from Home Assistant itself, without WHARP, the problem is in its integration.

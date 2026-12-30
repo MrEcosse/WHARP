@@ -62,7 +62,7 @@ Pick the Device Mapper that matches your device's integration. If your device ha
 | WiiM (HACS) | `wiim` (HACS) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_hacs.yaml) |
 | WiiM (official) | `wiim` (official) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_official.yaml) |
 
-\* Not yet tested on real equipment. If you use one, please report how it went as a GitHub issue.
+\* Not yet tested on real equipment. If you use one, please [report how it went](https://github.com/MrEcosse/WHARP/issues/new?template=device_mapper.yml).
 
 > **Entity to pick** is the type of entity the Device Mapper asks for. Many integrations create both a `media_player` and a `remote` entity for the same device. Choose the type shown here, not just the first one you see. The Fire TV mapper, for example, only works with the `media_player` entity.
 
@@ -416,4 +416,4 @@ The repository is MIT licensed. By submitting a pull request you agree your cont
 
 ### Not ready to write one?
 
-Open an issue with the device, its integration and the commands it supports. Even a list of command names makes a mapper quick to build for someone else.
+[Open an issue with the Device Mapper form](https://github.com/MrEcosse/WHARP/issues/new?template=device_mapper.yml), giving the device, its integration and the commands it supports. Even a list of command names makes a mapper quick to build for someone else.
