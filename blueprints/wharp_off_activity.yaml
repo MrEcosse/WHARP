@@ -1,7 +1,8 @@
 # WHARP - Off Activity
-# Build: 2026-10-06 09:13
+# Build: 2026-12-30 14:05
 blueprint:
   name: WHARP - Off Activity
+  source_url: https://github.com/MrEcosse/WHARP/blob/main/blueprints/wharp_off_activity.yaml
   author: MrEcosse
   description: >-
     Turns the system off when your activity selector is changed to its Off
@@ -40,7 +41,7 @@ blueprint:
     while something is starting.
 
 
-    *Build: 2026-10-06 09:13*
+    *Build: 2026-12-30 14:05*
   domain: automation
   input:
 
