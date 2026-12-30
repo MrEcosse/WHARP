@@ -14,13 +14,13 @@
 # Provides the USB HID receiver itself (WharpRemoteComponent, pulled in
 # automatically from components/wharp_remote/wharp_remote.h in this same
 # repo), the sensors/event entity it publishes to, and the common
-# ESP32-S3 boilerplate: USB host framework component, logger UART, OTA,
-# captive portal, fallback AP.
+# ESP32-S3 boilerplate: USB host framework component, logger UART and OTA.
 #
 # Left for YOUR OWN device YAML to supply - never put secrets in this repo:
 #   esphome: name           - your device's own name
 #   wifi: ssid / password   - your network credentials
 #   api: encryption: key    - your own encryption key
+#   wifi: ap: / captive_portal: - the fallback hotspot, with your own password
 # See examples/my-device.yaml for a minimal starting point.
 # =============================================================================
 
@@ -316,23 +316,15 @@ ota:
 # purely cosmetic, does not affect entity IDs. Override wharp_friendly_name
 # in your own substitutions: if you want something else.
 #
-# Fallback AP the device brings up if it can't join your wifi. Override
-# wharp_ap_password (and wharp_ap_ssid, if you want) in your own device
-# YAML's substitutions: block if you don't want every WHARP device using
-# this repo's default fallback password.
+# The fallback hotspot (wifi: ap:) and captive_portal: are deliberately NOT
+# here: a password in this public repo would be the same, and published, for
+# every WHARP device. Your own device YAML supplies them - ESPHome Builder's
+# new-device wizard already adds both with a password of its own, and
+# examples/my-device.yaml takes it from your secrets.yaml.
 substitutions:
   wharp_friendly_name: "WHARP Remote"
-  wharp_ap_ssid: "WHARP Fallback Hotspot"
-  wharp_ap_password: "b33VybZr5kx1"
   # Bump this on every handover so the "WHARP Build" sensor above reflects
   # which version is actually flashed. Override wharp_build: in your own
   # device YAML's substitutions: if you want to track your own build dates
   # instead of this repo's.
-  wharp_build: "2026-10-19-14-20"
-
-wifi:
-  ap:
-    ssid: ${wharp_ap_ssid}
-    password: ${wharp_ap_password}
-
-captive_portal:
+  wharp_build: "2026-12-30-13-40"
