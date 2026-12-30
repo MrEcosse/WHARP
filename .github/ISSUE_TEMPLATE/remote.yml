@@ -1,0 +1,46 @@
+name: A remote
+description: A remote that works (or doesn't) with WHARP, or a key that isn't recognised.
+labels: [remote]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports on remotes help everyone choose one. A key that isn't recognised can usually be added once we know what the remote sends, so the details below matter.
+  - type: input
+    id: model
+    attributes:
+      label: The remote
+      description: Its model name or number, and where you bought it. A link or a photo helps.
+      placeholder: "G20S PRO (non-Bluetooth), from AliExpress"
+    validations:
+      required: true
+  - type: input
+    id: vidpid
+    attributes:
+      label: Dongle VID:PID
+      description: In the receiver's ESPHome log, just after you plug the dongle in, a line reads `VID:PID xxxx:xxxx`.
+      placeholder: "0C40:7A20"
+  - type: dropdown
+    id: result
+    attributes:
+      label: How it works with WHARP
+      options:
+        - Every key works
+        - Most keys work (say which don't below)
+        - Few or no keys work
+    validations:
+      required: true
+  - type: textarea
+    id: keys
+    attributes:
+      label: Keys that aren't recognised, or are wrong
+      description: |
+        For each one: the key (its label or icon), and what the **Last Key Pressed** and **Last Key Hex** sensors show when you press it (the device's page in Home Assistant).
+        Say whether the remote was in gyro (air mouse) mode or not.
+      placeholder: |
+        Microphone key: Last Key Pressed "consumer_0x0221", Last Key Hex "03 21 02" (not in gyro mode)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Pros and cons, spare keys that suit activity selection, battery or range notes, or a photo for the Remotes known to work page.

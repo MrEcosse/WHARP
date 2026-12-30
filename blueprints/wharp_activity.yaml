@@ -1,7 +1,8 @@
 # WHARP - Start Activity
-# Build: 2026-10-18 12:51
+# Build: 2026-12-30 14:05
 blueprint:
   name: WHARP - Start Activity
+  source_url: https://github.com/MrEcosse/WHARP/blob/main/blueprints/wharp_activity.yaml
   author: MrEcosse
   description: >-
     Harmony-style activity starter. Create one automation from this blueprint
@@ -44,7 +45,7 @@ blueprint:
     trigger and what differs.
 
 
-    *Build: 2026-10-18 12:51*
+    *Build: 2026-12-30 14:05*
   domain: automation
   input:
 

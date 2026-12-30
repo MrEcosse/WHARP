@@ -15,7 +15,7 @@ If you are evaluating another remote for use with WHARP, it is possible that it 
   <img src="../assets/bmc-button.png" alt="Buy Me a Coffee">
 </a>
 
-If you have a remote with a key that is not recognised by WHARP create an Issue giving as much detail as possible about the remote and the key that is not recognised.
+If you have a remote with a key that is not recognised by WHARP, or a remote that works and isn't listed here, [open an issue with the remote form](https://github.com/MrEcosse/WHARP/issues/new?template=remote.yml). It asks for the details needed to add the key.
 
 ## Mouse or Gyro Button
 I have not found a remote yet that sends a message when this button is pressed.  They do however change the mode of the remote. WHARP detects this and does not send the gyroscope messages to Home Assistant.  It does set a flag to show gyro mode is active.

@@ -1,7 +1,8 @@
 # WHARP - Voice Assist
-# Build: 2026-10-17 09:33
+# Build: 2026-12-30 14:05
 blueprint:
   name: WHARP - Voice Assist
+  source_url: https://github.com/MrEcosse/WHARP/blob/main/blueprints/wharp_voice_assist.yaml
   author: MrEcosse
   description: >-
     Lets you choose an activity by voice. When this script runs (normally
@@ -45,7 +46,7 @@ blueprint:
     configured Assist pipeline.
 
 
-    *Build: 2026-10-17 09:33*
+    *Build: 2026-12-30 14:05*
   domain: script
   homeassistant:
     min_version: 2025.7.0

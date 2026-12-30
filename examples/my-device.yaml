@@ -2,9 +2,9 @@
 # WHARP - Wireless Home Assistant Remote Project
 # Example device YAML - copy this into your own ESPHome config folder,
 # rename it, and fill in your own values. Everything reusable lives in the
-# WHARP repo and is pulled in automatically by the packages: block below -
-# `esphome run` / `esphome config` always fetches the latest version
-# (subject to `refresh:`), so there's nothing to keep in sync by hand.
+# WHARP repo and is pulled in by the packages: block below. With ref: main,
+# you get the latest WHARP release each time the firmware is built: when you
+# update ESPHome on the device, or choose Install. It does not update itself.
 #
 # Points at MrEcosse/WHARP on GitHub - update the urls below if you fork or rename it.
 # =============================================================================

@@ -206,10 +206,25 @@ The `assets/` folder holds the images used in the docs.
 
 ### Keeping up to date
 
-Every `packages:` entry has a `refresh:` setting (`1d` in the example).
-ESPHome re-fetches this repo at that interval, so pushing a change here
-reaches every device referencing it without any per-device edits. Pin
-`ref:` to a tag instead of `main` if you'd rather update more deliberately.
+**Receiver firmware.** The examples use `ref: main`, which always points at
+the latest WHARP release. This is the easiest choice for most people.
+
+Your receiver doesn't update itself, and Home Assistant won't tell you when
+there is a new WHARP release. The new version is picked up the next time the
+firmware is built, which happens when you:
+
+- **update ESPHome** on the device, which brings in the latest WHARP at the
+  same time, or
+- **choose Install** for the device in ESPHome Builder, at any time.
+
+The **WHARP Build** sensor shows which version the receiver is running. If it
+hasn't changed after an install, ESPHome may have used its saved copy, which
+it keeps for up to a day (`refresh: 1d`). Try again the next day, or set
+`refresh: always` for that install.
+
+If you'd rather choose when WHARP changes, set `ref:` to a release tag such
+as `v0.9.0`. The receiver then stays on that release until you change the tag
+and install again.
 
 To update a Blueprint, choose **Re-import blueprint** from its menu in Home
 Assistant. New versions of the dashboard cards appear under **Settings >

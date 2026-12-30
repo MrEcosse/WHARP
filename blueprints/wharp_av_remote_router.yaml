@@ -1,7 +1,8 @@
 # WHARP - AV Remote Router
-# Build: 2026-12-24 15:10
+# Build: 2026-12-30 14:05
 blueprint:
   name: WHARP AV Remote Router
+  source_url: https://github.com/MrEcosse/WHARP/blob/main/blueprints/wharp_av_remote_router.yaml
   description: >-
     Routes key presses from a remote's Home Assistant event entity (e.g. an
     ESPHome device exposing a "Key Pressed" event, the same way a Zigbee or
@@ -56,7 +57,7 @@ blueprint:
     Requires Home Assistant 2024.10 or newer.
 
 
-    *Build: 2026-12-24 15:10*
+    *Build: 2026-12-30 14:05*
   domain: automation
   homeassistant:
     min_version: 2024.10.0
