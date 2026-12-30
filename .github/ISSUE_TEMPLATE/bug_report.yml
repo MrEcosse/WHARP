@@ -1,0 +1,72 @@
+name: Something isn't working
+description: WHARP does something wrong, or doesn't do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A few details make it much quicker to find.
+        WHARP is an independent project, not part of Home Assistant or ESPHome: please report WHARP problems here, not to them.
+        A remote key that isn't recognised, or a Device Mapper, has its own form - go back and choose that one instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      multiple: true
+      options:
+        - The receiver (ESP32 board or ESPHome)
+        - Router
+        - Start Activity or Off Activity
+        - A Device Mapper
+        - Send Key or a software remote (dashboard cards, Tessera, MASS)
+        - Voice Assist
+        - IR
+        - RF
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: WHARP build
+      description: |
+        For the receiver, the **WHARP Build** sensor on the device's page in Home Assistant.
+        For a blueprint, the *Build* line at the end of its description (open the automation or script and read the blueprint's description).
+      placeholder: "2026-12-30-13-40"
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      description: Settings > About.
+      placeholder: "2026.12.3"
+    validations:
+      required: true
+  - type: input
+    id: esphome
+    attributes:
+      label: ESPHome version (for receiver, IR or RF problems)
+      placeholder: "2026.12.3"
+  - type: textarea
+    id: devices
+    attributes:
+      label: The devices involved (if it matters)
+      description: For example the TV or player, its Home Assistant integration, and the remote you use.
+  - type: textarea
+    id: trace
+    attributes:
+      label: Trace or log (if you can)
+      description: |
+        For an automation or script: open it, choose **Traces**, then the three-dot menu > **Download trace**, and attach the file (or paste the relevant step).
+        For the receiver: the device's logs from ESPHome Device Builder while you reproduce the problem.
+        Have a quick look before posting: remove anything private, such as addresses or names.
+      render: text
