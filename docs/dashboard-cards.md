@@ -41,13 +41,20 @@ Sizes are columns x rows in a sections view, where a section is 12 columns wide.
 ## Set it up
 
 1. **Send Key and Router.** Import (or re-import) the [Send Key](software-remote.md) and [Router](av-remote-router.md) blueprints. The cards need the builds of 2026-12-24 or later: earlier ones ignored the `0` key from software and would not save a Router without a remote. Create the room's Send Key script and give the Router the same **Software remote name**. Leave the Router's **Remote** empty if you have none yet.
-2. **Copy the file.** Put [`dashboard/wharp-remote-cards.js`](../dashboard/wharp-remote-cards.js) in the `www` folder inside your Home Assistant `config` folder. If you had to create `www`, restart Home Assistant.
-3. **Add the resource.** Go to **Settings > Dashboards**, open the three-dot menu, choose **Resources** and add `/local/wharp-remote-cards.js` as a **JavaScript module**. If Resources is not in the menu, turn on **Advanced mode** in your user profile.
-4. **Reload** the browser page, then edit a dashboard, choose **Add card** and search for `WHARP`.
+2. **Install the cards.** They come from the Home Assistant Marketplace, which needs Home Assistant 2026.11 or later and a GitHub connection.
+
+   [![Open the WHARP Dashboard Cards in your Home Assistant Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=MrEcosse&repository=WHARP-Dashboard-Cards&category=plugin)
+
+   Or go to **Settings > Marketplace**, select **Add from link**, enter `MrEcosse/WHARP-Dashboard-Cards` and choose **Dashboard** if you are asked for a type. Then install it. The Marketplace sets up the dashboard resource for you.
+3. **Reload** the browser page, then edit a dashboard, choose **Add card** and search for `WHARP`. If Home Assistant asks for a restart first, restart it.
 
 A new card picks your Send Key script by itself when there is only one, or copies the one used by the segments already on the page.
 
-When you replace the file with a newer one, change the resource to `/local/wharp-remote-cards.js?v=2` (then 3, and so on) so browsers do not keep the old copy.
+### Updates
+
+New versions appear under **Settings > Updates**. Reload the page after updating; on a phone, close the app and open it again.
+
+On an older version of Home Assistant, or without the Marketplace, see the [WHARP Dashboard Cards](https://github.com/MrEcosse/WHARP-Dashboard-Cards#without-the-marketplace) page.
 
 ---
 
@@ -185,7 +192,7 @@ The same Send Key script and Activity Selector also work with [Tessera wall pane
 
 | Problem | Likely cause and fix |
 |---|---|
-| "Custom element doesn't exist" | The resource is missing or not a JavaScript module, or the page needs reloading. |
+| "Custom element doesn't exist" | Reload the page. If it is still there, check that the cards are installed under **Settings > Marketplace**. |
 | "Configuration error" on a phone, but fine on a PC | The app still has the old page. Force-stop it and open it again. If that is not enough, clear the app's **cache** (not its data) in the phone's settings. |
 | Activity names are small | The Activities segment is too small for the number of activities. Give it more columns or rows. |
 | Keys light but nothing happens | **Demo** is on, the system is off, or the Router's **Software remote name** differs from the script's **Default remote name**. Check the Router's trace. |

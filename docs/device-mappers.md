@@ -62,6 +62,8 @@ Pick the Device Mapper that matches your device's integration. If your device ha
 | WiiM (HACS) | `wiim` (HACS) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_hacs.yaml) |
 | WiiM (official) | `wiim` (official) | `media_player` | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fwharp%2Fblob%2Fmain%2Fblueprints%2Fwharp_device_wiim_official.yaml) |
 
+\* Not yet tested on real equipment. If you use one, please report how it went as a GitHub issue.
+
 > **Entity to pick** is the type of entity the Device Mapper asks for. Many integrations create both a `media_player` and a `remote` entity for the same device. Choose the type shown here, not just the first one you see. The Fire TV mapper, for example, only works with the `media_player` entity.
 
 > **Music Assistant.** If Music Assistant plays to a speaker (Sonos, WiiM, Sendspin and so on), use the **Music Assistant** mapper for that activity, not the speaker's own one, and pick the Music Assistant player rather than the speaker's own media player. Music Assistant owns the queue, so Next, Previous, Play and Pause sent to it keep Music Assistant, and any screen showing it, in step. Sent to the speaker directly, they act on the speaker's own queue or do nothing. Where an amplifier handles volume, let the router send volume there as usual.

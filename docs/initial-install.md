@@ -103,6 +103,8 @@ packages:
 
 ```
 
+Leave the `wifi:` section that ESPHome Builder created as it is, including its `ap:` fallback hotspot and `captive_portal:`. WHARP doesn't supply a fallback hotspot of its own, so that the hotspot password is yours rather than one published in this repository.
+
 Install this updated version over WiFi and it will pull in the latest WHARP package and finalise your WHARP hub.
 
 ### Status LED

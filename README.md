@@ -1,5 +1,5 @@
 
-<p align="center"><img src="assets/wharp-logo-square-btv-on-light.png" alt="WHARP logo"> </p>
+<p align="center"><img src="assets/wharp-hero-readme.jpg" alt="The WHARP logo beside a selection of handheld Air Mouse remotes and their USB dongles"></p>
 
 # WHARP - Wireless Home Assistant Remote Project
 
@@ -138,8 +138,9 @@ The [installation guide](/docs/installation.md) takes you through WHARP step by 
 Everything reusable lives in this repository. The ESP32 receiver's config
 references it through ESPHome's `packages:` mechanism and always pulls the
 latest version, so there is nothing to copy or keep in sync by hand. The
-Blueprints are imported into Home Assistant, and the dashboard cards are a
-single file.
+Blueprints are imported into Home Assistant, and the
+[dashboard cards](https://github.com/MrEcosse/WHARP-Dashboard-Cards) are installed from the Home Assistant
+Marketplace.
 
 ## What's in here
 
@@ -148,16 +149,17 @@ single file.
 | Path | What it is |
 |---|---|
 | `components/wharp_remote/wharp_remote.h` | The custom component: installs the ESP32-S3 USB Host stack, parses HID keyboard/consumer/mouse reports from the dongle, and publishes key events. |
-| `packages/wharp-core.yaml` | Required. Sensors/event entity, the `esphome:` block that wires up `wharp_remote.h`, and the common ESP32-S3/logger/OTA/wifi-AP/captive-portal boilerplate. |
+| `packages/wharp-core.yaml` | Required. Sensors/event entity, the `esphome:` block that wires up `wharp_remote.h`, and the common ESP32-S3/logger/OTA boilerplate. Your own device YAML supplies Wi-Fi, the API key and the fallback hotspot. |
 | `packages/wharp-ir-transmitter.yaml` | Optional. IR blaster support (raw replay + `climate_ir` for AC units) via ESPHome's `remote_transmitter`. |
 | `packages/wharp-ir-receiver.yaml` | Optional. IR capture/decode via ESPHome's `remote_receiver`, so you can read codes off an existing remote. |
 | `packages/wharp-ir-keys.yaml` | Optional (needs both IR packages). 12 slots that turn learned-IR remote buttons into normal WHARP key presses. |
 | `packages/wharp-status-light.yaml` | Optional. Drives the board's onboard addressable RGB LED to show boot/wifi/HA-connection status at a glance, plus an instant flash on every key press. |
 | `examples/my-device.yaml` | A minimal starting point for your own device config. |
-| `examples/my-device-local-test.yaml` | The same example, pointing at a local copy of this repo instead of GitHub. Handy for testing before the repository is public. |
+| `examples/my-device-local-test.yaml` | The same example, pointing at a local copy of this repo instead of GitHub. Handy for testing your own changes before they are on GitHub. |
 | `packages/wharp-rf.yaml` | Optional. A CC1101 433 MHz radio: learn and send fixed-code RF signals for blinds, drapes and screens. |
 | `packages/wharp-rf-dooya.yaml` | Optional (needs wharp-rf.yaml). Dooya blind support for the community Dooya RF Covers integration. |
 | `packages/wharp-rf-covers.yaml` | Optional (needs wharp-rf.yaml). Two learnable RF covers, such as a projector screen and a window covering, with Open, Close and Stop. |
+| `packages/stand-alone-ir-transceiver/wharp_ir_transceiver.yaml` | Optional. A separate ESP32 IR transceiver board for equipment the WHARP board can't reach. See `docs/wharp_ir_transceiver.md`. |
 
 ### Home Assistant blueprints
 
@@ -166,19 +168,15 @@ single file.
 | `blueprints/wharp_activity.yaml` | **WHARP - Start Activity.** An automation blueprint, one per activity, that starts when the Activity Selector changes to that activity. Powers on and readies your equipment, selects inputs, and sets the lights and drapes. |
 | `blueprints/wharp_off_activity.yaml` | **WHARP - Off Activity.** The counterpart that runs when the Activity Selector changes to Off. Turns equipment off, sets the room, then cuts master power after a delay. |
 | `blueprints/wharp_av_remote_router.yaml` | **WHARP AV Remote Router.** An automation blueprint, one per remote, that turns Power and activity keys into Activity Selector changes, handles volume, and sends every other key to the Device Mapper for the running activity. |
+| `blueprints/wharp_voice_assist.yaml` | **WHARP - Voice Assist.** A script blueprint that asks "What would you like to do?" on an Assist satellite and sets the Activity Selector from the answer. |
 | `blueprints/wharp_send_key.yaml` | **WHARP - Send Key.** A script blueprint that presses a WHARP key from software (a dashboard button, an automation or a touch screen), handled by the Router as if it came from the remote. |
-| `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG webOS, Roku, Samsung, Sky, Sonos, WiiM, and generic IR-controlled TVs. |
-
-### Dashboard cards
-
-| Path | What it is |
-|---|---|
-| `dashboard/wharp-remote-cards.js` | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote and press keys through the Send Key script. |
+| `blueprints/wharp_device_*.yaml` | **WHARP Device Mappers.** Script blueprints, one per device, that turn a WHARP key name into a command for that device's Home Assistant integration: Android TV, Apple TV, disc players, Fire TV, Hisense VIDAA, LG (webOS and infrared), Music Assistant, Roku, Samsung (Smart TV and infrared), Sky, Sony Bravia, Sonos, WiiM, and generic IR-controlled TVs. |
 
 ### Related projects
 
 | Project | What it adds to WHARP |
 |---|---|
+| [WHARP Dashboard Cards](https://github.com/MrEcosse/WHARP-Dashboard-Cards) | Seven dashboard cards (head, D-pad, transport, volume and channel, number pad, spare keys, activities) that join into one on-screen remote. |
 | [Tessera AV wall panel controls](https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls) | Transport, D-pad, volume and channel, number pad and activity tiles for Tessera touch screens. |
 | [MASS](https://github.com/MrEcosse/MASS) | A Music Assistant display whose Sources page is a WHARP remote. |
 
@@ -200,6 +198,8 @@ single file.
 | `docs/using-rf.md` | Adding a CC1101 for 433 MHz blinds, drapes and screens. |
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
+| `docs/wharp_ir_transceiver.md` | Setting up the optional stand-alone IR transceiver board. |
+| `docs/release-notes-0.9.0.md` | What's new in 0.9.0. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
 
 The `assets/` folder holds the images used in the docs.
@@ -212,12 +212,22 @@ reaches every device referencing it without any per-device edits. Pin
 `ref:` to a tag instead of `main` if you'd rather update more deliberately.
 
 To update a Blueprint, choose **Re-import blueprint** from its menu in Home
-Assistant. To update the dashboard cards, see [Dashboard cards](/docs/dashboard-cards.md#set-it-up).
+Assistant. New versions of the dashboard cards appear under **Settings >
+Updates**.
 
 ## Status
 
-Current release: **0.1.0**. WHARP is under active development, so expect
-changes between releases. Hardware testing and wider distribution polish
-are still in progress. The repository is currently private; the goal is to
-make it public once it has been proven out on real hardware, including a
-second remote and the IR transmit/receive hardware.
+Current release: **0.9.0 (pre-release)**. Everything described here works
+on real hardware, but WHARP is still under active development, so expect
+changes before 1.0. See the [release notes](docs/release-notes-0.9.0.md).
+
+> **A note on the branches.** Use `main`, which is what the ESPHome examples
+> (`ref: main`) and the blueprint Import links point at. The `dev` branch is
+> where work in progress happens: it can change or break at any time, so
+> don't point a device or a blueprint at it unless you are testing
+> something specific. To update more deliberately, pin `ref:` to a release
+> tag such as `v0.9.0`.
+
+Device Mappers marked with an asterisk in the
+[Device Mappers](docs/device-mappers.md) list haven't yet been tested on
+real equipment. Reports, either way, are very welcome as GitHub issues.
