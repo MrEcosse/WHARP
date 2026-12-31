@@ -210,6 +210,7 @@ Marketplace.
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
 | `docs/wharp_ir_transceiver.md` | Setting up the optional stand-alone IR transceiver board. |
+| `docs/release-notes-1.0.0.md` | What's new in 1.0.0. |
 | `docs/release-notes-0.9.0.md` | What's new in 0.9.0. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
 
@@ -234,7 +235,7 @@ it keeps for up to a day (`refresh: 1d`). Try again the next day, or set
 `refresh: always` for that install.
 
 If you'd rather choose when WHARP changes, set `ref:` to a release tag such
-as `v0.9.0`. The receiver then stays on that release until you change the tag
+as `v1.0.0`. The receiver then stays on that release until you change the tag
 and install again.
 
 To update a Blueprint, choose **Re-import blueprint** from its menu in Home
@@ -243,16 +244,16 @@ Updates**.
 
 ## Status
 
-Current release: **0.9.0 (pre-release)**. Everything described here works
-on real hardware, but WHARP is still under active development, so expect
-changes before 1.0. See the [release notes](docs/release-notes-0.9.0.md).
+Current release: **1.0.0**. See the [release notes](docs/release-notes-1.0.0.md),
+and the [0.9.0 release notes](docs/release-notes-0.9.0.md) for everything
+that is new since 0.1.0.
 
 > **A note on the branches.** Use `main`, which is what the ESPHome examples
 > (`ref: main`) and the blueprint Import links point at. The `dev` branch is
 > where work in progress happens: it can change or break at any time, so
 > don't point a device or a blueprint at it unless you are testing
 > something specific. To update more deliberately, pin `ref:` to a release
-> tag such as `v0.9.0`.
+> tag such as `v1.0.0`.
 
 Device Mappers marked with an asterisk in the
 [Device Mappers](docs/device-mappers.md) list haven't yet been tested on
