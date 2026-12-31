@@ -242,7 +242,7 @@ Every Device Mapper must follow the same rules, because the Router treats them a
 |---|---|
 | File | `blueprints/wharp_device_<name>.yaml`, lower case, no spaces. A variant gets a suffix, for example `wiim_hacs`. |
 | Blueprint name | `WHARP Device Mapper - <Device> (<integration or method>)` |
-| Header | The standard comment block (project, author, MIT licence, build stamp) at the top of the file. |
+| Header | The standard comment block (project, author, AGPL-3.0 licence, build stamp) at the top of the file. |
 | `source_url` | The GitHub URL of the file on `main`. |
 | `min_version` | `2024.10.0` unless you use something newer. |
 | Build stamp | `Build: YYYY-MM-DD HH:MM` (UK local time) in the header comment and at the end of the description. Update it on every change. |
@@ -256,7 +256,7 @@ Every Device Mapper must follow the same rules, because the Router treats them a
 # https://github.com/MrEcosse/wharp
 #
 # Author: Your name
-# License: MIT - see LICENSE in the repo root
+# License: AGPL-3.0 - see LICENSE in the repo root
 # Build: 2026-10-13 12:00
 # =============================================================================
 blueprint:
@@ -412,7 +412,7 @@ Contributions are very welcome, including a mapper for a device you only have a 
 
 ### Licence
 
-The repository is MIT licensed. By submitting a pull request you agree your contribution is released under the same licence.
+The repository is licensed under the [GNU Affero General Public License v3.0](../LICENSE) (AGPL-3.0). By submitting a pull request you agree your contribution is released under the same licence.
 
 ### Not ready to write one?
 
