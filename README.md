@@ -9,7 +9,7 @@
   <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-2024.10%2B-18BCF2?logo=homeassistant&logoColor=white" alt="For Home Assistant 2024.10 and later"></a>
   <a href="https://esphome.io"><img src="https://img.shields.io/badge/ESPHome-ESP32--S3-000000?logo=esphome&logoColor=white" alt="Receiver built with ESPHome on an ESP32-S3"></a>
   <a href="docs/device-mappers.md"><img src="https://img.shields.io/badge/device%20mappers-17-5319e7" alt="17 Device Mappers"></a>
-  <a href="https://github.com/MrEcosse/WHARP-Dashboard-Cards"><img src="https://img.shields.io/github/v/release/MrEcosse/WHARP-Dashboard-Cards?label=dashboard%20cards&color=0796CF" alt="WHARP Dashboard Cards"></a>
+  <a href="https://github.com/MrEcosse/WHARP-Dashboard-Cards"><img src="https://img.shields.io/github/v/tag/MrEcosse/WHARP-Dashboard-Cards?sort=semver&label=dashboard%20cards&color=0796CF" alt="WHARP Dashboard Cards"></a>
   <a href="https://github.com/MrEcosse/WHARP/discussions"><img src="https://img.shields.io/github/discussions/MrEcosse/WHARP?label=community&color=6b5b95" alt="Community discussions"></a>
   <a href="https://buymeacoffee.com/MrEcosse"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-support%20WHARP-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
