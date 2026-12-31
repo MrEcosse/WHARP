@@ -9,7 +9,7 @@
   <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-2024.10%2B-18BCF2?logo=homeassistant&logoColor=white" alt="For Home Assistant 2024.10 and later"></a>
   <a href="https://esphome.io"><img src="https://img.shields.io/badge/ESPHome-ESP32--S3-000000?logo=esphome&logoColor=white" alt="Receiver built with ESPHome on an ESP32-S3"></a>
   <a href="docs/device-mappers.md"><img src="https://img.shields.io/badge/device%20mappers-17-5319e7" alt="17 Device Mappers"></a>
-  <a href="https://github.com/MrEcosse/WHARP-Dashboard-Cards"><img src="https://img.shields.io/github/v/release/MrEcosse/WHARP-Dashboard-Cards?label=dashboard%20cards&color=0796CF" alt="WHARP Dashboard Cards"></a>
+  <a href="https://github.com/MrEcosse/WHARP-Dashboard-Cards"><img src="https://img.shields.io/github/v/tag/MrEcosse/WHARP-Dashboard-Cards?sort=semver&label=dashboard%20cards&color=0796CF" alt="WHARP Dashboard Cards"></a>
   <a href="https://github.com/MrEcosse/WHARP/discussions"><img src="https://img.shields.io/github/discussions/MrEcosse/WHARP?label=community&color=6b5b95" alt="Community discussions"></a>
   <a href="https://buymeacoffee.com/MrEcosse"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-support%20WHARP-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
@@ -210,6 +210,7 @@ Marketplace.
 | `docs/remotes-known-to-work.md` | Remotes that have been tested. |
 | `docs/key-names.md` | Every key name WHARP can send, for filling in the Router and Device Mappers. |
 | `docs/wharp_ir_transceiver.md` | Setting up the optional stand-alone IR transceiver board. |
+| `docs/release-notes-1.0.0.md` | What's new in 1.0.0. |
 | `docs/release-notes-0.9.0.md` | What's new in 0.9.0. |
 | `docs/release-notes-0.1.0.md` | What's new in 0.1.0. |
 
@@ -234,7 +235,7 @@ it keeps for up to a day (`refresh: 1d`). Try again the next day, or set
 `refresh: always` for that install.
 
 If you'd rather choose when WHARP changes, set `ref:` to a release tag such
-as `v0.9.0`. The receiver then stays on that release until you change the tag
+as `v1.0.0`. The receiver then stays on that release until you change the tag
 and install again.
 
 To update a Blueprint, choose **Re-import blueprint** from its menu in Home
@@ -243,16 +244,16 @@ Updates**.
 
 ## Status
 
-Current release: **0.9.0 (pre-release)**. Everything described here works
-on real hardware, but WHARP is still under active development, so expect
-changes before 1.0. See the [release notes](docs/release-notes-0.9.0.md).
+Current release: **1.0.0**. See the [release notes](docs/release-notes-1.0.0.md),
+and the [0.9.0 release notes](docs/release-notes-0.9.0.md) for everything
+that is new since 0.1.0.
 
 > **A note on the branches.** Use `main`, which is what the ESPHome examples
 > (`ref: main`) and the blueprint Import links point at. The `dev` branch is
 > where work in progress happens: it can change or break at any time, so
 > don't point a device or a blueprint at it unless you are testing
 > something specific. To update more deliberately, pin `ref:` to a release
-> tag such as `v0.9.0`.
+> tag such as `v1.0.0`.
 
 Device Mappers marked with an asterisk in the
 [Device Mappers](docs/device-mappers.md) list haven't yet been tested on
