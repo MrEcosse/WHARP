@@ -3,6 +3,17 @@
 
 # WHARP - Wireless Home Assistant Remote Project
 
+<p align="center">
+  <a href="https://github.com/MrEcosse/WHARP/releases/latest"><img src="https://img.shields.io/github/v/release/MrEcosse/WHARP?label=release&color=0796CF" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/MrEcosse/WHARP?color=2f6f4f" alt="Licence: MIT"></a>
+  <a href="https://www.home-assistant.io"><img src="https://img.shields.io/badge/Home%20Assistant-2024.10%2B-18BCF2?logo=homeassistant&logoColor=white" alt="For Home Assistant 2024.10 and later"></a>
+  <a href="https://esphome.io"><img src="https://img.shields.io/badge/ESPHome-ESP32--S3-000000?logo=esphome&logoColor=white" alt="Receiver built with ESPHome on an ESP32-S3"></a>
+  <a href="docs/device-mappers.md"><img src="https://img.shields.io/badge/device%20mappers-17-5319e7" alt="17 Device Mappers"></a>
+  <a href="https://github.com/MrEcosse/WHARP-Dashboard-Cards"><img src="https://img.shields.io/github/v/release/MrEcosse/WHARP-Dashboard-Cards?label=dashboard%20cards&color=0796CF" alt="WHARP Dashboard Cards"></a>
+  <a href="https://github.com/MrEcosse/WHARP/discussions"><img src="https://img.shields.io/github/discussions/MrEcosse/WHARP?label=community&color=6b5b95" alt="Community discussions"></a>
+  <a href="https://buymeacoffee.com/MrEcosse"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-support%20WHARP-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
 WHARP is an open source, activity-based universal remote for Home Assistant. Its main aim is to make a simple, inexpensive 'Air Mouse' remote the day-to-day control for even the most sophisticated AV system.
 
 Why? Because sometimes a simple remote control is all you need, whether you're changing channels, adjusting the volume, or pausing and playing. At those moments, unlocking your phone or walking to a wall-mounted touch panel isn't convenient.
