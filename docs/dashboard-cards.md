@@ -8,7 +8,7 @@ A WHARP remote on a Home Assistant dashboard, built from segments. Put the segme
 
 ![A horizontal remote](../assets/dashboard-remote-horizontal.png)
 
-This page describes version 0.1.1 of the cards.
+This page describes version 1.0.0 of the cards.
 
 Use it to [set up and test WHARP](installation.md) before you buy a physical remote, to demonstrate it, or as a second remote on a phone or tablet.
 
